@@ -136,7 +136,9 @@ module dsip_slave #(
     logic w_mult_sel_1;
     logic w_mult_sel_2;
     logic [1:0] w_acc_sel;
+    logic w_max_or_mac;
     logic w_mac_en;
+    logic w_eoa_en;
     logic w_store_osp;
     logic w_store_ob;
     logic [LANES-1:0] w_osp_we;
@@ -546,16 +548,17 @@ module dsip_slave #(
         .o_mlb_out(w_mlb_out)
     );
 
-    // EXE decoder broadcasts the MAC controls to all lanes.
+    // EXE decoder broadcasts the arithmetic controls to all lanes.
     dec_ex u_dec_ex (
         .i_valid(o_exe_valid),
         .i_instruction(o_exe_instruction),
         .o_mult_sel_1(w_mult_sel_1),
         .o_mult_sel_2(w_mult_sel_2),
         .o_acc_sel(w_acc_sel),
-        .o_max_or_mac(),
+        .o_max_or_mac(w_max_or_mac),
         .o_mac_en(w_mac_en)
     );
+    assign w_eoa_en = w_mac_en || (o_exe_valid && w_max_or_mac);
 
     generate
         for (genvar w_lane = 0; w_lane < LANES; w_lane++) begin : g_dalu
@@ -569,12 +572,15 @@ module dsip_slave #(
                 .i_mult_sel_1(w_mult_sel_1),
                 .i_mult_sel_2(w_mult_sel_2),
                 .i_acc_sel(w_acc_sel),
+                .i_dalu_op(w_max_or_mac),
+                .i_max_sel_1({1'b0, w_acc_sel[1]}),
+                .i_max_sel_2({1'b0, w_acc_sel[0]}),
                 .i_mli_out(o_mli_out[w_lane]),
                 .i_mlk_out(o_mlk_out[w_lane]),
                 .i_mlo_out(o_mlo_out[w_lane]),
                 .i_eoa_out(o_eoa_out[w_lane]),
                 .i_seoa(w_seoa[w_lane]),
-                .o_acc_result(w_dalu_result[w_lane])
+                .o_dalu_result(w_dalu_result[w_lane])
             );
         end
     endgenerate
@@ -595,8 +601,7 @@ module dsip_slave #(
         .o_instruction(o_nl_instruction),
         .o_osp_addr(w_nl_osp_addr),
         .o_ob_wbuf_sel(w_nl_ob_wbuf_sel),
-        // Temporary all-ones lane mask; preserve valid MAC commit gating.
-        .i_eoa_en({LANES{w_mac_en}}),
+        .i_eoa_en({LANES{w_eoa_en}}),
         .i_dalu_result(w_dalu_result),
         .i_lut_data(w_bias_sum),
         .o_eoa_out(o_eoa_out),

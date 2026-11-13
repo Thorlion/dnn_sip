@@ -4,7 +4,7 @@
 //   [4:3] ACC:   00 = zero, 01 = MLO, 10 = EOA, 11 = reserved by the ISA
 //   [2]   MAX/MAC: 0 = MAC, 1 = MAX
 //   [1:0] store fields are reserved for a later-stage decoder.
-// MAX datapath is not connected yet.
+// In MAX mode, ACC[1] selects EOA and ACC[0] selects MLO.
 module dec_ex (
     input  logic       i_valid,
     input  logic [8:0] i_instruction,
@@ -20,6 +20,6 @@ module dec_ex (
     assign o_acc_sel = i_instruction[4:3];
     assign o_max_or_mac = i_instruction[2];
 
-    // Do not commit MAC results for bubbles or the unimplemented MAX mode.
+    // The slave enables MAX result capture separately.
     assign o_mac_en = i_valid && !i_instruction[2];
 endmodule

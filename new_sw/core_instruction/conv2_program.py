@@ -3,14 +3,15 @@
 
 import argparse
 from dataclasses import dataclass
-from math import gcd
 from pathlib import Path
 
-from conv1_full_program import MasterProgram, OB_BASE, SCR_X24, SYSTEM, WAIT_DONE, WAIT_ROW
+from conv1_full_program import (
+    LANES, OB_BASE, OSP_WORDS, SCR_X24, SYSTEM, WAIT_DONE, WAIT_ROW,
+    MasterProgram, emit_pixel_packer, emit_pixel_store_loop,
+)
 from core_compiler import FIELDS, IMEM_DEPTH, encode_instruction, memory_image, write_image
+from max_pool_program import emit_pool_store_loop, emit_pooling, store_pool_tile
 
-LANES = 64
-OB_WORDS = 1024
 INPUT_BASE = 0x10000
 WEIGHT_BASE = 0x35000
 
@@ -32,26 +33,12 @@ class Layer:
         return self.filters // LANES
 
     @property
-    def osp_batch_words(self):
-        return 512 // self.batches
-
-    @property
     def tile_rows(self):
-        rows = self.osp_batch_words // self.size
-        if self.whole_pixel_blocks:
-            # Whole-pixel packers drain only complete OB blocks between tiles.
-            rows_per_block = OB_WORDS // gcd(OB_WORDS, self.size*self.filters)
-            rows -= rows % rows_per_block
-        return rows
+        return min(self.size, OSP_WORDS // self.size)
 
     @property
     def ksp_load_words(self):
         return self.ksp_channels*self.kernel**2
-
-    @property
-    def whole_pixel_blocks(self):
-        return OB_WORDS % self.filters == 0
-
 
 CONV2 = Layer(number=2, size=27, input_channels=96, filters=256, kernel=5,
               groups=2, ksp_channels=8, output_base=0x90000)
@@ -117,8 +104,12 @@ def weight_prefetch_plan(row_setups, layer, ib_wait_iterations):
     return channels, lane_words - offset if offset else 0
 
 
-def slave_program(width, tile_rows, layer=CONV2):
+def slave_program(width, tile_rows, layer=CONV2, *, paired=False, pool=False):
     """Emit one slave run per IB row and a shared output packer."""
+    if paired and (tile_rows != layer.size or 2*width*tile_rows > OSP_WORDS):
+        raise ValueError("Paired images require two complete spatial maps in OSP")
+    if paired and pool:
+        raise ValueError("Pooling uses the single-image schedule")
     entries = {}
     instructions = []
     kernel = layer.kernel
@@ -190,59 +181,53 @@ def slave_program(width, tile_rows, layer=CONV2):
         entry(setup)
         emit_input_row(*setup)
 
-    # Initialize all batch regions once per tile so every pass can accumulate.
+    # A tiled pooling schedule preserves the partial maxima above the raw tile.
     entry("clear_tile_osp")
-    emit(**{"OSP clear": 1, "OSP delta": 511, "Set breakpoint": 5, "Set iteration": 7})
-    emit(**{"Set breakpoint": 6, "Set iteration": 63})
-    emit(**{"OSP delta": 1, "Store OSP": 1, "Conditional loop": 6})
-    emit(**{"Conditional loop": 5})
+    clear_words = width * tile_rows if pool and tile_rows < layer.size else OSP_WORDS
+    blocks, tail = divmod(clear_words, 64)
+    emit(**{"OSP clear": 1, "OSP delta": OSP_WORDS - 1,
+            "Set breakpoint": 5 if blocks else 0, "Set iteration": max(0, blocks - 1)})
+    if blocks:
+        emit(**{"Set breakpoint": 6, "Set iteration": 63})
+        emit(**{"OSP delta": 1, "Store OSP": 1, "Conditional loop": 6})
+        emit(**{"Conditional loop": 5})
+    if tail:
+        emit(**{"Set breakpoint": 6, "Set iteration": tail - 1})
+        emit(**{"OSP delta": 1, "Store OSP": 1, "Conditional loop": 6})
     finish()
 
-    for batch in range(layer.batches):
-        entry(f"begin_channel_{batch}")
-        finish(**{"OSP clear": 1, "OSP delta": batch*layer.osp_batch_words})
-    for batch in range(layer.batches):
-        entry(f"begin_weight_chunk_{batch}")
-        finish(**{"KSP switch": 1, "OSP clear": 1, "OSP delta": batch*layer.osp_batch_words})
+    entry("begin_channel")
+    finish(**{"OSP clear": 1})
+    if paired:
+        entry("begin_channel_second")
+        finish(**{"OSP clear": 1, "OSP delta": width*tile_rows})
+    entry("begin_weight_chunk")
+    finish(**{"KSP switch": 1, "OSP clear": 1})
     entry("advance_channel")
     finish(**{"KSP delta": kernel**2})
     entry("rewind_ksp")
     finish(**{"KSP delta": 256 - layer.ksp_load_words})
 
-    last_batch_offset = (layer.batches - 1)*layer.osp_batch_words
+    if pool:
+        emit_pooling(entry, emit, finish, width, layer.size, tile_rows, OSP_WORDS)
+    pack_step = 2 if pool else 1
     entry("prepare_output")
-    finish(**{"OSP clear": 1, "OSP delta": last_batch_offset - 1, "Load BSP": 1})
-    entry("switch_ob")
-    finish(**{"OB switch": 1})
-    if layer.whole_pixel_blocks:
-        entry("pack_block")
-        emit(**{"Set breakpoint": 3, "Set iteration": OB_WORDS // layer.filters - 1})
-        entry("pack_pixel")
-        # The batch bases partition OSP evenly, so one lane sequence can
-        # walk every batch and wrap back to batch zero for the next pixel.
-        emit(**{"OSP delta": 1, "Set breakpoint": 4, "Set iteration": layer.batches - 1})
-        for lane in range(LANES):
-            emit(**{"OSP mux": lane, "Store OB": 1, "Load OSP": int(lane == 0),
-                    "OSP delta": layer.osp_batch_words if lane == 0 else 0,
-                    "Conditional loop": 4 if lane == LANES - 1 else 0})
-        emit(**{"Conditional loop": 3})
-        finish()
-    else:
-        for batch in range(layer.batches):
-            entry(f"pack_group_{batch}")
-            delta = layer.osp_batch_words if batch else 1 - last_batch_offset
-            for lane in range(LANES):
-                emit(**{"OSP mux": lane, "Store OB": 1, "Load OSP": int(lane == 0),
-                        "OSP delta": delta if lane == 0 else 0})
-            finish()
+    finish(**{"OSP clear": 1, "OSP delta": OSP_WORDS - pack_step, "Load BSP": 1})
+    if paired:
+        entry("prepare_output_second")
+        finish(**{"OSP clear": 1, "OSP delta": width*tile_rows - 1, "Load BSP": 1})
+    emit_pixel_packer(entry, emit, finish, LANES, step=pack_step)
 
     if len(instructions) > IMEM_DEPTH:
         raise ValueError("Slave program exceeds IMEM depth")
     return entries, memory_image(dict(enumerate(instructions)))
 
 
-def master_program(entries, layer=CONV2):
+def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
     p = MasterProgram()
+    paired = second_image is not None
+    if paired and pool:
+        raise ValueError("Pooling uses the single-image schedule")
     size = layer.size
     channels_per_group = layer.input_channels // layer.groups
     weight_chunks = channels_per_group // layer.ksp_channels
@@ -254,10 +239,8 @@ def master_program(entries, layer=CONV2):
     if zero_bias_base is None:
         zero_bias_base = WEIGHT_BASE + layer.filters*filter_words
 
-    def run_slave(name, entry_offset_reg=0):
+    def run_slave(name):
         p.load(24, entries[name])
-        if entry_offset_reg:
-            p.add(24, 24, entry_offset_reg)
         p.jump(3, "run_slave")
 
     def prefetch_weight(words, end_of_lane):
@@ -292,19 +275,37 @@ def master_program(entries, layer=CONV2):
                 p.load(24, entries[row_setups[row + 1]])
             p.emit(WAIT_ROW, "WAIT_ROW")
 
+    def select_input_plane():
+        p.immediate(5, 19, 0)
+        if paired:
+            # Run A with the current KSP slice, then use that slice for B.
+            # x29 is free here and leaves the prefetch routine's x4 intact.
+            p.jump_register(29, 21)
+            run_slave("begin_channel_second")
+            p.add(5, 19, 31)
+
+    def store_output(prepare, rows):
+        run_slave(prepare)
+        p.load(24, entries[f"pack_pixel_{LANES}"])
+        p.load(22, rows*size)
+        p.jump(29, "store_tile")
+
     # x5/x6 track the next IB source and bank. x16..x18 hold DMA1 CSRs.
     # x19/x21 select the current input plane and row schedule. x22 holds the
-    # next batch's weight base. x23/x26 select the KSP bank and current chunk.
-    # x31 selects the OSP region for the batch.
+    # next tile or group's weight base, then counts pixels during packing.
+    # x23/x26 select the KSP bank and current chunk. x28 is the OB bank base.
     p.load(6, 1024)
     p.load(7, size)
     p.load(8, 1)
     p.load(11, layer.ksp_load_words)
     p.load(15, 0x4000)
     p.load(16, OB_BASE)
-    p.load(17, layer.output_base)
-    p.load(18, OB_WORDS)
+    p.load(18, LANES)
+    p.load(28, OB_BASE)
     p.load(23, 0x14000)
+    if paired:
+        second_input_base, second_output_base = second_image
+        p.load(31, second_input_base - INPUT_BASE)
     if filter_words > 2047:
         p.load(25, filter_words)
     p.load(12, zero_bias_base)
@@ -312,58 +313,38 @@ def master_program(entries, layer=CONV2):
     p.dma(0, 12, 13, 8)
 
     shapes = {}
-    tail_words = 0
-    for oy in range(0, size, layer.tile_rows):
-        shape, first_y = tile_shape(layer, oy, layer.tile_rows)
-        rows = shape[0]
-        name = shapes.setdefault(shape, f"shape_{len(shapes)}")
-        p.label(f"tile_{oy}")
-        run_slave("clear_tile_osp")
-        p.load_label(21, name)
-        if overlap_weights:
-            p.load_label(20, f"{name}_prefetch")
-        for batch in range(layer.batches):
-            first_filter = batch*LANES
-            group = first_filter // filters_per_group
-            first_channel = group*channels_per_group
+    for batch in range(layer.batches):
+        first_filter = batch*LANES
+        group = first_filter // filters_per_group
+        first_channel = group*channels_per_group
+        p.label(f"filter_group_{batch}")
+        p.load(17, layer.output_base + first_filter)
+        for oy in range(0, size, layer.tile_rows):
+            shape, first_y = tile_shape(layer, oy, layer.tile_rows)
+            rows = shape[0]
+            name = shapes.setdefault(shape, f"shape_{len(shapes)}")
+            run_slave("clear_tile_osp")
+            p.load_label(21, name)
             p.load(19, INPUT_BASE + (first_channel*size + first_y)*size)
             p.load(26, WEIGHT_BASE + first_filter*filter_words)
-            p.load(31, batch)
             if overlap_weights:
-                has_next_batch = batch + 1 < layer.batches or oy + rows < size
-                next_batch = (batch + 1) % layer.batches
+                p.load_label(20, f"{name}_prefetch")
+                next_batch = batch if oy + rows < size else batch + 1
+                has_next_batch = next_batch < layer.batches
                 p.load(22, WEIGHT_BASE + next_batch*LANES*filter_words if has_next_batch else 0)
             batch_entry = "compute_batch"
             if overlap_weights and (oy > 0 or batch > 0):
                 batch_entry = "compute_prefetched_batch"
             p.jump(2, batch_entry)
-        run_slave("prepare_output")
-        pixels = rows*size
-        if layer.whole_pixel_blocks:
-            blocks, tail_words = divmod(pixels*layer.filters, OB_WORDS)
-            if tail_words and oy + rows != size:
-                raise ValueError("Only the final tile may end in a partial OB block")
-            p.load(22, blocks)
-            p.jump(29, "pack_tile")
-        else:
-            # Carry a partially filled OB across tile boundaries. Each group
-            # is 64 contiguous words, so every DMA starts on a bank boundary.
-            for _ in range(pixels):
-                for batch in range(layer.batches):
-                    run_slave(f"pack_group_{batch}")
-                    tail_words += LANES
-                    if tail_words == OB_WORDS:
-                        p.jump(28, "drain_ob")
-                        run_slave("switch_ob")
-                        tail_words = 0
+            if pool:
+                store_pool_tile(p, entries, run_slave, size, rows, LANES,
+                                has_previous=oy > 0, has_next=oy + rows < size)
+            else:
+                store_output("prepare_output", rows)
+            if paired:
+                p.load(17, second_output_base + first_filter)
+                store_output("prepare_output_second", rows)
 
-    if layer.whole_pixel_blocks:
-        if tail_words != layer.filters:
-            raise ValueError(f"Unsupported final OB tail of {tail_words} words")
-        run_slave("pack_pixel")  # The previous full block exhausted loop context 3.
-    p.delay(172, "wait_before_tail")
-    p.load(18, tail_words)
-    p.jump(28, "drain_ob")
     p.label("park")
     p.jump(0, "park")
     p.emit(0x13, "nop")
@@ -382,7 +363,7 @@ def master_program(entries, layer=CONV2):
         p.load(27, weight_chunks)
         p.label("weight_chunk_ready")
     # Set up the first channel while switching to the newly loaded KSP bank.
-    run_slave("begin_weight_chunk_0", 31)
+    run_slave("begin_weight_chunk")
     p.emit((15 << 20) | (23 << 15) | (4 << 12) | (23 << 7) | 0x33, "xor x23, x23, x15")
     if overlap_weights:
         p.immediate(27, 27, -1)
@@ -391,10 +372,10 @@ def master_program(entries, layer=CONV2):
     p.load(30, layer.ksp_channels)
     p.jump(0, "compute_channel")
     p.label("input_channel")
-    run_slave("begin_channel_0", 31)
+    run_slave("begin_channel")
     p.label("compute_channel")
-    p.immediate(5, 19, 0)
-    p.jump_register(4, 21)
+    select_input_plane()
+    p.jump_register(29 if paired else 4, 21)
     run_slave("advance_channel")
     p.immediate(19, 19, size**2)
     p.immediate(30, 30, -1)
@@ -432,20 +413,19 @@ def master_program(entries, layer=CONV2):
         p.label(name)
         row_setups = list(input_rows(shape, layer.kernel))
         run_input_rows(row_setups, name)
-        p.jump_register(0, 4)
+        p.jump_register(0, 29 if paired else 4)
         if overlap_weights:
             p.label(f"{name}_prefetch")
             channels, unfinished = weight_prefetch_plan(row_setups, layer, ib_wait_iterations)
             channels = [tuple(tuple(row) for row in jobs) for jobs in channels]
             shared = {}
-            if layer.number != CONV2.number:
-                for jobs in dict.fromkeys(channels):
-                    if channels.count(jobs) > 1:
-                        shared[jobs] = f"{name}_prefetch_rows_{len(shared)}"
+            for jobs in dict.fromkeys(channels):
+                if channels.count(jobs) > 1:
+                    shared[jobs] = f"{name}_prefetch_rows_{len(shared)}"
             for channel, jobs in enumerate(channels):
                 if channel:
-                    run_slave("begin_channel_0", 31)
-                p.immediate(5, 19, 0)
+                    run_slave("begin_channel")
+                select_input_plane()
                 if jobs in shared:
                     p.jump(30, shared[jobs])
                 else:
@@ -495,20 +475,12 @@ def master_program(entries, layer=CONV2):
         p.add(13, 13, 9)
         p.jump_register(0, 1)
 
-    if layer.whole_pixel_blocks:
-        p.label("pack_tile")
-        run_slave("pack_block")
-        p.jump(28, "drain_ob")
-        run_slave("switch_ob")
-        p.immediate(22, 22, -1)
-        p.branch_nonzero(22, "pack_tile")
-        p.jump_register(0, 29)
-
-    p.label("drain_ob")
-    p.dma(1, 16, 17, 18)
-    p.add(17, 17, 18)
-    p.immediate(16, 16, OB_WORDS, funct3=4)
-    p.jump_register(0, 28)
+    emit_pixel_store_loop(p, layer.filters)
+    if pool:
+        emit_pool_store_loop(p, entries, size)
+        return p.image(f"{layer.filters}-filter AlexNet CONV{layer.number} with 3x3 stride-2 MAX pooling.")
+    if paired:
+        return p.image(f"Paired-image {layer.filters}-filter CONV{layer.number}.")
     return p.image(f"{layer.filters}-filter CONV{layer.number}. Generated by conv{layer.number}_program.py.")
 
 
@@ -517,9 +489,13 @@ def main(layer=CONV2):
     stem = f"conv{layer.number}"
     parser.add_argument("--master", type=Path, default=SYSTEM / f"master_mem/{stem}_master_imem.mem")
     parser.add_argument("--slave", type=Path, default=SYSTEM / f"slave_mem/{stem}_slave_imem.mem")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--pool-output", dest="pool", action="store_true", help="Store the max-pooled map.")
+    output.add_argument("--raw-output", dest="pool", action="store_false", help="Store the raw convolution map.")
+    parser.set_defaults(pool=layer.number in (2, 5))
     args = parser.parse_args()
-    entries, slave = slave_program(layer.size, layer.tile_rows, layer)
-    write_image(args.master, master_program(entries, layer))
+    entries, slave = slave_program(layer.size, layer.tile_rows, layer, pool=args.pool)
+    write_image(args.master, master_program(entries, layer, pool=args.pool))
     write_image(args.slave, slave)
 
 

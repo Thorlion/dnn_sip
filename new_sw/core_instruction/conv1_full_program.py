@@ -5,15 +5,18 @@ import argparse
 from pathlib import Path
 
 from core_compiler import FIELDS, IMEM_DEPTH, encode_instruction, memory_image, write_image
+from max_pool_program import emit_pool_store_loop, emit_pooling, store_pool_tile
 
-SYSTEM = Path(__file__).resolve().parents[2] / "new_hw/tb/single_system"
+SYSTEM = Path(__file__).resolve().parents[2] / "new_hw/tb/single_system_single_img"
 IMAGE_BASE = 0x10000
 WEIGHT_BASE = 0x35000
 OUTPUT_BASE = 0x40000
 OB_BASE = 0x40000
 IMAGE_SIZE = 224
 OUTPUT_SIZE = 55
-TILE_ROWS = 4
+OSP_WORDS = 512
+TILE_ROWS = OSP_WORDS // OUTPUT_SIZE
+POOL_TILE_ROWS = 8
 LANES = 64
 FILTERS = 96
 INPUT_CHANNELS = 3
@@ -22,17 +25,22 @@ KERNEL_WORDS = KERNEL_SIZE**2
 FILTER_WORDS = INPUT_CHANNELS*KERNEL_WORDS
 ZERO_BIAS_BASE = WEIGHT_BASE + FILTERS*FILTER_WORDS
 OB_WORDS = 1024
-OSP_BATCH_STRIDE = 256
-GROUP_WORDS = FILTERS - LANES
-GROUPS_PER_PIXEL = FILTERS // GROUP_WORDS
-GROUPS_PER_BLOCK = OB_WORDS // GROUP_WORDS
 KSP_BASES = (0x10000, 0x14000, 0x10080)
 SCR_X24 = (24 << 15) | 0x0B
 WAIT_ROW = 0x2B
 WAIT_DONE = (1 << 12) | WAIT_ROW
 
 
-def slave_program():
+def emit_pixel_packer(entry, emit, finish, lanes, *, step=1):
+    """Pack one pixel's filter group, then select the other OB bank."""
+    entry(f"pack_pixel_{lanes}")
+    for lane in range(lanes):
+        emit(**{"OSP mux": lane, "Store OB": 1, "Load OSP": int(lane == 0),
+                "OSP delta": step if lane == 0 else 0})
+    finish(**{"OB switch": 1})
+
+
+def slave_program(*, pool=False):
     instructions = []
     entries = {}
 
@@ -88,38 +96,24 @@ def slave_program():
     entry("next_output_row")
     finish(**{"OSP delta": OUTPUT_SIZE})
 
-    for batch in range(2):
-        osp_base = {"OSP clear": 1, "OSP delta": batch*OSP_BATCH_STRIDE}
-        entry(f"channel_0_batch_{batch}")
-        finish(**osp_base)
-        entry(f"channel_1_batch_{batch}")
-        finish(**osp_base, **{"KSP switch": 1})
-        entry(f"channel_2_batch_{batch}")
-        emit(**{"KSP switch": 1, "KSP delta": 64})
-        finish(**osp_base, **{"KSP delta": 64})
+    entry("channel_0")
+    finish(**{"OSP clear": 1})
+    entry("channel_1")
+    finish(**{"OSP clear": 1, "KSP switch": 1})
+    entry("channel_2")
+    emit(**{"KSP switch": 1, "KSP delta": 64})
+    finish(**{"OSP clear": 1, "KSP delta": 64})
     entry("finish_batch")
-    # Return KSP from 128 to 0 for the next batch.
+    # Return KSP from 128 to 0 for the next tile's first input channel.
     emit(**{"KSP delta": 64})
     finish(**{"KSP delta": 64})
+    if pool:
+        emit_pooling(entry, emit, finish, OUTPUT_SIZE, OUTPUT_SIZE, POOL_TILE_ROWS, OSP_WORDS)
+    pack_step = 2 if pool else 1
     entry("prepare_output")
-    finish(**{"OSP clear": 1, "OSP delta": OSP_BATCH_STRIDE - 1, "Load BSP": 1})
-    entry("switch_ob")
-    finish(**{"OB switch": 1})
-
-    # Each pixel packs lanes 0..63 from batch 0 and lanes 0..31 from batch 1.
-    # Full OB boundaries can split a pixel into a 32- or 64-word fragment.
-    groups = ((0, 1 - OSP_BATCH_STRIDE), (GROUP_WORDS, 0), (0, OSP_BATCH_STRIDE))
-    for count in (3, 2, 1):
-        entry(f"pack_0_{count}")
-        for phase, (first_lane, delta) in enumerate(groups[:count]):
-            # A partial pixel can enter the full sequence at its next group.
-            if count == 3 and phase:
-                entry(f"pack_{phase}_{count - phase}")
-            for lane in range(first_lane, first_lane + GROUP_WORDS):
-                first = lane == first_lane
-                emit(**{"OSP mux": lane, "Store OB": 1, "Load OSP": int(first),
-                        "OSP delta": delta if first else 0})
-        finish()
+    finish(**{"OSP clear": 1, "OSP delta": OSP_WORDS - pack_step, "Load BSP": 1})
+    emit_pixel_packer(entry, emit, finish, LANES, step=pack_step)
+    emit_pixel_packer(entry, emit, finish, FILTERS - LANES, step=pack_step)
 
     if len(instructions) > IMEM_DEPTH:
         raise ValueError("Slave program exceeds IMEM depth")
@@ -142,8 +136,9 @@ class MasterProgram:
     def immediate(self, rd, rs, value, funct3=0):
         if not -2048 <= value < 2048:
             raise ValueError(f"I-type immediate out of range: {value}")
+        mnemonic = {0: "addi", 4: "xori", 7: "andi"}[funct3]
         self.emit(((value & 0xFFF) << 20) | (rs << 15) | (funct3 << 12) | (rd << 7) | 0x13,
-                  f"{'xori' if funct3 else 'addi'} x{rd}, x{rs}, {value}")
+                  f"{mnemonic} x{rd}, x{rs}, {value}")
 
     def load(self, rd, value):
         if -2048 <= value < 2048:
@@ -208,54 +203,52 @@ class MasterProgram:
         return "\n".join(lines) + "\n"
 
 
-def master_program(slave_entries):
+def emit_pixel_store_loop(p, filters):
+    """Write one channel group per pixel directly to its pixel-major address."""
+    # x16/x17/x18 are the DMA source, destination, and group width. x22 counts
+    # pixels, x24 is the packer PC, x28 tracks the current OB bank base.
+    p.label("store_tile")
+    p.emit(SCR_X24, "SCR x24")
+    p.emit(WAIT_DONE, "WAIT_DONE")
+    p.dma(1, 16, 17, 18)
+    p.immediate(17, 17, filters)
+    p.add(16, 16, 18)
+    p.immediate(16, 16, OB_WORDS - 1, funct3=7)
+    p.immediate(28, 28, OB_WORDS, funct3=4)
+    p.add(16, 16, 28)
+    p.immediate(22, 22, -1)
+    # The next pack uses the other bank and takes at least a full DMA burst.
+    p.branch_nonzero(22, "store_tile")
+    p.jump_register(0, 29)
+
+
+def master_program(slave_entries, *, pool=False):
     p = MasterProgram()
+    tile_rows = POOL_TILE_ROWS if pool else TILE_ROWS
     init_offset = slave_entries[("accumulate_0", True)] - slave_entries[("init_0", True)]
     for row_done in (False, True):
         for ky in (0, 2):
             if slave_entries[(f"accumulate_{ky}", row_done)] - slave_entries[(f"init_{ky}", row_done)] != init_offset:
                 raise ValueError("Initialization routines must have the same length")
-    batch_entry_stride = slave_entries["channel_0_batch_1"] - slave_entries["channel_0_batch_0"]
-
-    def select_slave(name, entry_offset_reg=0):
+    def run_slave(name, entry_offset_reg=0, *, row_done=False, prefetch=False):
         p.load(24, slave_entries[name])
         if entry_offset_reg:
             p.add(24, 24, entry_offset_reg)
-
-    def run_slave(name, entry_offset_reg=0, *, row_done=False):
-        select_slave(name, entry_offset_reg)
-        p.jump(3, "run_input_row" if row_done else "run_slave")
-
-    def pack_groups(first, count):
-        # Finish an interrupted pixel, emit whole pixels, then emit a prefix.
-        phase = first % GROUPS_PER_PIXEL
-        if phase:
-            prefix = GROUPS_PER_PIXEL - phase
-            run_slave(f"pack_{phase}_{prefix}")
-            count -= prefix
-        pixels, tail = divmod(count, GROUPS_PER_PIXEL)
-        if pixels:
-            p.load(22, pixels)
-            p.jump(29, "pack_pixels")
-        if tail:
-            run_slave(f"pack_0_{tail}")
+        if prefetch:
+            p.jump(3, "run_prefetch_row" if row_done else "run_prefetch_pass")
+        else:
+            p.jump(3, "run_input_row" if row_done else "run_slave")
 
     # Persistent registers: x5/x6 next input source/IB bank, x16/x17/x18
     # DMA1 source/destination/length, x19 tile input base, x21 tile shape PC,
-    # x23 remaining prefetch lanes, x26/x27 incoming weight batch base/count,
-    # and x31 slave channel entry offset.
+    # x26/x27 weight batch base/count, and x28 OB bank base.
     p.load(8, 1)
     p.load(6, 1024)
     p.load(7, IMAGE_SIZE)
     p.load(11, KERNEL_WORDS)
     p.load(16, OB_BASE)
-    p.load(17, OUTPUT_BASE)
-    p.load(18, OB_WORDS)
+    p.load(28, OB_BASE)
     p.load(25, IMAGE_SIZE**2)
-    p.load(26, WEIGHT_BASE)
-    p.load(27, LANES)
-    p.jump(30, "load_batch")
-    # Lanes 32..63 keep their first-batch weights for the whole image.
 
     # Supply a zero operand to the existing BSP adder.
     p.load(12, ZERO_BIAS_BASE)
@@ -263,70 +256,75 @@ def master_program(slave_entries):
     p.dma(0, 12, 13, 8)
 
     shapes = {}
-    packed = 0
-    resident_batch = 0
-    for oy in range(0, OUTPUT_SIZE, TILE_ROWS):
-        end_oy = min(oy + TILE_ROWS, OUTPUT_SIZE)
-        first_y = max(0, 4*oy - 2)
-        end_y = min(IMAGE_SIZE, 4*(end_oy - 1) - 2 + KERNEL_SIZE)
-        shape = (end_oy - oy, first_y - (4*oy - 2), end_y - first_y)
-        name = shapes.setdefault(shape, f"shape_{len(shapes)}")
-        p.label(f"tile_{oy}")
-        p.load_label(21, name)
-        # Reverse the batch order on alternating tiles to reuse resident weights.
-        incoming_batch = 1 - resident_batch
-        p.load(26, WEIGHT_BASE + incoming_batch*LANES*FILTER_WORDS)
-        for batch, entry_name in ((resident_batch, "compute_and_prefetch_batch"),
-                                  (incoming_batch, "compute_and_prefetch_tail")):
+    for first_filter in range(0, FILTERS, LANES):
+        lanes = min(LANES, FILTERS - first_filter)
+        p.label(f"filter_group_{first_filter // LANES}")
+        if not pool or first_filter == 0:
+            p.load(26, WEIGHT_BASE + first_filter*FILTER_WORDS)
+            p.load(27, lanes)
+            p.jump(30, "load_batch")
+        p.load(17, OUTPUT_BASE + first_filter)
+        p.load(18, lanes)
+        # All three input-channel slices stay in KSP across this group's tiles.
+        for oy in range(0, OUTPUT_SIZE, tile_rows):
+            end_oy = min(oy + tile_rows, OUTPUT_SIZE)
+            first_y = max(0, 4*oy - 2)
+            end_y = min(IMAGE_SIZE, 4*(end_oy - 1) - 2 + KERNEL_SIZE)
+            shape = (end_oy - oy, first_y - (4*oy - 2), end_y - first_y)
+            name = shapes.setdefault((*shape, False), f"shape_{len(shapes)}")
+            p.load_label(21, name)
             p.load(19, IMAGE_BASE + first_y*IMAGE_SIZE)
-            p.load(31, batch*batch_entry_stride)
-            p.jump(2, entry_name)
-        resident_batch = incoming_batch
-        run_slave("prepare_output")
-        remaining = (end_oy - oy)*OUTPUT_SIZE*GROUPS_PER_PIXEL
-        while remaining:
-            groups = min(remaining, GROUPS_PER_BLOCK - packed % GROUPS_PER_BLOCK)
-            pack_groups(packed, groups)
-            packed += groups
-            remaining -= groups
-            if packed % GROUPS_PER_BLOCK == 0:
-                p.jump(28, "drain_ob")
-                run_slave("switch_ob")
+            compute = "compute_tile"
+            if pool and first_filter == 0 and end_oy == OUTPUT_SIZE:
+                compute = "compute_tile_prefetch_first_slices"
+            elif pool and first_filter == LANES and oy == 0:
+                compute = "compute_tile_prefetch_last_slice"
+            if compute != "compute_tile":
+                prefetch_name = shapes.setdefault((*shape, True), f"shape_{len(shapes)}")
+                p.load_label(31, prefetch_name)
+            p.jump(2, compute)
+            if pool:
+                store_pool_tile(p, slave_entries, run_slave, OUTPUT_SIZE, end_oy - oy, lanes,
+                                has_previous=oy > 0, has_next=end_oy < OUTPUT_SIZE)
+            else:
+                run_slave("prepare_output")
+                p.load(24, slave_entries[f"pack_pixel_{lanes}"])
+                p.load(22, (end_oy - oy)*OUTPUT_SIZE)
+                p.jump(29, "store_tile")
 
-    # The short final block can finish before the preceding DMA1.
-    p.delay(172, "wait_before_tail")
-    p.load(18, packed*GROUP_WORDS % OB_WORDS)
-    p.jump(28, "drain_ob")
     p.label("park")
     p.jump(0, "park")
     p.emit(0x13, "nop")
     p.emit(0x13, "nop")
 
-    # Once a channel is finished, its KSP slice can be replaced while the
-    # slave reads the other bank. The incoming batch's channel 2 slice is
-    # filled during its own channel 1, after the old batch has released it.
-    for entry_name, prefetch_channels in (
-        ("compute_and_prefetch_batch", (None, 0, 1)),
-        ("compute_and_prefetch_tail", (None, 2, None)),
-    ):
-        p.label(entry_name)
-        for channel, target in enumerate(prefetch_channels):
-            run_slave(f"channel_{channel}_batch_0", 31)
+    def emit_compute_tile(name, prefetch_slices):
+        p.label(name)
+        for channel in range(INPUT_CHANNELS):
+            run_slave(f"channel_{channel}")
             p.immediate(5, 19, 0)
             p.load(20, init_offset if channel else 0)
-            p.load(23, GROUP_WORDS if target is not None else 0)
-            if target is not None:
-                p.immediate(12, 26, target*KERNEL_WORDS)
-                p.load(13, KSP_BASES[target])
-            p.jump_register(4, 21)
+            if channel in prefetch_slices:
+                incoming = prefetch_slices[channel]
+                p.load(12, WEIGHT_BASE + LANES*FILTER_WORDS + incoming*KERNEL_WORDS)
+                p.load(13, KSP_BASES[incoming])
+                p.jump_register(4, 31)
+            else:
+                p.jump_register(4, 21)
             if channel + 1 < INPUT_CHANNELS:
                 p.add(19, 19, 25)
         run_slave("finish_batch")
         p.jump_register(0, 2)
 
-    for (rows, first_y, count), name in shapes.items():
-        if count < GROUP_WORDS // 2:
-            raise ValueError("CONV1 tile has too few row windows for weight prefetch")
+    emit_compute_tile("compute_tile", {})
+    if pool:
+        # Reuse slices only after the old group has read them for its last tile.
+        emit_compute_tile("compute_tile_prefetch_first_slices", {1: 0, 2: 1})
+        emit_compute_tile("compute_tile_prefetch_last_slice", {1: 2})
+
+    prefetch_rows = (FILTERS - LANES) // 2
+    for (rows, first_y, count, prefetch), name in shapes.items():
+        if prefetch and count <= prefetch_rows:
+            raise ValueError("CONV1 prefetch requires a refill for each selected input row")
         p.label(name)
         p.jump(1, "load_input")
         p.delay(38, f"{name}_first_dma_wait")
@@ -343,13 +341,8 @@ def master_program(slave_entries):
                 initialize = ky == max(0, first_y - 4*oy)
                 row_done = index == len(targets) - 1
                 name = f"init_{ky}" if initialize else f"accumulate_{ky}"
-                if index == 0 and y - first_y < GROUP_WORDS // 2:
-                    select_slave((name, row_done), 20 if initialize else 0)
-                    p.emit(SCR_X24, "SCR x24")
-                    p.jump(30, "prefetch_row_weights")
-                    p.emit(WAIT_ROW if row_done else WAIT_DONE, "WAIT_ROW" if row_done else "WAIT_DONE")
-                else:
-                    run_slave((name, row_done), 20 if initialize else 0, row_done=row_done)
+                run_slave((name, row_done), 20 if initialize else 0, row_done=row_done,
+                          prefetch=prefetch and index == 0 and y - first_y < prefetch_rows)
                 previous_oy = oy
         p.jump_register(0, 4)
 
@@ -362,6 +355,23 @@ def master_program(slave_entries):
     p.emit(SCR_X24, "SCR x24")
     p.emit(WAIT_ROW, "WAIT_ROW")
     p.jump_register(0, 3)
+
+    if pool:
+        for name, wait, comment in (("run_prefetch_pass", WAIT_DONE, "WAIT_DONE"),
+                                    ("run_prefetch_row", WAIT_ROW, "WAIT_ROW")):
+            p.label(name)
+            p.emit(SCR_X24, "SCR x24")
+            p.jump(15, "prefetch_weight_pair")
+            p.emit(wait, comment)
+            p.jump_register(0, 3)
+
+        p.label("prefetch_weight_pair")
+        # The previous DMA0 command refills IB. Give it time to finish before
+        # issuing two 121-word lane transfers during this MAC pass.
+        p.delay(38, "prefetch_ib_wait")
+        p.load(14, 2)
+        p.jump(1, "load_weights")
+        p.jump_register(0, 15)
 
     p.label("load_input")
     p.dma(0, 5, 6, 7)
@@ -378,16 +388,6 @@ def master_program(slave_entries):
     p.branch_nonzero(14, "load_weights")
     p.jump_register(0, 1)
 
-    p.label("prefetch_row_weights")
-    p.branch_nonzero(23, "prefetch_two_lanes")
-    p.jump_register(0, 30)
-    p.label("prefetch_two_lanes")
-    p.delay(38, "prefetch_ib_wait")
-    p.load(14, 2)
-    p.jump(1, "load_weights")
-    p.immediate(23, 23, -2)
-    p.jump_register(0, 30)
-
     p.label("load_batch")
     for channel, ksp_base in enumerate(KSP_BASES):
         p.immediate(12, 26, channel*KERNEL_WORDS)
@@ -396,17 +396,10 @@ def master_program(slave_entries):
         p.jump(1, "load_weights")
     p.jump_register(0, 30)
 
-    p.label("pack_pixels")
-    run_slave("pack_0_3")
-    p.immediate(22, 22, -1)
-    p.branch_nonzero(22, "pack_pixels")
-    p.jump_register(0, 29)
-
-    p.label("drain_ob")
-    p.dma(1, 16, 17, 18)
-    p.add(17, 17, 18)
-    p.immediate(16, 16, OB_WORDS, funct3=4)
-    p.jump_register(0, 28)
+    emit_pixel_store_loop(p, FILTERS)
+    if pool:
+        emit_pool_store_loop(p, slave_entries, OUTPUT_SIZE)
+        return p.image("96-filter AlexNet CONV1 with 3x3 stride-2 MAX pooling and weight prefetch.")
     return p.image()
 
 
@@ -414,9 +407,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--master", type=Path, default=SYSTEM / "master_mem/conv1_master_imem.mem")
     parser.add_argument("--slave", type=Path, default=SYSTEM / "slave_mem/conv1_slave_imem.mem")
+    parser.add_argument("--raw-output", action="store_true", help="Store the raw convolution map.")
     args = parser.parse_args()
-    entries, slave = slave_program()
-    master = master_program(entries)
+    entries, slave = slave_program(pool=not args.raw_output)
+    master = master_program(entries, pool=not args.raw_output)
     write_image(args.master, master)
     write_image(args.slave, slave)
 

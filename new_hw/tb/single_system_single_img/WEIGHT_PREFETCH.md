@@ -1,11 +1,62 @@
 # CONV1–5 weight prefetch schedule
 
+## Current filter-group-first schedule
+
+Each group of up to 64 filters uses the full 512-word OSP lane. The
+master computes and drains every tile for that group before moving on.
+CONV1 keeps all three input-channel weight slices in KSP between its
+tiles. In the pooled CONV1 program, DMA0 refills IB first, then loads
+two weight lanes during the first MAC pass of each of 16 input rows.
+It loads the second filter group's channel 0 and 1 slices during the
+first group's final tile, and its channel 2 slice during channel 1 of
+the second group's first tile. Each write targets an inactive KSP
+buffer after the previous group's last use of that slice.
+CONV2–5 prefetch the next KSP chunk during row computation and
+finish any remaining words before switching banks. In CONV2, the last
+chunk of the first tile can prefetch the first chunk for the second tile.
+
+DMA1 writes one burst per pixel for the current filter group and advances
+the OM destination by the full channel count. The packer alternates OB
+banks after every burst. The resulting feature map uses pixel-major
+addresses. `ROW_DONE` marks completion of a loaded input row, and packing
+uses `WAIT_DONE`.
+
+| Layer | Output rows per group | Input words loaded per image | Weight words loaded per image | Output words stored per image |
+| --- | --- | ---: | ---: | ---: |
+| CONV1 | 9, 9, 9, 9, 9, 9, 1 | 357,504 | 34,848 | 290,400 |
+| CONV2 | 18, 9 | 160,704 | 614,400 | 186,624 |
+| CONV3 | 13 | 259,584 | 884,736 | 64,896 |
+| CONV4 | 13 | 194,688 | 663,552 | 64,896 |
+| CONV5 | 13 | 129,792 | 442,368 | 43,264 |
+
+Each layer also reads one zero-bias word. XSim reproduced all of these
+transfer counts.
+
+### Raw-output Vivado XSim timing
+
+The timing replay uses the master, DMA, and slave control RTL with zero
+payloads and a 100 MHz simulation clock. It counts from reset release
+through final DMA1 completion, using the same boundaries as the earlier
+schedule. It also checks DMA CSR writes during transfers, IB/KSP/OB bank
+conflicts, and the OB and pixel-major OM addresses for every burst.
+
+| Layer | MAC cycles | Active slave cycles | Full cycles | KSP transfer cycles outside slave issue |
+| --- | ---: | ---: | ---: | ---: |
+| CONV1 | 2,174,424 | 2,478,196 | 2,753,969 | 34,848 |
+| CONV2 | 3,195,072 | 3,426,348 | 3,565,695 | 12,800 |
+| CONV3 | 2,102,784 | 2,271,816 | 2,515,969 | 9,216 |
+| CONV4 | 1,577,088 | 1,721,112 | 1,917,246 | 13,824 |
+| CONV5 | 1,051,392 | 1,147,408 | 1,283,185 | 13,824 |
+| Total | 10,100,760 | 11,044,880 | 12,036,064 | 84,512 |
+
+## Earlier tile-first schedule
+
 DMA0 refills the next IB row first. The master then uses the remaining
 compute time to write the next weight chunk into the inactive KSP bank.
 It waits for each DMA transfer before rewriting its CSRs. `ROW_DONE` marks
 completion of a loaded input row. Setup and packing use `WAIT_DONE`.
 
-## CONV1
+### CONV1
 
 The first 64-filter batch starts with three 121-word channel slices per
 lane. Lanes 32–63 keep those weights throughout the layer. The two filter
@@ -23,7 +74,7 @@ of each selected row, after its IB refill drains. [CONV1 generator](../../../new
 | Resident batch, channel 2 | Incoming channel 1 in bank 1, words 0–120 | 3,872 |
 | Incoming batch, channel 1 | Incoming channel 2 in bank 0, words 128–248 | 3,872 |
 
-## CONV2–5
+### CONV2–5
 
 For each loaded input row, the generator budgets DMA time from the number
 of horizontal passes. It reserves time for the IB refill, DMA command and
@@ -45,7 +96,7 @@ schedule across batches and tiles reduced the first batch handoff from
 138.21 µs to 1.24 µs at 100 MHz. Full runtime went from 4,061,719 to
 3,700,827 cycles, and idle KSP transfer cycles went from 422,400 to 86,400.
 
-## Vivado XSim timing
+### Vivado XSim timing
 
 The replay uses the master, DMA, and slave control RTL with zero-valued
 payloads. It checks the output addresses and block counts, DMA0 CSR writes

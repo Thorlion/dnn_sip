@@ -272,21 +272,18 @@ At EXE, a signed 16-bit adder forms `MLB + MLOM`. Both inputs retain the
 existing eight fractional bits. The result wraps modulo 2^16, matching
 DALU addition; no rounding, rescaling or saturation is performed. A dummy
 LUT register in `reg_exe_nl` captures this sum on valid EXE instructions,
-independently of the MAC commit enable. It passes the sum unchanged to NL;
+independently of the EOA enable. It passes the sum unchanged to NL;
 no activation function or lookup is implemented yet.
 
 ## EXE decoding
 
-`dec_ex` splits MULT1 [6], MULT2 [5] and ACC [4:3] and broadcasts those controls
-to all 64 DALUs. ACC encoding 11 is reserved in the instruction format; the
-decoder passes the field through without changing the existing DALU mux logic.
-
-MAX/MAC [2] is also split out, but its decoder output is left unconnected in
-the core.
-The MAC commit enable is valid=1
-and MAX/MAC=0. The EOA lane mask is temporarily all ones, so every lane's
-capture enable equals that MAC commit enable. Bubbles and MAX-selected instructions hold
-EOA until a MAX datapath is implemented. No pipeline stage is added here.
+`dec_ex` broadcasts MULT1 [6], MULT2 [5], ACC [4:3], and MAX/MAC [2]
+to all 64 DALUs. In MAC mode, ACC encodes zero, MLO, and EOA as 00, 01,
+and 10. The ISA reserves 11.
+In MAX mode, ACC[1] selects EOA and ACC[0] selects MLO. An unselected
+operand is the signed minimum. ACC=1 seeds from MLO, ACC=3 compares
+MLO against the running maximum, and ACC=2 forwards EOA for Store OSP.
+Every lane captures its result on valid MAC and MAX instructions.
 The remaining store fields [1:0] are forwarded through `reg_exe_nl` to the
 nonlinear-stage input for memory-store decoding.
 
