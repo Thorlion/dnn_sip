@@ -1,4 +1,4 @@
-// Memory-load to execution pipeline registers: MLI, MLK, MLO, MLOM and MLB.
+// Memory-load to Execute - Multiply pipeline registers: MLI, MLK, MLO, MLOM and MLB.
 // The single IB output is broadcast to all MLI registers. KSP lane p feeds MLK p.
 // OSP lane p feeds MLO p.
 // The selected OSP word feeds the single MLOM; BSP feeds the single MLB.
@@ -12,7 +12,7 @@
 //
 // With synchronous memories, a read issued at edge N becomes available after
 // that edge. Assert the corresponding load enable at edge N+1 to capture it.
-module reg_ml_exe #(
+module reg_ml_em #(
     parameter int unsigned DATA_W = 16,
     parameter int unsigned LANES = 64,
     parameter int unsigned INSTR_W = 9,
