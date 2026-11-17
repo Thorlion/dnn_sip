@@ -18,10 +18,13 @@ def emit_pooling(entry, emit, finish, width, height, tile_rows, osp_words):
         for index, offset in enumerate(read_offsets):
             emit(**{"OSP delta": offset - previous, "Load OSP": 1, "MAX/MAC": 1,
                     "ACC": 1 if index == 0 else 3})
+            if index == 0:
+                # On loopback, the first load is at N+3 after the previous
+                # store issued. Use the N+4 issue slot to carry EOA forward.
+                emit(**{"MAX/MAC": 1, "ACC": 2})
             previous = offset
         emit(**{"OSP delta": dest_offset - previous, "Store OSP": 1, "MAX/MAC": 1, "ACC": 2})
-        # Store OSP commits three cycles after issue. Keep that edge free of reads.
-        emit()
+        # The loop branch at N+2 starts the next window at N+3.
         emit()
         emit(**{"OSP delta": 2 - dest_offset, "Conditional loop": 6})
 

@@ -68,6 +68,8 @@ def input_rows(shape, kernel):
 def weight_prefetch_plan(row_setups, layer, ib_wait_iterations):
     """Place sequential KSP slices in the DMA0 time available during each IB row."""
     padding = layer.kernel // 2
+    # Budget from the MACs and row branch alone. Leave the OSP spacing cycle
+    # available as slack in the DMA schedule.
     pass_cycles = layer.size*layer.kernel - padding*(padding + 1) + 1
     lane_words = layer.ksp_load_words
     filter_words = layer.input_channels // layer.groups * layer.kernel**2
@@ -141,6 +143,11 @@ def slave_program(width, tile_rows, layer=CONV2, *, paired=False, pool=False):
         def mac(**controls):
             emit(**controls, **{"Load IB": 1, "Load KSP": 1, "MULT1": 1, "MULT2": 1})
 
+        if kernel == 3:
+            # The next pass's first load and the first interior load both need
+            # to miss writes still draining from the previous pass.
+            emit()
+
         # Left windows all start at input column zero, skipping padded taps.
         for ox in range(padding):
             taps = kernel - padding + ox
@@ -150,21 +157,39 @@ def slave_program(width, tile_rows, layer=CONV2, *, paired=False, pool=False):
                 mac(**first_tap, **{"IB delta": 2 - taps, "KSP delta": 1 - taps, "OSP delta": 1})
             for _ in range(taps - 2):
                 mac(**tap)
-            if ox == padding - 1:
+            if ox == padding - 1 and kernel != 3:
                 mac(**tap, **{"Store OSP": 1, "Set breakpoint": 2,
                                "Set iteration": width - 2*padding - 1})
             else:
                 mac(**tap, **{"Store OSP": 1})
 
         # Interior windows advance one pixel and use every tap.
-        mac(**first_tap, **{"IB delta": 2 - kernel, "KSP delta": 1 - kernel, "OSP delta": 1,
-                            "Set breakpoint": 1, "Set iteration": kernel - 3})
-        mac(**tap, **{"Conditional loop": 1})
-        mac(**tap, **{"Store OSP": 1, "Conditional loop": 2})
+        interior_step = {"IB delta": 2 - kernel, "KSP delta": 1 - kernel, "OSP delta": 1}
+        if kernel == 3:
+            # Read the following window's partial sum on the middle tap,
+            # then restore the current OSP address for its store. The first
+            # tap of the following window consumes the held read via MLO.
+            interior_windows = width - 2*padding
+            prefetch = {"Load OSP": 1, "OSP delta": 1}
+            store = {"Store OSP": 1, "OSP delta": -1}
+            mac(**first_tap, **interior_step)
+            mac(**tap, **prefetch)
+            if interior_windows > 1:
+                mac(**tap, **store, **{"Set breakpoint": 2, "Set iteration": interior_windows - 2})
+                mac(**interior_step, **{"ACC": 1})
+                mac(**tap, **prefetch)
+                mac(**tap, **store, **{"Conditional loop": 2})
+            else:
+                mac(**tap, **store)
+        else:
+            mac(**first_tap, **interior_step, **{"Set breakpoint": 1, "Set iteration": kernel - 3})
+            mac(**tap, **{"Conditional loop": 1})
+            mac(**tap, **{"Store OSP": 1, "Conditional loop": 2})
 
         # Right windows drop one trailing tap per pixel.
         for taps in range(kernel - 1, kernel - padding - 1, -1):
-            mac(**first_tap, **{"IB delta": 1 - taps, "KSP delta": -taps, "OSP delta": 1})
+            mac(**{"Load OSP": int(kernel != 3), "ACC": 1,
+                   "IB delta": 1 - taps, "KSP delta": -taps, "OSP delta": 1})
             for _ in range(taps - 2):
                 mac(**tap)
             mac(**tap, **{"Store OSP": 1})
