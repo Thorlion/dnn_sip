@@ -9,12 +9,11 @@ from math import prod
 from pathlib import Path
 
 from conv1_full_program import MasterProgram, OB_BASE, SCR_X24, WAIT_DONE, WAIT_ROW
+from conv_schedule import KSP_BUFFER_BASES, KSP_LANE_STRIDE, KSP_WORDS, OSP_WORDS
 from core_compiler import FIELDS, IMEM_DEPTH, encode_instruction, memory_image, write_image
 
 LANES = 64
 IB_WORDS = 1024
-KSP_WORDS = 256
-OSP_WORDS = 512
 OB_WORDS = 1024
 
 
@@ -79,7 +78,10 @@ class Settings:
         if "output_shape" in data and integers("output_shape", data["output_shape"], 3, 1) != settings.output_shape:
             raise ValueError(f"output_shape must be {list(settings.output_shape)} for these settings")
         if image[2] > IB_WORDS or ow > OSP_WORDS or weights[2]*weights[3] > KSP_WORDS:
-            raise ValueError("A row exceeds IB (1024 input words) or OSP (512 output words), or a kernel plane exceeds KSP (256 words)")
+            raise ValueError(
+                f"A row exceeds IB ({IB_WORDS} input words) or OSP ({OSP_WORDS} output words), "
+                f"or a kernel plane exceeds KSP ({KSP_WORDS} words)"
+            )
         return settings
 
 
@@ -110,11 +112,9 @@ class SlaveProgram:
         self.emit(**controls, **{"Load IB": 1, "Load KSP": 1, "MULT1": 1, "MULT2": 1})
 
     def finish_ksp_move(self, delta, *, switch=False, row_done=False):
-        # Use the shortest move on the modulo-256 KSP pointer.
-        delta = (delta + 128) % KSP_WORDS - 128
-        if delta == -128:
-            self.emit(**{"KSP delta": -1})
-            delta = -127
+        # Use the shortest move on the wrapping KSP pointer.
+        half = KSP_WORDS // 2
+        delta = (delta + half) % KSP_WORDS - half
         self.finish(row_done=row_done, **{"KSP delta": delta, "KSP switch": int(switch)})
 
     def window(self, taps, ib_delta, ksp_delta, osp_delta, repeat=False):
@@ -135,8 +135,9 @@ class SlaveProgram:
             self.mac(**tap, **{"Conditional loop": 2 if count > 1 else 0})
         if taps > 1:
             self.mac(**tap, **{"Store OSP": 1})
-        # OSP stores commit three clocks after issue. Drain before the next
+        # OSP stores commit four clocks after issue. Drain before the next
         # OSP load, including when a window has just one valid tap.
+        self.emit()
         self.emit()
         self.emit()
         self.emit(**{"Conditional loop": int(repeat)})
@@ -245,7 +246,8 @@ def compile_master(settings, entries, om):
     # x6/x15 select the next IB/KSP write bank. x16/x22 track the circular
     # OB slot. x18 is the number of live lanes in the current filter batch.
     for register, value in ((6, IB_WORDS), (7, width), (8, 1), (11, kernel_words),
-                            (15, 0x14000), (16, 0), (22, OB_WORDS//LANES), (25, OB_BASE), (31, 0x4000)):
+                            (15, KSP_BUFFER_BASES[1]), (16, 0), (22, OB_WORDS//LANES), (25, OB_BASE),
+                            (31, KSP_BUFFER_BASES[0] ^ KSP_BUFFER_BASES[1])):
         p.load(register, value)
     p.load(12, om["zero"])
     p.load(13, 0x20000)
@@ -338,7 +340,7 @@ def compile_master(settings, entries, om):
     p.dma(0, 12, 13, 11)
     p.delay((kernel_words + 9)//6, "weight_dma_wait")
     p.add(12, 12, 29)
-    p.immediate(13, 13, KSP_WORDS)
+    p.immediate(13, 13, KSP_LANE_STRIDE)
     p.immediate(14, 14, -1)
     p.branch_nonzero(14, "weight_lane")
     p.jump_register(0, 1)

@@ -24,7 +24,7 @@ and the four
 operand/EOA lane enable ports are tied high. Memory accesses still depend on
 the decoded instruction fields. Reads from unwritten data memories can yield X.
 
-IB has two 1024-word buffers and KSP has two sets of 64 256-word banks. Each
+IB has two 1024-word buffers and KSP has two sets of 64 128-word banks. Each
 instruction switches its IB read buffer with bit 49 and its KSP read buffer
 with bit 35. The supplied zero instruction holds buffer 0 for both. Bit 63
 switches the OB write buffer, and `instruction[62:57]` selects

@@ -19,8 +19,8 @@ and are separate from this memory map.
 | --- | --- | --- |
 | IB buffer 0 | `0x0000_0000` through `0x0000_03FF` | Word `[9:0]` |
 | IB buffer 1 | `0x0000_0400` through `0x0000_07FF` | Word `[9:0]` |
-| KSP buffer 0 | `0x0001_0000` through `0x0001_3FFF` | Bank `[13:8]`, word `[7:0]` |
-| KSP buffer 1 | `0x0001_4000` through `0x0001_7FFF` | Bank `[13:8]`, word `[7:0]` |
+| KSP buffer 0 | `0x0001_0000 + 256 × bank + word` | Bank `[13:8]`, word `[6:0]` |
+| KSP buffer 1 | `0x0001_4000 + 256 × bank + word` | Bank `[13:8]`, word `[6:0]` |
 | BSP | `0x0002_0000` through `0x0002_003F` | `[5:0]` |
 | Slave IMEM | `0x0003_0000` through `0x0003_07FF` | `[10:0]` at `PC_W=9` |
 
@@ -28,8 +28,9 @@ The decoder is combinational and adds no clock cycle. IB and BSP each receive
 an enable and write-enable strobe. KSP receives matching 64-bit one-hot enable
 and write-enable masks, so exactly one bank in the selected buffer accepts
 each KSP write. `o_ib_wbuf_sel` is DMA address bit 10; `o_ksp_wbuf_sel` is bit
-14. The data bus fans out to all 64 KSP data inputs; the mask and buffer
-selector choose which physical memory stores it.
+14. The data bus fans out to all 64 KSP data inputs. The mask and buffer
+selector choose which physical memory stores it. KSP bank indices run from
+0 through 63, with 128 words per bank. Addresses with bit 7 set are unmapped.
 IMEM receives its write enable, 16-bit word and programming word address.
 
 The output addresses and data follow the DMA input even when a target is
@@ -59,7 +60,7 @@ also have separate write-buffer selectors:
 | `o_bsp_addr` | `i_bsp_waddr` |
 
 Connect each memory's write enable and write data to its corresponding slave
-input. Slave instruction bit 51 switches the IB read buffer and bit 39 switches
+input. Slave instruction bit 49 switches the IB read buffer and bit 35 switches
 the KSP read buffer: 0 holds and 1 toggles the active buffer, starting from
 buffer 0 after reset. The same instruction uses the new buffer. DMA's own
 address-derived write selectors remain absolute. There is no automatic swap

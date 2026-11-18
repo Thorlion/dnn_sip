@@ -2,24 +2,36 @@
 
 ## Current filter-group-first schedule
 
-Each group of up to 64 filters uses the full 512-word OSP lane. The
-master computes and drains every tile for that group before moving on.
-CONV1 keeps all three input-channel weight slices in KSP between its
-tiles. In the pooled CONV1 program, DMA0 refills IB first, then loads
-two weight lanes during the first MAC pass of each of 16 input rows.
-It loads the second filter group's channel 0 and 1 slices during the
-first group's final tile, and its channel 2 slice during channel 1 of
-the second group's first tile. Each write targets an inactive KSP
-buffer after the previous group's last use of that slice.
-CONV2–5 prefetch the next KSP chunk during row computation and
-finish any remaining words before switching banks. In CONV2, the last
-chunk of the first tile can prefetch the first chunk for the second tile.
+The master selects up to 64 filters from one convolution group and
+completes every spatial tile for that batch. Each OSP lane keeps the
+current tile's partial sums for one filter. CONV3–5 use the entire output
+plane as a tile. When pooling crosses a tile boundary, OSP retains
+the partial maximum needed by the next tile.
+
+DMA0 loads the next input row into the inactive IB buffer first. During
+the final row of an input channel, that refill loads the first row of the
+next channel in the same tile, including across KSP chunk boundaries. DMA0
+uses the remaining compute time to prefetch complete filter-channel weight
+slices into the inactive KSP buffer. Adjacent slices for the same filter
+can share a DMA burst. The master finishes any remainder before selecting
+the new KSP buffer. CONV2–5 use 4, 8, 12 and 12 input channels per chunk,
+respectively, with 128 words available per lane in each KSP buffer.
+CONV1 keeps the middle RGB slice resident across tiles of a filter batch.
+It alternates the channel order between 0–1–2 and 2–1–0, so only one
+outer slice per filter needs reloading after each tile. With seven tiles
+per batch, this schedules 104,544 weight words per image.
 
 DMA1 writes one burst per pixel for the current filter group and advances
 the OM destination by the full channel count. The packer alternates OB
 banks after every burst. The resulting feature map uses pixel-major
 addresses. `ROW_DONE` marks completion of a loaded input row, and packing
 uses `WAIT_DONE`.
+
+## Previous 256-word KSP baseline
+
+These traffic and latency figures were collected before shrinking KSP to
+128 words per bank. In that version, CONV1 could retain all three
+weight slices across spatial tiles.
 
 | Layer | Output rows per group | Input words loaded per image | Weight words loaded per image | Output words stored per image |
 | --- | --- | ---: | ---: | ---: |
@@ -32,7 +44,7 @@ uses `WAIT_DONE`.
 Each layer also reads one zero-bias word. XSim reproduced all of these
 transfer counts.
 
-### Raw-output Vivado XSim timing
+### Raw-output Vivado XSim timing before the KSP depth change
 
 The timing replay uses the master, DMA, and slave control RTL with zero
 payloads and a 100 MHz simulation clock. It counts from reset release

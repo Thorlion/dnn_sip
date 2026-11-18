@@ -42,9 +42,8 @@ magnitude and sign 1 subtracts it.
 | Store OB | 0 |
 
 Signed deltas are IB `-7..7`, KSP `-127..127`, OSP `-511..511` and BSP `-7..7`.
-These smaller magnitudes do not reduce physical address widths or memory
-depths: the counters remain IB 10, KSP 8, OSP 9 and BSP 6 bits. Arithmetic
-wraps at each counter's width. The contiguous six-bit OSP mux field selects
+The counters are IB 10, KSP 7, OSP 9 and BSP 6 bits. Arithmetic wraps at each
+counter's width. The contiguous six-bit OSP mux field selects
 lane 0 through 63. Encode reserved bit 36 as zero.
 Re-export earlier slave instruction images from their worksheets for this
 layout. Worksheet control values use the same meanings and the two loop
@@ -333,11 +332,11 @@ can still service a requested read at the live AGU address.
 ## Data-memory connections
 
 IB contains two buffers of 1024 16-bit words: 2 KiB per buffer and 4 KiB total.
-KSP contains two buffers, each with 64 banks of 256 16-bit words: 128 memory
-instances, 512 bytes per bank and 64 KiB total. The KSP address register and
-AGU output remain 8 bits, with a 7-bit instruction offset magnitude;
-addition and subtraction wrap modulo 256. The IB word address remains 10 bits
-with a 3-bit instruction magnitude. Instruction bits 51 and 39
+KSP contains two buffers, each with 64 banks of 128 16-bit words. This gives
+128 memory instances, 256 bytes per bank and 32 KiB total. The KSP address
+register, AGU output and instruction offset magnitude are all 7 bits.
+Addition and subtraction wrap modulo 128. The IB word address remains 10 bits
+with a 3-bit instruction magnitude. Instruction bits 49 and 35
 switch the IB and KSP read buffers independently.
 
 Decoded fields drive the AGU's iteration, breakpoint, conditional-loop and
@@ -347,7 +346,7 @@ clear/sign/offset inputs. `agu.sv` owns all five execution address registers;
 | Memory | Pointer width | Address range | Update event |
 | --- | --- | --- | --- |
 | IB | 10 bits | `0..1023` | Capture AGU output on IF issue; clear makes output/base zero |
-| KSP | 8 bits | `0..255` | Capture AGU output on IF issue; no clear control |
+| KSP | 7 bits | `0..127` | Capture AGU output on IF issue; no clear control |
 | OSP | 9 bits | `0..511` | Load offset magnitude or capture AGU output on IF issue |
 | BSP | 6 bits | `0..63` | Load offset magnitude or capture AGU output on IF issue |
 | OB | 10 bits | `0..1023` | Increment by one on each valid NL Store OB request |
@@ -407,12 +406,12 @@ as enable/lane masks. IB/KSP/BSP `i_*_we` inputs permit programming writes
 independently of load bits. OSP `i_osp_we` is a per-bank mask that additionally
 requires decoded Store OSP.
 
-`dec_if` extracts `o_ib_switch` from instruction bit 51 and `o_ksp_switch`
-from bit 39. The slave resolves them against its stored active buffer bits
+`dec_if` extracts `o_ib_switch` from instruction bit 49 and `o_ksp_switch`
+from bit 35. The slave resolves them against its stored active buffer bits
 for the corresponding IF memory read. There are no external IB/KSP execution
 read-buffer selectors. IB writes use
 `i_ib_wbuf_sel` and `i_ib_waddr[9:0]`; KSP writes use `i_ksp_wbuf_sel` and
-`i_ksp_waddr[7:0]`. BSP programming uses its dedicated `i_bsp_waddr[5:0]`.
+`i_ksp_waddr[6:0]`. BSP programming uses its dedicated `i_bsp_waddr[5:0]`.
 Execution addresses come from the internal feedback pointers. The write and
 read addresses can differ, allowing DMA
 to fill one buffer while execution reads the other. Each physical memory is
@@ -439,6 +438,8 @@ execution pointer except through an issued instruction's offset.
 The [DMA write decoder](ip/dma/README.md) selects the IB write buffer from DMA
 word-address bit 10 and the KSP write buffer from bit 14. Its local IB/KSP/BSP
 address outputs connect to `i_ib_waddr`, `i_ksp_waddr` and `i_bsp_waddr`.
+KSP lane selection stays in DMA word-address bits `[13:8]`. Bit 7 must be zero,
+so each lane retains a 256-word stride with 128 usable words.
 
 Memory read data is available after the issue edge. With operand lane enables
 tied high, MLI/MLK/MLO capture that data on the following edge. When a memory

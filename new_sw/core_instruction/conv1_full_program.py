@@ -4,6 +4,7 @@
 import argparse
 from pathlib import Path
 
+from conv_schedule import KSP_BUFFER_BASES, KSP_LANE_STRIDE, KSP_WORDS, OSP_WORDS, output_tile_rows
 from core_compiler import FIELDS, IMEM_DEPTH, encode_instruction, memory_image, write_image
 from max_pool_program import emit_pool_store_loop, emit_pooling, store_pool_tile
 
@@ -14,9 +15,6 @@ OUTPUT_BASE = 0x40000
 OB_BASE = 0x40000
 IMAGE_SIZE = 224
 OUTPUT_SIZE = 55
-OSP_WORDS = 512
-TILE_ROWS = OSP_WORDS // OUTPUT_SIZE
-POOL_TILE_ROWS = 8
 LANES = 64
 FILTERS = 96
 INPUT_CHANNELS = 3
@@ -25,7 +23,6 @@ KERNEL_WORDS = KERNEL_SIZE**2
 FILTER_WORDS = INPUT_CHANNELS*KERNEL_WORDS
 ZERO_BIAS_BASE = WEIGHT_BASE + FILTERS*FILTER_WORDS
 OB_WORDS = 1024
-KSP_BASES = (0x10000, 0x14000, 0x10080)
 SCR_X24 = (24 << 15) | 0x0B
 WAIT_ROW = 0x2B
 WAIT_DONE = (1 << 12) | WAIT_ROW
@@ -83,7 +80,7 @@ def slave_program(*, pool=False):
 
     for row_done in (False, True):
         for ky in range(KERNEL_SIZE):
-            # Only the first real tap row of a channel-0 output initializes OSP.
+            # Only the first real tap row on the tile's first channel initializes OSP.
             if ky in (0, 2):
                 entry((f"init_{ky}", row_done))
                 horizontal(ky, initialize=True, row_done=row_done)
@@ -96,19 +93,13 @@ def slave_program(*, pool=False):
     entry("next_output_row")
     finish(**{"OSP delta": OUTPUT_SIZE})
 
-    entry("channel_0")
+    entry("begin_channel")
     finish(**{"OSP clear": 1})
-    entry("channel_1")
+    entry("switch_channel")
     finish(**{"OSP clear": 1, "KSP switch": 1})
-    entry("channel_2")
-    emit(**{"KSP switch": 1, "KSP delta": 64})
-    finish(**{"OSP clear": 1, "KSP delta": 64})
-    entry("finish_batch")
-    # Return KSP from 128 to 0 for the next tile's first input channel.
-    emit(**{"KSP delta": 64})
-    finish(**{"KSP delta": 64})
     if pool:
-        emit_pooling(entry, emit, finish, OUTPUT_SIZE, OUTPUT_SIZE, POOL_TILE_ROWS, OSP_WORDS)
+        tile_rows = output_tile_rows(OUTPUT_SIZE, OUTPUT_SIZE, pool=True)
+        emit_pooling(entry, emit, finish, OUTPUT_SIZE, OUTPUT_SIZE, tile_rows, OSP_WORDS)
     pack_step = 2 if pool else 1
     entry("prepare_output")
     finish(**{"OSP clear": 1, "OSP delta": OSP_WORDS - pack_step, "Load BSP": 1})
@@ -223,66 +214,95 @@ def emit_pixel_store_loop(p, filters):
 
 
 def master_program(slave_entries, *, pool=False):
+    if not KERNEL_WORDS <= KSP_WORDS < 2*KERNEL_WORDS:
+        raise ValueError("The CONV1 schedule requires one weight slice per KSP bank")
     p = MasterProgram()
-    tile_rows = POOL_TILE_ROWS if pool else TILE_ROWS
+    tile_rows = output_tile_rows(OUTPUT_SIZE, OUTPUT_SIZE, pool=pool)
     init_offset = slave_entries[("accumulate_0", True)] - slave_entries[("init_0", True)]
     for row_done in (False, True):
         for ky in (0, 2):
             if slave_entries[(f"accumulate_{ky}", row_done)] - slave_entries[(f"init_{ky}", row_done)] != init_offset:
                 raise ValueError("Initialization routines must have the same length")
-    def run_slave(name, entry_offset_reg=0, *, row_done=False, prefetch=False):
+    def run_slave(name):
         p.load(24, slave_entries[name])
-        if entry_offset_reg:
-            p.add(24, 24, entry_offset_reg)
-        if prefetch:
-            p.jump(3, "run_prefetch_row" if row_done else "run_prefetch_pass")
-        else:
-            p.jump(3, "run_input_row" if row_done else "run_slave")
+        p.jump(3, "run_slave")
+
+    def prepare_weights(first_filter, channel, buffer):
+        p.load(12, WEIGHT_BASE + first_filter*FILTER_WORDS + channel*KERNEL_WORDS)
+        p.load(13, KSP_BUFFER_BASES[buffer])
+        p.load(14, min(LANES, FILTERS - first_filter))
 
     # Persistent registers: x5/x6 next input source/IB bank, x16/x17/x18
-    # DMA1 source/destination/length, x19 tile input base, x21 tile shape PC,
-    # x26/x27 weight batch base/count, and x28 OB bank base.
+    # DMA1 source/destination/length, x19 next channel's first row source,
+    # x20 OSP-init entry offset, x21 first row prefetched, x28 OB bank base,
+    # and x12/x13/x14 next weight source/destination/remaining lanes.
     p.load(8, 1)
     p.load(6, 1024)
     p.load(7, IMAGE_SIZE)
     p.load(11, KERNEL_WORDS)
     p.load(16, OB_BASE)
     p.load(28, OB_BASE)
-    p.load(25, IMAGE_SIZE**2)
 
     # Supply a zero operand to the existing BSP adder.
     p.load(12, ZERO_BIAS_BASE)
     p.load(13, 0x20000)
     p.dma(0, 12, 13, 8)
 
+    # Start with channel 0 in the reset-selected KSP buffer. Further slices
+    # go into the inactive buffer during computation of the preceding channel.
+    active_buffer = 0
+    resident = [(0, 0), None]
+    prepare_weights(0, 0, active_buffer)
+    p.load(9, LANES)
+    p.jump(15, "load_weights")
+
     shapes = {}
     for first_filter in range(0, FILTERS, LANES):
         lanes = min(LANES, FILTERS - first_filter)
         p.label(f"filter_group_{first_filter // LANES}")
-        if not pool or first_filter == 0:
-            p.load(26, WEIGHT_BASE + first_filter*FILTER_WORDS)
-            p.load(27, lanes)
-            p.jump(30, "load_batch")
         p.load(17, OUTPUT_BASE + first_filter)
         p.load(18, lanes)
-        # All three input-channel slices stay in KSP across this group's tiles.
-        for oy in range(0, OUTPUT_SIZE, tile_rows):
+        for tile, oy in enumerate(range(0, OUTPUT_SIZE, tile_rows)):
             end_oy = min(oy + tile_rows, OUTPUT_SIZE)
             first_y = max(0, 4*oy - 2)
             end_y = min(IMAGE_SIZE, 4*(end_oy - 1) - 2 + KERNEL_SIZE)
             shape = (end_oy - oy, first_y - (4*oy - 2), end_y - first_y)
-            name = shapes.setdefault((*shape, False), f"shape_{len(shapes)}")
-            p.load_label(21, name)
-            p.load(19, IMAGE_BASE + first_y*IMAGE_SIZE)
-            compute = "compute_tile"
-            if pool and first_filter == 0 and end_oy == OUTPUT_SIZE:
-                compute = "compute_tile_prefetch_first_slices"
-            elif pool and first_filter == LANES and oy == 0:
-                compute = "compute_tile_prefetch_last_slice"
-            if compute != "compute_tile":
-                prefetch_name = shapes.setdefault((*shape, True), f"shape_{len(shapes)}")
-                p.load_label(31, prefetch_name)
-            p.jump(2, compute)
+            name = shapes.setdefault(shape, f"shape_{len(shapes)}")
+            # Keep channel 1 and the last outer channel across tiles. The
+            # next tile starts with that outer channel and reloads the other.
+            channels = range(INPUT_CHANNELS)
+            if tile % 2:
+                channels = channels[::-1]
+            for index, channel in enumerate(channels):
+                buffer = resident.index((first_filter, channel))
+                run_slave("switch_channel" if buffer != active_buffer else "begin_channel")
+                active_buffer = buffer
+
+                incoming = None
+                if index + 1 < INPUT_CHANNELS:
+                    incoming = (first_filter, channels[index + 1])
+                elif end_oy == OUTPUT_SIZE and first_filter + lanes < FILTERS:
+                    incoming = (first_filter + lanes, 0)
+                prefetch = incoming is not None and incoming not in resident
+                if prefetch:
+                    write_buffer = 1 - active_buffer
+                    prepare_weights(*incoming, write_buffer)
+                    resident[write_buffer] = incoming
+
+                next_channel = channels[index + 1] if index + 1 < INPUT_CHANNELS else None
+                next_channel_first_row = (IMAGE_BASE + (next_channel*IMAGE_SIZE + first_y)*IMAGE_SIZE
+                                          if next_channel is not None else 0)
+                p.load(19, next_channel_first_row)
+                # The previous channel already loaded row one for this channel.
+                p.load(21, int(index != 0))
+                p.load(5, IMAGE_BASE + (channel*IMAGE_SIZE + first_y + int(index != 0))*IMAGE_SIZE)
+                p.load(20, init_offset if index else 0)
+                p.jump(4, name)
+                if prefetch:
+                    # Any slices that did not fit during MAC must finish
+                    # before the next channel can select this KSP buffer.
+                    p.jump(31, "finish_prefetch")
+
             if pool:
                 store_pool_tile(p, slave_entries, run_slave, OUTPUT_SIZE, end_oy - oy, lanes,
                                 has_previous=oy > 0, has_next=end_oy < OUTPUT_SIZE)
@@ -297,42 +317,16 @@ def master_program(slave_entries, *, pool=False):
     p.emit(0x13, "nop")
     p.emit(0x13, "nop")
 
-    def emit_compute_tile(name, prefetch_slices):
+    ib_wait_iterations = (IMAGE_SIZE + 5)//6
+    weight_wait_iterations = (KERNEL_WORDS + 9)//6
+    for (rows, first_y, count), name in shapes.items():
         p.label(name)
-        for channel in range(INPUT_CHANNELS):
-            run_slave(f"channel_{channel}")
-            p.immediate(5, 19, 0)
-            p.load(20, init_offset if channel else 0)
-            if channel in prefetch_slices:
-                incoming = prefetch_slices[channel]
-                p.load(12, WEIGHT_BASE + LANES*FILTER_WORDS + incoming*KERNEL_WORDS)
-                p.load(13, KSP_BASES[incoming])
-                p.jump_register(4, 31)
-            else:
-                p.jump_register(4, 21)
-            if channel + 1 < INPUT_CHANNELS:
-                p.add(19, 19, 25)
-        run_slave("finish_batch")
-        p.jump_register(0, 2)
-
-    emit_compute_tile("compute_tile", {})
-    if pool:
-        # Reuse slices only after the old group has read them for its last tile.
-        emit_compute_tile("compute_tile_prefetch_first_slices", {1: 0, 2: 1})
-        emit_compute_tile("compute_tile_prefetch_last_slice", {1: 2})
-
-    prefetch_rows = (FILTERS - LANES) // 2
-    for (rows, first_y, count, prefetch), name in shapes.items():
-        if prefetch and count <= prefetch_rows:
-            raise ValueError("CONV1 prefetch requires a refill for each selected input row")
-        p.label(name)
+        p.branch_nonzero(21, f"{name}_first_row_ready")
         p.jump(1, "load_input")
-        p.delay(38, f"{name}_first_dma_wait")
+        p.delay(ib_wait_iterations, f"{name}_first_dma_wait")
+        p.label(f"{name}_first_row_ready")
         previous_oy = 0
         for y in range(first_y, first_y + count):
-            # Prefetch the next input row while these horizontal passes run.
-            if y + 1 < first_y + count:
-                p.jump(1, "load_input")
             targets = [(oy, y - 4*oy) for oy in range(rows) if 0 <= y - 4*oy < KERNEL_SIZE]
             run_slave(f"next_input_{targets[0][0] - previous_oy}")
             for index, (oy, ky) in enumerate(targets):
@@ -340,9 +334,15 @@ def master_program(slave_entries, *, pool=False):
                     run_slave("next_output_row")
                 initialize = ky == max(0, first_y - 4*oy)
                 row_done = index == len(targets) - 1
-                name = f"init_{ky}" if initialize else f"accumulate_{ky}"
-                run_slave((name, row_done), 20 if initialize else 0, row_done=row_done,
-                          prefetch=prefetch and index == 0 and y - first_y < prefetch_rows)
+                refill = index == 0 and y + 1 < first_y + count
+                operation = f"init_{ky}" if initialize else f"accumulate_{ky}"
+                p.load(24, slave_entries[(operation, row_done)])
+                if initialize:
+                    p.add(24, 24, 20)
+                if row_done and y + 1 == first_y + count:
+                    p.jump(3, "run_channel_tail")
+                else:
+                    p.jump(3, f"run_pass_{int(refill)}_{int(row_done)}")
                 previous_oy = oy
         p.jump_register(0, 4)
 
@@ -351,27 +351,46 @@ def master_program(slave_entries, *, pool=False):
     p.emit(WAIT_DONE, "WAIT_DONE")
     p.jump_register(0, 3)
 
-    p.label("run_input_row")
-    p.emit(SCR_X24, "SCR x24")
-    p.emit(WAIT_ROW, "WAIT_ROW")
-    p.jump_register(0, 3)
-
-    if pool:
-        for name, wait, comment in (("run_prefetch_pass", WAIT_DONE, "WAIT_DONE"),
-                                    ("run_prefetch_row", WAIT_ROW, "WAIT_ROW")):
+    # Every horizontal pass has 602 MAC cycles. Reserve control time for
+    # entering/leaving the helper, plus the input DMA when this pass refills IB.
+    horizontal_macs = (OUTPUT_SIZE - 2)*KERNEL_SIZE + 9 + 10
+    weight_burst_cycles = 6*weight_wait_iterations + 20
+    for refill in (0, 1):
+        available = horizontal_macs - 16
+        if refill:
+            available -= 6*ib_wait_iterations + 20
+        burst_limit = available // weight_burst_cycles
+        for row_done in (0, 1):
+            name = f"run_pass_{refill}_{row_done}"
             p.label(name)
             p.emit(SCR_X24, "SCR x24")
-            p.jump(15, "prefetch_weight_pair")
-            p.emit(wait, comment)
+            if refill:
+                p.jump(1, "load_input")
+            p.branch_nonzero(14, f"{name}_prefetch")
+            p.label(f"{name}_wait")
+            p.emit(WAIT_ROW if row_done else WAIT_DONE, "WAIT_ROW" if row_done else "WAIT_DONE")
             p.jump_register(0, 3)
+            p.label(f"{name}_prefetch")
+            if refill:
+                p.delay(ib_wait_iterations, f"{name}_ib_wait")
+            p.load(9, burst_limit)
+            p.jump(15, "load_weights")
+            p.jump(0, f"{name}_wait")
 
-        p.label("prefetch_weight_pair")
-        # The previous DMA0 command refills IB. Give it time to finish before
-        # issuing two 121-word lane transfers during this MAC pass.
-        p.delay(38, "prefetch_ib_wait")
-        p.load(14, 2)
-        p.jump(1, "load_weights")
-        p.jump_register(0, 15)
+    p.label("run_channel_tail")
+    p.branch_nonzero(19, "run_channel_tail_refill")
+    p.jump(0, "run_pass_0_1")
+    p.label("run_channel_tail_refill")
+    p.immediate(5, 19, 0)
+    p.jump(0, "run_pass_1_1")
+
+    p.label("finish_prefetch")
+    p.branch_nonzero(14, "load_remaining_weights")
+    p.jump_register(0, 31)
+    p.label("load_remaining_weights")
+    p.immediate(9, 14, 0)
+    p.jump(15, "load_weights")
+    p.jump_register(0, 31)
 
     p.label("load_input")
     p.dma(0, 5, 6, 7)
@@ -381,20 +400,16 @@ def master_program(slave_entries, *, pool=False):
 
     p.label("load_weights")
     p.dma(0, 12, 13, 11)
-    p.delay(21, "weight_dma_wait")
+    p.delay(weight_wait_iterations, "weight_dma_wait")
     p.immediate(12, 12, FILTER_WORDS)
-    p.immediate(13, 13, 256)
+    p.immediate(13, 13, KSP_LANE_STRIDE)
     p.immediate(14, 14, -1)
-    p.branch_nonzero(14, "load_weights")
-    p.jump_register(0, 1)
-
-    p.label("load_batch")
-    for channel, ksp_base in enumerate(KSP_BASES):
-        p.immediate(12, 26, channel*KERNEL_WORDS)
-        p.load(13, ksp_base)
-        p.immediate(14, 27, 0)
-        p.jump(1, "load_weights")
-    p.jump_register(0, 30)
+    p.immediate(9, 9, -1)
+    p.branch_nonzero(14, "weight_burst_budget")
+    p.jump_register(0, 15)
+    p.label("weight_burst_budget")
+    p.branch_nonzero(9, "load_weights")
+    p.jump_register(0, 15)
 
     emit_pixel_store_loop(p, FILTERS)
     if pool:

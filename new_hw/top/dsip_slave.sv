@@ -1,6 +1,6 @@
 // Structural connection of the PC, AGU, datapath and memories.
 // All memories contain 16-bit words:
-//   KSP: two buffers x 64 banks x 256 words (64 KiB total).
+//   KSP: two buffers x 64 banks x 128 words (32 KiB total).
 //   OSP: 64 banks x 512 words (1 KiB per bank).
 //   IB:  two buffers x 1024 words (4 KiB total).
 //   BSP: one bank x 64 words (128 bytes).
@@ -13,7 +13,7 @@
 // A selected OSP word and BSP feed MLOM/MLB, a wrapping adder and a dummy LUT.
 // Instruction switch bits toggle the IB/KSP read and OB write buffers on issue.
 // The same instruction uses the new buffer; OB's resolved ID follows its store.
-// Address-counter widths: IB 10, KSP 8, OSP 9, BSP 6 bits.
+// Address-counter widths: IB 10, KSP 7, OSP 9, BSP 6 bits.
 // Instruction magnitudes: IB 3, KSP 7, OSP 9, BSP 3 bits, each with sign.
 // IB/OSP/BSP also have clear controls; KSP always uses address feedback.
 // DONE stops IF issue and locks the PC. In-flight operations drain through EM and EA;
@@ -56,7 +56,7 @@ module dsip_slave #(
     output logic [PC_W-1:0]      o_pc_target,
 
     output logic [9:0]           o_ib_addr,
-    output logic [7:0]           o_ksp_addr,
+    output logic [6:0]           o_ksp_addr,
     output logic [8:0]           o_osp_addr,
     output logic [5:0]           o_bsp_addr,
     output logic [9:0]           o_ob_addr,
@@ -65,7 +65,7 @@ module dsip_slave #(
     input  logic [63:0]          i_ksp_we,
     // The instruction switches the read buffer; DMA supplies write controls.
     input  logic                 i_ksp_wbuf_sel,
-    input  logic [7:0]           i_ksp_waddr,
+    input  logic [6:0]           i_ksp_waddr,
     input  logic [15:0]          i_ksp_wdata [0:63],
     output logic [15:0]          o_ksp_rdata [0:63],
 
@@ -109,7 +109,7 @@ module dsip_slave #(
     localparam int DATA_W = 16;
     localparam int LANES = 64;
     localparam int IB_ADDR_W = 10;
-    localparam int KSP_ADDR_W = 8;
+    localparam int KSP_ADDR_W = 7;
     localparam int OSP_ADDR_W = 9;
     localparam int BSP_ADDR_W = 6;
     localparam int OB_ADDR_W = 10;
@@ -418,7 +418,7 @@ module dsip_slave #(
                 assign w_write_en = i_ksp_en[w_lane] && i_ksp_we[w_lane] &&
                                     (i_ksp_wbuf_sel == 1'(w_buffer));
 
-                mem #(.DATA_W(DATA_W), .ADDR_W(KSP_ADDR_W), .DEPTH(256)) u_ksp (
+                mem #(.DATA_W(DATA_W), .ADDR_W(KSP_ADDR_W), .DEPTH(2 ** KSP_ADDR_W)) u_ksp (
                     .i_clk(i_clk),
                     .i_en(w_read_en || w_write_en),
                     .i_we(w_write_en),

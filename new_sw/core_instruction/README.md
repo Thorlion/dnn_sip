@@ -45,7 +45,7 @@ run limit for the workload. The master writes raw dot products to OM at
 The general schedule holds one output row per filter batch in OSP. It
 supports rectangular shapes, grouped layers, and partial 64-lane batches.
 Each input row must fit in IB (1,024 words), each kernel plane in KSP
-(256 words), and each output row in OSP (512 words per lane). Generated
+(128 words), and each output row in OSP (512 words per lane). Generated
 programs must also fit in the 512-word slave and 4,096-word master IMEMs.
 The compiler reports configurations that exceed these limits.
 
@@ -137,7 +137,7 @@ IB/OSP/BSP clear controls and Done; old hexadecimal images require re-encoding.
 `Row done` is at instruction bit 37. Enter 0 for an
 ordinary instruction and 1 for a row-completion marker. It may share the
 final store and emits `o_row_done` after that instruction's final store is
-accepted, three clocks after issue. It does not halt the slave. Put a marker
+accepted, four clocks after issue. It does not halt the slave. Put a marker
 after a row loop to avoid reporting completion on every loop iteration.
 The master consumes one live or remembered event with `WAIT_ROW`, encoded
 as `.word 0x0000002b`. Reset or SCR clears the master's pending event. Only

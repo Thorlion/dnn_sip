@@ -6,2428 +6,1918 @@
 07900593 // PC 000C: addi x11, x0, 121
 00040837 // PC 0010: lui x16, 0x40
 00040E37 // PC 0014: lui x28, 0x40
-0000CCB7 // PC 0018: lui x25, 0xC
-400C8C93 // PC 001C: addi x25, x25, 1024
-0003E637 // PC 0020: lui x12, 0x3E
-82060613 // PC 0024: addi x12, x12, -2016
-000206B7 // PC 0028: lui x13, 0x20
-00060078 // PC 002C: DMA_CONFIG dma0, 0x00, x12
-00468078 // PC 0030: DMA_CONFIG dma0, 0x04, x13
-00840078 // PC 0034: DMA_CONFIG dma0, 0x08, x8
-00C40078 // PC 0038: DMA_CONFIG dma0, 0x0c, x8
+0003E637 // PC 0018: lui x12, 0x3E
+82060613 // PC 001C: addi x12, x12, -2016
+000206B7 // PC 0020: lui x13, 0x20
+00060078 // PC 0024: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 0028: DMA_CONFIG dma0, 0x04, x13
+00840078 // PC 002C: DMA_CONFIG dma0, 0x08, x8
+00C40078 // PC 0030: DMA_CONFIG dma0, 0x0c, x8
+00035637 // PC 0034: lui x12, 0x35
+000106B7 // PC 0038: lui x13, 0x10
+04000713 // PC 003C: addi x14, x0, 64
+04000493 // PC 0040: addi x9, x0, 64
+3F1017EF // PC 0044: jal x15, load_weights
 
 // filter_group_0:
-00035D37 // PC 003C: lui x26, 0x35
-04000D93 // PC 0040: addi x27, x0, 64
-43802F6F // PC 0044: jal x30, load_batch
 000408B7 // PC 0048: lui x17, 0x40
 04000913 // PC 004C: addi x18, x0, 64
-00000AB7 // PC 0050: lui x21, %hi(shape_0)
-648A8A93 // PC 0054: addi x21, x21, %lo(shape_0)
-000109B7 // PC 0058: lui x19, 0x10
-4D40016F // PC 005C: jal x2, compute_tile
-12400C13 // PC 0060: addi x24, x0, 292
-374021EF // PC 0064: jal x3, run_slave
-12F00C13 // PC 0068: addi x24, x0, 303
-36C021EF // PC 006C: jal x3, run_slave
-14E00C13 // PC 0070: addi x24, x0, 334
-364021EF // PC 0074: jal x3, run_slave
-14F00C13 // PC 0078: addi x24, x0, 335
-00300493 // PC 007C: addi x9, x0, 3
-46C02F6F // PC 0080: jal x30, store_pool_rows
-13B00C13 // PC 0084: addi x24, x0, 315
-350021EF // PC 0088: jal x3, run_slave
-00001AB7 // PC 008C: lui x21, %hi(shape_1)
-C70A8A93 // PC 0090: addi x21, x21, %lo(shape_1)
-000129B7 // PC 0094: lui x19, 0x12
-A4098993 // PC 0098: addi x19, x19, -1472
-4940016F // PC 009C: jal x2, compute_tile
-12400C13 // PC 00A0: addi x24, x0, 292
-334021EF // PC 00A4: jal x3, run_slave
-14400C13 // PC 00A8: addi x24, x0, 324
-32C021EF // PC 00AC: jal x3, run_slave
-14D00C13 // PC 00B0: addi x24, x0, 333
-324021EF // PC 00B4: jal x3, run_slave
-14F00C13 // PC 00B8: addi x24, x0, 335
-01B00B13 // PC 00BC: addi x22, x0, 27
-3F402EEF // PC 00C0: jal x29, store_tile
-12F00C13 // PC 00C4: addi x24, x0, 303
-310021EF // PC 00C8: jal x3, run_slave
-14E00C13 // PC 00CC: addi x24, x0, 334
-308021EF // PC 00D0: jal x3, run_slave
-14F00C13 // PC 00D4: addi x24, x0, 335
-00300493 // PC 00D8: addi x9, x0, 3
-41002F6F // PC 00DC: jal x30, store_pool_rows
-13B00C13 // PC 00E0: addi x24, x0, 315
-2F4021EF // PC 00E4: jal x3, run_slave
-00001AB7 // PC 00E8: lui x21, %hi(shape_1)
-C70A8A93 // PC 00EC: addi x21, x21, %lo(shape_1)
-000139B7 // PC 00F0: lui x19, 0x13
-64098993 // PC 00F4: addi x19, x19, 1600
-4380016F // PC 00F8: jal x2, compute_tile
-12400C13 // PC 00FC: addi x24, x0, 292
-2D8021EF // PC 0100: jal x3, run_slave
-14400C13 // PC 0104: addi x24, x0, 324
-2D0021EF // PC 0108: jal x3, run_slave
-14D00C13 // PC 010C: addi x24, x0, 333
-2C8021EF // PC 0110: jal x3, run_slave
-14F00C13 // PC 0114: addi x24, x0, 335
-01B00B13 // PC 0118: addi x22, x0, 27
-39802EEF // PC 011C: jal x29, store_tile
-12F00C13 // PC 0120: addi x24, x0, 303
-2B4021EF // PC 0124: jal x3, run_slave
-14E00C13 // PC 0128: addi x24, x0, 334
-2AC021EF // PC 012C: jal x3, run_slave
-14F00C13 // PC 0130: addi x24, x0, 335
-00300493 // PC 0134: addi x9, x0, 3
-3B402F6F // PC 0138: jal x30, store_pool_rows
-13B00C13 // PC 013C: addi x24, x0, 315
-298021EF // PC 0140: jal x3, run_slave
-00001AB7 // PC 0144: lui x21, %hi(shape_1)
-C70A8A93 // PC 0148: addi x21, x21, %lo(shape_1)
-000159B7 // PC 014C: lui x19, 0x15
-24098993 // PC 0150: addi x19, x19, 576
-3DC0016F // PC 0154: jal x2, compute_tile
-12400C13 // PC 0158: addi x24, x0, 292
-27C021EF // PC 015C: jal x3, run_slave
-14400C13 // PC 0160: addi x24, x0, 324
-274021EF // PC 0164: jal x3, run_slave
-14D00C13 // PC 0168: addi x24, x0, 333
-26C021EF // PC 016C: jal x3, run_slave
-14F00C13 // PC 0170: addi x24, x0, 335
-01B00B13 // PC 0174: addi x22, x0, 27
-33C02EEF // PC 0178: jal x29, store_tile
-12F00C13 // PC 017C: addi x24, x0, 303
-258021EF // PC 0180: jal x3, run_slave
-14E00C13 // PC 0184: addi x24, x0, 334
-250021EF // PC 0188: jal x3, run_slave
-14F00C13 // PC 018C: addi x24, x0, 335
-00300493 // PC 0190: addi x9, x0, 3
-35802F6F // PC 0194: jal x30, store_pool_rows
-13B00C13 // PC 0198: addi x24, x0, 315
-23C021EF // PC 019C: jal x3, run_slave
-00001AB7 // PC 01A0: lui x21, %hi(shape_1)
-C70A8A93 // PC 01A4: addi x21, x21, %lo(shape_1)
-000179B7 // PC 01A8: lui x19, 0x17
-E4098993 // PC 01AC: addi x19, x19, -448
-3800016F // PC 01B0: jal x2, compute_tile
-12400C13 // PC 01B4: addi x24, x0, 292
-220021EF // PC 01B8: jal x3, run_slave
-14400C13 // PC 01BC: addi x24, x0, 324
-218021EF // PC 01C0: jal x3, run_slave
-14D00C13 // PC 01C4: addi x24, x0, 333
-210021EF // PC 01C8: jal x3, run_slave
-14F00C13 // PC 01CC: addi x24, x0, 335
-01B00B13 // PC 01D0: addi x22, x0, 27
-2E002EEF // PC 01D4: jal x29, store_tile
-12F00C13 // PC 01D8: addi x24, x0, 303
-1FC021EF // PC 01DC: jal x3, run_slave
-14E00C13 // PC 01E0: addi x24, x0, 334
-1F4021EF // PC 01E4: jal x3, run_slave
-14F00C13 // PC 01E8: addi x24, x0, 335
-00300493 // PC 01EC: addi x9, x0, 3
-2FC02F6F // PC 01F0: jal x30, store_pool_rows
-13B00C13 // PC 01F4: addi x24, x0, 315
-1E0021EF // PC 01F8: jal x3, run_slave
-00001AB7 // PC 01FC: lui x21, %hi(shape_1)
-C70A8A93 // PC 0200: addi x21, x21, %lo(shape_1)
-000199B7 // PC 0204: lui x19, 0x19
-A4098993 // PC 0208: addi x19, x19, -1472
-3240016F // PC 020C: jal x2, compute_tile
-12400C13 // PC 0210: addi x24, x0, 292
-1C4021EF // PC 0214: jal x3, run_slave
-14400C13 // PC 0218: addi x24, x0, 324
-1BC021EF // PC 021C: jal x3, run_slave
-14D00C13 // PC 0220: addi x24, x0, 333
-1B4021EF // PC 0224: jal x3, run_slave
-14F00C13 // PC 0228: addi x24, x0, 335
-01B00B13 // PC 022C: addi x22, x0, 27
-28402EEF // PC 0230: jal x29, store_tile
-12F00C13 // PC 0234: addi x24, x0, 303
-1A0021EF // PC 0238: jal x3, run_slave
-14E00C13 // PC 023C: addi x24, x0, 334
-198021EF // PC 0240: jal x3, run_slave
-14F00C13 // PC 0244: addi x24, x0, 335
-00300493 // PC 0248: addi x9, x0, 3
-2A002F6F // PC 024C: jal x30, store_pool_rows
-13B00C13 // PC 0250: addi x24, x0, 315
-184021EF // PC 0254: jal x3, run_slave
-00001AB7 // PC 0258: lui x21, %hi(shape_2)
-2C0A8A93 // PC 025C: addi x21, x21, %lo(shape_2)
-0001A9B7 // PC 0260: lui x19, 0x1A
-64098993 // PC 0264: addi x19, x19, 1600
-00002FB7 // PC 0268: lui x31, %hi(shape_3)
-838F8F93 // PC 026C: addi x31, x31, %lo(shape_3)
-3100016F // PC 0270: jal x2, compute_tile_prefetch_first_slices
-10E00C13 // PC 0274: addi x24, x0, 270
-160021EF // PC 0278: jal x3, run_slave
-14400C13 // PC 027C: addi x24, x0, 324
-158021EF // PC 0280: jal x3, run_slave
-14D00C13 // PC 0284: addi x24, x0, 333
-150021EF // PC 0288: jal x3, run_slave
-14F00C13 // PC 028C: addi x24, x0, 335
-01B00B13 // PC 0290: addi x22, x0, 27
-22002EEF // PC 0294: jal x29, store_tile
-11900C13 // PC 0298: addi x24, x0, 281
-13C021EF // PC 029C: jal x3, run_slave
-14E00C13 // PC 02A0: addi x24, x0, 334
-134021EF // PC 02A4: jal x3, run_slave
-14F00C13 // PC 02A8: addi x24, x0, 335
-00300493 // PC 02AC: addi x9, x0, 3
-23C02F6F // PC 02B0: jal x30, store_pool_rows
+10800C13 // PC 0050: addi x24, x0, 264
+2FD011EF // PC 0054: jal x3, run_slave
+00035637 // PC 0058: lui x12, 0x35
+07960613 // PC 005C: addi x12, x12, 121
+000146B7 // PC 0060: lui x13, 0x14
+04000713 // PC 0064: addi x14, x0, 64
+0001C9B7 // PC 0068: lui x19, 0x1C
+40098993 // PC 006C: addi x19, x19, 1024
+00000A93 // PC 0070: addi x21, x0, 0
+000102B7 // PC 0074: lui x5, 0x10
+00000A13 // PC 0078: addi x20, x0, 0
+2850026F // PC 007C: jal x4, shape_0
+38501FEF // PC 0080: jal x31, finish_prefetch
+10900C13 // PC 0084: addi x24, x0, 265
+2C9011EF // PC 0088: jal x3, run_slave
+00035637 // PC 008C: lui x12, 0x35
+0F260613 // PC 0090: addi x12, x12, 242
+000106B7 // PC 0094: lui x13, 0x10
+04000713 // PC 0098: addi x14, x0, 64
+000299B7 // PC 009C: lui x19, 0x29
+80098993 // PC 00A0: addi x19, x19, -2048
+00100A93 // PC 00A4: addi x21, x0, 1
+0001C2B7 // PC 00A8: lui x5, 0x1C
+4E028293 // PC 00AC: addi x5, x5, 1248
+00A00A13 // PC 00B0: addi x20, x0, 10
+24D0026F // PC 00B4: jal x4, shape_0
+34D01FEF // PC 00B8: jal x31, finish_prefetch
+10900C13 // PC 00BC: addi x24, x0, 265
+291011EF // PC 00C0: jal x3, run_slave
+00000993 // PC 00C4: addi x19, x0, 0
+00100A93 // PC 00C8: addi x21, x0, 1
+000292B7 // PC 00CC: lui x5, 0x29
+8E028293 // PC 00D0: addi x5, x5, -1824
+00A00A13 // PC 00D4: addi x20, x0, 10
+2290026F // PC 00D8: jal x4, shape_0
+12000C13 // PC 00DC: addi x24, x0, 288
+271011EF // PC 00E0: jal x3, run_slave
+12B00C13 // PC 00E4: addi x24, x0, 299
+269011EF // PC 00E8: jal x3, run_slave
+14A00C13 // PC 00EC: addi x24, x0, 330
+261011EF // PC 00F0: jal x3, run_slave
+14B00C13 // PC 00F4: addi x24, x0, 331
+00300493 // PC 00F8: addi x9, x0, 3
+3B101F6F // PC 00FC: jal x30, store_pool_rows
+13700C13 // PC 0100: addi x24, x0, 311
+24D011EF // PC 0104: jal x3, run_slave
+10800C13 // PC 0108: addi x24, x0, 264
+245011EF // PC 010C: jal x3, run_slave
+0001E9B7 // PC 0110: lui x19, 0x1E
+E4098993 // PC 0114: addi x19, x19, -448
+00000A93 // PC 0118: addi x21, x0, 0
+0002A2B7 // PC 011C: lui x5, 0x2A
+24028293 // PC 0120: addi x5, x5, 576
+00000A13 // PC 0124: addi x20, x0, 0
+7750026F // PC 0128: jal x4, shape_1
+10900C13 // PC 012C: addi x24, x0, 265
+221011EF // PC 0130: jal x3, run_slave
+00035637 // PC 0134: lui x12, 0x35
+000106B7 // PC 0138: lui x13, 0x10
+04000713 // PC 013C: addi x14, x0, 64
+000129B7 // PC 0140: lui x19, 0x12
+A4098993 // PC 0144: addi x19, x19, -1472
+00100A93 // PC 0148: addi x21, x0, 1
+0001E2B7 // PC 014C: lui x5, 0x1E
+F2028293 // PC 0150: addi x5, x5, -224
+00A00A13 // PC 0154: addi x20, x0, 10
+7450026F // PC 0158: jal x4, shape_1
+2A901FEF // PC 015C: jal x31, finish_prefetch
+10900C13 // PC 0160: addi x24, x0, 265
+1ED011EF // PC 0164: jal x3, run_slave
+00000993 // PC 0168: addi x19, x0, 0
+00100A93 // PC 016C: addi x21, x0, 1
+000122B7 // PC 0170: lui x5, 0x12
+B2028293 // PC 0174: addi x5, x5, -1248
+00A00A13 // PC 0178: addi x20, x0, 10
+7210026F // PC 017C: jal x4, shape_1
+12000C13 // PC 0180: addi x24, x0, 288
+1CD011EF // PC 0184: jal x3, run_slave
+14000C13 // PC 0188: addi x24, x0, 320
+1C5011EF // PC 018C: jal x3, run_slave
+14900C13 // PC 0190: addi x24, x0, 329
+1BD011EF // PC 0194: jal x3, run_slave
+14B00C13 // PC 0198: addi x24, x0, 331
+01B00B13 // PC 019C: addi x22, x0, 27
+2D501EEF // PC 01A0: jal x29, store_tile
+12B00C13 // PC 01A4: addi x24, x0, 299
+1A9011EF // PC 01A8: jal x3, run_slave
+14A00C13 // PC 01AC: addi x24, x0, 330
+1A1011EF // PC 01B0: jal x3, run_slave
+14B00C13 // PC 01B4: addi x24, x0, 331
+00300493 // PC 01B8: addi x9, x0, 3
+2F101F6F // PC 01BC: jal x30, store_pool_rows
+13700C13 // PC 01C0: addi x24, x0, 311
+18D011EF // PC 01C4: jal x3, run_slave
+10800C13 // PC 01C8: addi x24, x0, 264
+185011EF // PC 01CC: jal x3, run_slave
+000209B7 // PC 01D0: lui x19, 0x20
+A4098993 // PC 01D4: addi x19, x19, -1472
+00000A93 // PC 01D8: addi x21, x0, 0
+000132B7 // PC 01DC: lui x5, 0x13
+64028293 // PC 01E0: addi x5, x5, 1600
+00000A13 // PC 01E4: addi x20, x0, 0
+6B50026F // PC 01E8: jal x4, shape_1
+10900C13 // PC 01EC: addi x24, x0, 265
+161011EF // PC 01F0: jal x3, run_slave
+00035637 // PC 01F4: lui x12, 0x35
+0F260613 // PC 01F8: addi x12, x12, 242
+000106B7 // PC 01FC: lui x13, 0x10
+04000713 // PC 0200: addi x14, x0, 64
+0002C9B7 // PC 0204: lui x19, 0x2C
+E4098993 // PC 0208: addi x19, x19, -448
+00100A93 // PC 020C: addi x21, x0, 1
+000202B7 // PC 0210: lui x5, 0x20
+B2028293 // PC 0214: addi x5, x5, -1248
+00A00A13 // PC 0218: addi x20, x0, 10
+6810026F // PC 021C: jal x4, shape_1
+1E501FEF // PC 0220: jal x31, finish_prefetch
+10900C13 // PC 0224: addi x24, x0, 265
+129011EF // PC 0228: jal x3, run_slave
+00000993 // PC 022C: addi x19, x0, 0
+00100A93 // PC 0230: addi x21, x0, 1
+0002C2B7 // PC 0234: lui x5, 0x2C
+F2028293 // PC 0238: addi x5, x5, -224
+00A00A13 // PC 023C: addi x20, x0, 10
+65D0026F // PC 0240: jal x4, shape_1
+12000C13 // PC 0244: addi x24, x0, 288
+109011EF // PC 0248: jal x3, run_slave
+14000C13 // PC 024C: addi x24, x0, 320
+101011EF // PC 0250: jal x3, run_slave
+14900C13 // PC 0254: addi x24, x0, 329
+0F9011EF // PC 0258: jal x3, run_slave
+14B00C13 // PC 025C: addi x24, x0, 331
+01B00B13 // PC 0260: addi x22, x0, 27
+21101EEF // PC 0264: jal x29, store_tile
+12B00C13 // PC 0268: addi x24, x0, 299
+0E5011EF // PC 026C: jal x3, run_slave
+14A00C13 // PC 0270: addi x24, x0, 330
+0DD011EF // PC 0274: jal x3, run_slave
+14B00C13 // PC 0278: addi x24, x0, 331
+00300493 // PC 027C: addi x9, x0, 3
+22D01F6F // PC 0280: jal x30, store_pool_rows
+13700C13 // PC 0284: addi x24, x0, 311
+0C9011EF // PC 0288: jal x3, run_slave
+10800C13 // PC 028C: addi x24, x0, 264
+0C1011EF // PC 0290: jal x3, run_slave
+000219B7 // PC 0294: lui x19, 0x21
+64098993 // PC 0298: addi x19, x19, 1600
+00000A93 // PC 029C: addi x21, x0, 0
+0002E2B7 // PC 02A0: lui x5, 0x2E
+A4028293 // PC 02A4: addi x5, x5, -1472
+00000A13 // PC 02A8: addi x20, x0, 0
+5F10026F // PC 02AC: jal x4, shape_1
+10900C13 // PC 02B0: addi x24, x0, 265
+09D011EF // PC 02B4: jal x3, run_slave
+00035637 // PC 02B8: lui x12, 0x35
+000106B7 // PC 02BC: lui x13, 0x10
+04000713 // PC 02C0: addi x14, x0, 64
+000159B7 // PC 02C4: lui x19, 0x15
+24098993 // PC 02C8: addi x19, x19, 576
+00100A93 // PC 02CC: addi x21, x0, 1
+000212B7 // PC 02D0: lui x5, 0x21
+72028293 // PC 02D4: addi x5, x5, 1824
+00A00A13 // PC 02D8: addi x20, x0, 10
+5C10026F // PC 02DC: jal x4, shape_1
+12501FEF // PC 02E0: jal x31, finish_prefetch
+10900C13 // PC 02E4: addi x24, x0, 265
+069011EF // PC 02E8: jal x3, run_slave
+00000993 // PC 02EC: addi x19, x0, 0
+00100A93 // PC 02F0: addi x21, x0, 1
+000152B7 // PC 02F4: lui x5, 0x15
+32028293 // PC 02F8: addi x5, x5, 800
+00A00A13 // PC 02FC: addi x20, x0, 10
+59D0026F // PC 0300: jal x4, shape_1
+12000C13 // PC 0304: addi x24, x0, 288
+049011EF // PC 0308: jal x3, run_slave
+14000C13 // PC 030C: addi x24, x0, 320
+041011EF // PC 0310: jal x3, run_slave
+14900C13 // PC 0314: addi x24, x0, 329
+039011EF // PC 0318: jal x3, run_slave
+14B00C13 // PC 031C: addi x24, x0, 331
+01B00B13 // PC 0320: addi x22, x0, 27
+15101EEF // PC 0324: jal x29, store_tile
+12B00C13 // PC 0328: addi x24, x0, 299
+025011EF // PC 032C: jal x3, run_slave
+14A00C13 // PC 0330: addi x24, x0, 330
+01D011EF // PC 0334: jal x3, run_slave
+14B00C13 // PC 0338: addi x24, x0, 331
+00300493 // PC 033C: addi x9, x0, 3
+16D01F6F // PC 0340: jal x30, store_pool_rows
+13700C13 // PC 0344: addi x24, x0, 311
+009011EF // PC 0348: jal x3, run_slave
+10800C13 // PC 034C: addi x24, x0, 264
+001011EF // PC 0350: jal x3, run_slave
+000239B7 // PC 0354: lui x19, 0x23
+24098993 // PC 0358: addi x19, x19, 576
+00000A93 // PC 035C: addi x21, x0, 0
+000172B7 // PC 0360: lui x5, 0x17
+E4028293 // PC 0364: addi x5, x5, -448
+00000A13 // PC 0368: addi x20, x0, 0
+5310026F // PC 036C: jal x4, shape_1
+10900C13 // PC 0370: addi x24, x0, 265
+7DC011EF // PC 0374: jal x3, run_slave
+00035637 // PC 0378: lui x12, 0x35
+0F260613 // PC 037C: addi x12, x12, 242
+000106B7 // PC 0380: lui x13, 0x10
+04000713 // PC 0384: addi x14, x0, 64
+0002F9B7 // PC 0388: lui x19, 0x2F
+64098993 // PC 038C: addi x19, x19, 1600
+00100A93 // PC 0390: addi x21, x0, 1
+000232B7 // PC 0394: lui x5, 0x23
+32028293 // PC 0398: addi x5, x5, 800
+00A00A13 // PC 039C: addi x20, x0, 10
+4FD0026F // PC 03A0: jal x4, shape_1
+06101FEF // PC 03A4: jal x31, finish_prefetch
+10900C13 // PC 03A8: addi x24, x0, 265
+7A4011EF // PC 03AC: jal x3, run_slave
+00000993 // PC 03B0: addi x19, x0, 0
+00100A93 // PC 03B4: addi x21, x0, 1
+0002F2B7 // PC 03B8: lui x5, 0x2F
+72028293 // PC 03BC: addi x5, x5, 1824
+00A00A13 // PC 03C0: addi x20, x0, 10
+4D90026F // PC 03C4: jal x4, shape_1
+12000C13 // PC 03C8: addi x24, x0, 288
+784011EF // PC 03CC: jal x3, run_slave
+14000C13 // PC 03D0: addi x24, x0, 320
+77C011EF // PC 03D4: jal x3, run_slave
+14900C13 // PC 03D8: addi x24, x0, 329
+774011EF // PC 03DC: jal x3, run_slave
+14B00C13 // PC 03E0: addi x24, x0, 331
+01B00B13 // PC 03E4: addi x22, x0, 27
+08D01EEF // PC 03E8: jal x29, store_tile
+12B00C13 // PC 03EC: addi x24, x0, 299
+760011EF // PC 03F0: jal x3, run_slave
+14A00C13 // PC 03F4: addi x24, x0, 330
+758011EF // PC 03F8: jal x3, run_slave
+14B00C13 // PC 03FC: addi x24, x0, 331
+00300493 // PC 0400: addi x9, x0, 3
+0A901F6F // PC 0404: jal x30, store_pool_rows
+13700C13 // PC 0408: addi x24, x0, 311
+744011EF // PC 040C: jal x3, run_slave
+10800C13 // PC 0410: addi x24, x0, 264
+73C011EF // PC 0414: jal x3, run_slave
+000259B7 // PC 0418: lui x19, 0x25
+E4098993 // PC 041C: addi x19, x19, -448
+00000A93 // PC 0420: addi x21, x0, 0
+000312B7 // PC 0424: lui x5, 0x31
+24028293 // PC 0428: addi x5, x5, 576
+00000A13 // PC 042C: addi x20, x0, 0
+46D0026F // PC 0430: jal x4, shape_1
+10900C13 // PC 0434: addi x24, x0, 265
+718011EF // PC 0438: jal x3, run_slave
+00035637 // PC 043C: lui x12, 0x35
+000106B7 // PC 0440: lui x13, 0x10
+04000713 // PC 0444: addi x14, x0, 64
+000199B7 // PC 0448: lui x19, 0x19
+A4098993 // PC 044C: addi x19, x19, -1472
+00100A93 // PC 0450: addi x21, x0, 1
+000252B7 // PC 0454: lui x5, 0x25
+F2028293 // PC 0458: addi x5, x5, -224
+00A00A13 // PC 045C: addi x20, x0, 10
+43D0026F // PC 0460: jal x4, shape_1
+7A001FEF // PC 0464: jal x31, finish_prefetch
+10900C13 // PC 0468: addi x24, x0, 265
+6E4011EF // PC 046C: jal x3, run_slave
+00000993 // PC 0470: addi x19, x0, 0
+00100A93 // PC 0474: addi x21, x0, 1
+000192B7 // PC 0478: lui x5, 0x19
+B2028293 // PC 047C: addi x5, x5, -1248
+00A00A13 // PC 0480: addi x20, x0, 10
+4190026F // PC 0484: jal x4, shape_1
+12000C13 // PC 0488: addi x24, x0, 288
+6C4011EF // PC 048C: jal x3, run_slave
+14000C13 // PC 0490: addi x24, x0, 320
+6BC011EF // PC 0494: jal x3, run_slave
+14900C13 // PC 0498: addi x24, x0, 329
+6B4011EF // PC 049C: jal x3, run_slave
+14B00C13 // PC 04A0: addi x24, x0, 331
+01B00B13 // PC 04A4: addi x22, x0, 27
+7CC01EEF // PC 04A8: jal x29, store_tile
+12B00C13 // PC 04AC: addi x24, x0, 299
+6A0011EF // PC 04B0: jal x3, run_slave
+14A00C13 // PC 04B4: addi x24, x0, 330
+698011EF // PC 04B8: jal x3, run_slave
+14B00C13 // PC 04BC: addi x24, x0, 331
+00300493 // PC 04C0: addi x9, x0, 3
+7E801F6F // PC 04C4: jal x30, store_pool_rows
+13700C13 // PC 04C8: addi x24, x0, 311
+684011EF // PC 04CC: jal x3, run_slave
+10800C13 // PC 04D0: addi x24, x0, 264
+67C011EF // PC 04D4: jal x3, run_slave
+000279B7 // PC 04D8: lui x19, 0x27
+A4098993 // PC 04DC: addi x19, x19, -1472
+00000A93 // PC 04E0: addi x21, x0, 0
+0001A2B7 // PC 04E4: lui x5, 0x1A
+64028293 // PC 04E8: addi x5, x5, 1600
+00000A13 // PC 04EC: addi x20, x0, 0
+1680126F // PC 04F0: jal x4, shape_2
+10900C13 // PC 04F4: addi x24, x0, 265
+658011EF // PC 04F8: jal x3, run_slave
+00035637 // PC 04FC: lui x12, 0x35
+0F260613 // PC 0500: addi x12, x12, 242
+000106B7 // PC 0504: lui x13, 0x10
+04000713 // PC 0508: addi x14, x0, 64
+000339B7 // PC 050C: lui x19, 0x33
+E4098993 // PC 0510: addi x19, x19, -448
+00100A93 // PC 0514: addi x21, x0, 1
+000272B7 // PC 0518: lui x5, 0x27
+B2028293 // PC 051C: addi x5, x5, -1248
+00A00A13 // PC 0520: addi x20, x0, 10
+1340126F // PC 0524: jal x4, shape_2
+6DC01FEF // PC 0528: jal x31, finish_prefetch
+10900C13 // PC 052C: addi x24, x0, 265
+620011EF // PC 0530: jal x3, run_slave
+0003B637 // PC 0534: lui x12, 0x3B
+AC060613 // PC 0538: addi x12, x12, -1344
+000146B7 // PC 053C: lui x13, 0x14
+02000713 // PC 0540: addi x14, x0, 32
+00000993 // PC 0544: addi x19, x0, 0
+00100A93 // PC 0548: addi x21, x0, 1
+000332B7 // PC 054C: lui x5, 0x33
+F2028293 // PC 0550: addi x5, x5, -224
+00A00A13 // PC 0554: addi x20, x0, 10
+1000126F // PC 0558: jal x4, shape_2
+6A801FEF // PC 055C: jal x31, finish_prefetch
+10A00C13 // PC 0560: addi x24, x0, 266
+5EC011EF // PC 0564: jal x3, run_slave
+14000C13 // PC 0568: addi x24, x0, 320
+5E4011EF // PC 056C: jal x3, run_slave
+14900C13 // PC 0570: addi x24, x0, 329
+5DC011EF // PC 0574: jal x3, run_slave
+14B00C13 // PC 0578: addi x24, x0, 331
+01B00B13 // PC 057C: addi x22, x0, 27
+6F401EEF // PC 0580: jal x29, store_tile
+11500C13 // PC 0584: addi x24, x0, 277
+5C8011EF // PC 0588: jal x3, run_slave
+14A00C13 // PC 058C: addi x24, x0, 330
+5C0011EF // PC 0590: jal x3, run_slave
+14B00C13 // PC 0594: addi x24, x0, 331
+00300493 // PC 0598: addi x9, x0, 3
+71001F6F // PC 059C: jal x30, store_pool_rows
 
 // filter_group_1:
-000408B7 // PC 02B4: lui x17, 0x40
-04088893 // PC 02B8: addi x17, x17, 64
-02000913 // PC 02BC: addi x18, x0, 32
-00000AB7 // PC 02C0: lui x21, %hi(shape_0)
-648A8A93 // PC 02C4: addi x21, x21, %lo(shape_0)
-000109B7 // PC 02C8: lui x19, 0x10
-00002FB7 // PC 02CC: lui x31, %hi(shape_4)
-DB0F8F93 // PC 02D0: addi x31, x31, %lo(shape_4)
-3140016F // PC 02D4: jal x2, compute_tile_prefetch_last_slice
-12400C13 // PC 02D8: addi x24, x0, 292
-0FC021EF // PC 02DC: jal x3, run_slave
-12F00C13 // PC 02E0: addi x24, x0, 303
-0F4021EF // PC 02E4: jal x3, run_slave
-14E00C13 // PC 02E8: addi x24, x0, 334
-0EC021EF // PC 02EC: jal x3, run_slave
-19000C13 // PC 02F0: addi x24, x0, 400
-00300493 // PC 02F4: addi x9, x0, 3
-1F402F6F // PC 02F8: jal x30, store_pool_rows
-13B00C13 // PC 02FC: addi x24, x0, 315
-0D8021EF // PC 0300: jal x3, run_slave
-00001AB7 // PC 0304: lui x21, %hi(shape_1)
-C70A8A93 // PC 0308: addi x21, x21, %lo(shape_1)
-000129B7 // PC 030C: lui x19, 0x12
-A4098993 // PC 0310: addi x19, x19, -1472
-21C0016F // PC 0314: jal x2, compute_tile
-12400C13 // PC 0318: addi x24, x0, 292
-0BC021EF // PC 031C: jal x3, run_slave
-14400C13 // PC 0320: addi x24, x0, 324
-0B4021EF // PC 0324: jal x3, run_slave
-14D00C13 // PC 0328: addi x24, x0, 333
-0AC021EF // PC 032C: jal x3, run_slave
-19000C13 // PC 0330: addi x24, x0, 400
-01B00B13 // PC 0334: addi x22, x0, 27
-17C02EEF // PC 0338: jal x29, store_tile
-12F00C13 // PC 033C: addi x24, x0, 303
-098021EF // PC 0340: jal x3, run_slave
-14E00C13 // PC 0344: addi x24, x0, 334
-090021EF // PC 0348: jal x3, run_slave
-19000C13 // PC 034C: addi x24, x0, 400
-00300493 // PC 0350: addi x9, x0, 3
-19802F6F // PC 0354: jal x30, store_pool_rows
-13B00C13 // PC 0358: addi x24, x0, 315
-07C021EF // PC 035C: jal x3, run_slave
-00001AB7 // PC 0360: lui x21, %hi(shape_1)
-C70A8A93 // PC 0364: addi x21, x21, %lo(shape_1)
-000139B7 // PC 0368: lui x19, 0x13
-64098993 // PC 036C: addi x19, x19, 1600
-1C00016F // PC 0370: jal x2, compute_tile
-12400C13 // PC 0374: addi x24, x0, 292
-060021EF // PC 0378: jal x3, run_slave
-14400C13 // PC 037C: addi x24, x0, 324
-058021EF // PC 0380: jal x3, run_slave
-14D00C13 // PC 0384: addi x24, x0, 333
-050021EF // PC 0388: jal x3, run_slave
-19000C13 // PC 038C: addi x24, x0, 400
-01B00B13 // PC 0390: addi x22, x0, 27
-12002EEF // PC 0394: jal x29, store_tile
-12F00C13 // PC 0398: addi x24, x0, 303
-03C021EF // PC 039C: jal x3, run_slave
-14E00C13 // PC 03A0: addi x24, x0, 334
-034021EF // PC 03A4: jal x3, run_slave
-19000C13 // PC 03A8: addi x24, x0, 400
-00300493 // PC 03AC: addi x9, x0, 3
-13C02F6F // PC 03B0: jal x30, store_pool_rows
-13B00C13 // PC 03B4: addi x24, x0, 315
-020021EF // PC 03B8: jal x3, run_slave
-00001AB7 // PC 03BC: lui x21, %hi(shape_1)
-C70A8A93 // PC 03C0: addi x21, x21, %lo(shape_1)
-000159B7 // PC 03C4: lui x19, 0x15
-24098993 // PC 03C8: addi x19, x19, 576
-1640016F // PC 03CC: jal x2, compute_tile
-12400C13 // PC 03D0: addi x24, x0, 292
-004021EF // PC 03D4: jal x3, run_slave
-14400C13 // PC 03D8: addi x24, x0, 324
-7FD011EF // PC 03DC: jal x3, run_slave
-14D00C13 // PC 03E0: addi x24, x0, 333
-7F5011EF // PC 03E4: jal x3, run_slave
-19000C13 // PC 03E8: addi x24, x0, 400
-01B00B13 // PC 03EC: addi x22, x0, 27
-0C402EEF // PC 03F0: jal x29, store_tile
-12F00C13 // PC 03F4: addi x24, x0, 303
-7E1011EF // PC 03F8: jal x3, run_slave
-14E00C13 // PC 03FC: addi x24, x0, 334
-7D9011EF // PC 0400: jal x3, run_slave
-19000C13 // PC 0404: addi x24, x0, 400
-00300493 // PC 0408: addi x9, x0, 3
-0E002F6F // PC 040C: jal x30, store_pool_rows
-13B00C13 // PC 0410: addi x24, x0, 315
-7C5011EF // PC 0414: jal x3, run_slave
-00001AB7 // PC 0418: lui x21, %hi(shape_1)
-C70A8A93 // PC 041C: addi x21, x21, %lo(shape_1)
-000179B7 // PC 0420: lui x19, 0x17
-E4098993 // PC 0424: addi x19, x19, -448
-1080016F // PC 0428: jal x2, compute_tile
-12400C13 // PC 042C: addi x24, x0, 292
-7A9011EF // PC 0430: jal x3, run_slave
-14400C13 // PC 0434: addi x24, x0, 324
-7A1011EF // PC 0438: jal x3, run_slave
-14D00C13 // PC 043C: addi x24, x0, 333
-799011EF // PC 0440: jal x3, run_slave
-19000C13 // PC 0444: addi x24, x0, 400
-01B00B13 // PC 0448: addi x22, x0, 27
-06802EEF // PC 044C: jal x29, store_tile
-12F00C13 // PC 0450: addi x24, x0, 303
-785011EF // PC 0454: jal x3, run_slave
-14E00C13 // PC 0458: addi x24, x0, 334
-77D011EF // PC 045C: jal x3, run_slave
-19000C13 // PC 0460: addi x24, x0, 400
-00300493 // PC 0464: addi x9, x0, 3
-08402F6F // PC 0468: jal x30, store_pool_rows
-13B00C13 // PC 046C: addi x24, x0, 315
-769011EF // PC 0470: jal x3, run_slave
-00001AB7 // PC 0474: lui x21, %hi(shape_1)
-C70A8A93 // PC 0478: addi x21, x21, %lo(shape_1)
-000199B7 // PC 047C: lui x19, 0x19
-A4098993 // PC 0480: addi x19, x19, -1472
-0AC0016F // PC 0484: jal x2, compute_tile
-12400C13 // PC 0488: addi x24, x0, 292
-74D011EF // PC 048C: jal x3, run_slave
-14400C13 // PC 0490: addi x24, x0, 324
-745011EF // PC 0494: jal x3, run_slave
-14D00C13 // PC 0498: addi x24, x0, 333
-73D011EF // PC 049C: jal x3, run_slave
-19000C13 // PC 04A0: addi x24, x0, 400
-01B00B13 // PC 04A4: addi x22, x0, 27
-00C02EEF // PC 04A8: jal x29, store_tile
-12F00C13 // PC 04AC: addi x24, x0, 303
-729011EF // PC 04B0: jal x3, run_slave
-14E00C13 // PC 04B4: addi x24, x0, 334
-721011EF // PC 04B8: jal x3, run_slave
-19000C13 // PC 04BC: addi x24, x0, 400
-00300493 // PC 04C0: addi x9, x0, 3
-02802F6F // PC 04C4: jal x30, store_pool_rows
-13B00C13 // PC 04C8: addi x24, x0, 315
-70D011EF // PC 04CC: jal x3, run_slave
-00001AB7 // PC 04D0: lui x21, %hi(shape_2)
-2C0A8A93 // PC 04D4: addi x21, x21, %lo(shape_2)
-0001A9B7 // PC 04D8: lui x19, 0x1A
-64098993 // PC 04DC: addi x19, x19, 1600
-0500016F // PC 04E0: jal x2, compute_tile
-10E00C13 // PC 04E4: addi x24, x0, 270
-6F1011EF // PC 04E8: jal x3, run_slave
-14400C13 // PC 04EC: addi x24, x0, 324
-6E9011EF // PC 04F0: jal x3, run_slave
-14D00C13 // PC 04F4: addi x24, x0, 333
-6E1011EF // PC 04F8: jal x3, run_slave
-19000C13 // PC 04FC: addi x24, x0, 400
-01B00B13 // PC 0500: addi x22, x0, 27
-7B101EEF // PC 0504: jal x29, store_tile
-11900C13 // PC 0508: addi x24, x0, 281
-6CD011EF // PC 050C: jal x3, run_slave
-14E00C13 // PC 0510: addi x24, x0, 334
-6C5011EF // PC 0514: jal x3, run_slave
-19000C13 // PC 0518: addi x24, x0, 400
-00300493 // PC 051C: addi x9, x0, 3
-7CD01F6F // PC 0520: jal x30, store_pool_rows
+000408B7 // PC 05A0: lui x17, 0x40
+04088893 // PC 05A4: addi x17, x17, 64
+02000913 // PC 05A8: addi x18, x0, 32
+10900C13 // PC 05AC: addi x24, x0, 265
+5A0011EF // PC 05B0: jal x3, run_slave
+0003B637 // PC 05B4: lui x12, 0x3B
+B3960613 // PC 05B8: addi x12, x12, -1223
+000106B7 // PC 05BC: lui x13, 0x10
+02000713 // PC 05C0: addi x14, x0, 32
+0001C9B7 // PC 05C4: lui x19, 0x1C
+40098993 // PC 05C8: addi x19, x19, 1024
+00000A93 // PC 05CC: addi x21, x0, 0
+000102B7 // PC 05D0: lui x5, 0x10
+00000A13 // PC 05D4: addi x20, x0, 0
+5280026F // PC 05D8: jal x4, shape_0
+62801FEF // PC 05DC: jal x31, finish_prefetch
+10900C13 // PC 05E0: addi x24, x0, 265
+56C011EF // PC 05E4: jal x3, run_slave
+0003B637 // PC 05E8: lui x12, 0x3B
+BB260613 // PC 05EC: addi x12, x12, -1102
+000146B7 // PC 05F0: lui x13, 0x14
+02000713 // PC 05F4: addi x14, x0, 32
+000299B7 // PC 05F8: lui x19, 0x29
+80098993 // PC 05FC: addi x19, x19, -2048
+00100A93 // PC 0600: addi x21, x0, 1
+0001C2B7 // PC 0604: lui x5, 0x1C
+4E028293 // PC 0608: addi x5, x5, 1248
+00A00A13 // PC 060C: addi x20, x0, 10
+4F00026F // PC 0610: jal x4, shape_0
+5F001FEF // PC 0614: jal x31, finish_prefetch
+10900C13 // PC 0618: addi x24, x0, 265
+534011EF // PC 061C: jal x3, run_slave
+00000993 // PC 0620: addi x19, x0, 0
+00100A93 // PC 0624: addi x21, x0, 1
+000292B7 // PC 0628: lui x5, 0x29
+8E028293 // PC 062C: addi x5, x5, -1824
+00A00A13 // PC 0630: addi x20, x0, 10
+4CC0026F // PC 0634: jal x4, shape_0
+12000C13 // PC 0638: addi x24, x0, 288
+514011EF // PC 063C: jal x3, run_slave
+12B00C13 // PC 0640: addi x24, x0, 299
+50C011EF // PC 0644: jal x3, run_slave
+14A00C13 // PC 0648: addi x24, x0, 330
+504011EF // PC 064C: jal x3, run_slave
+18C00C13 // PC 0650: addi x24, x0, 396
+00300493 // PC 0654: addi x9, x0, 3
+65401F6F // PC 0658: jal x30, store_pool_rows
+13700C13 // PC 065C: addi x24, x0, 311
+4F0011EF // PC 0660: jal x3, run_slave
+10800C13 // PC 0664: addi x24, x0, 264
+4E8011EF // PC 0668: jal x3, run_slave
+0001E9B7 // PC 066C: lui x19, 0x1E
+E4098993 // PC 0670: addi x19, x19, -448
+00000A93 // PC 0674: addi x21, x0, 0
+0002A2B7 // PC 0678: lui x5, 0x2A
+24028293 // PC 067C: addi x5, x5, 576
+00000A13 // PC 0680: addi x20, x0, 0
+2190026F // PC 0684: jal x4, shape_1
+10900C13 // PC 0688: addi x24, x0, 265
+4C4011EF // PC 068C: jal x3, run_slave
+0003B637 // PC 0690: lui x12, 0x3B
+AC060613 // PC 0694: addi x12, x12, -1344
+000146B7 // PC 0698: lui x13, 0x14
+02000713 // PC 069C: addi x14, x0, 32
+000129B7 // PC 06A0: lui x19, 0x12
+A4098993 // PC 06A4: addi x19, x19, -1472
+00100A93 // PC 06A8: addi x21, x0, 1
+0001E2B7 // PC 06AC: lui x5, 0x1E
+F2028293 // PC 06B0: addi x5, x5, -224
+00A00A13 // PC 06B4: addi x20, x0, 10
+1E50026F // PC 06B8: jal x4, shape_1
+54801FEF // PC 06BC: jal x31, finish_prefetch
+10900C13 // PC 06C0: addi x24, x0, 265
+48C011EF // PC 06C4: jal x3, run_slave
+00000993 // PC 06C8: addi x19, x0, 0
+00100A93 // PC 06CC: addi x21, x0, 1
+000122B7 // PC 06D0: lui x5, 0x12
+B2028293 // PC 06D4: addi x5, x5, -1248
+00A00A13 // PC 06D8: addi x20, x0, 10
+1C10026F // PC 06DC: jal x4, shape_1
+12000C13 // PC 06E0: addi x24, x0, 288
+46C011EF // PC 06E4: jal x3, run_slave
+14000C13 // PC 06E8: addi x24, x0, 320
+464011EF // PC 06EC: jal x3, run_slave
+14900C13 // PC 06F0: addi x24, x0, 329
+45C011EF // PC 06F4: jal x3, run_slave
+18C00C13 // PC 06F8: addi x24, x0, 396
+01B00B13 // PC 06FC: addi x22, x0, 27
+57401EEF // PC 0700: jal x29, store_tile
+12B00C13 // PC 0704: addi x24, x0, 299
+448011EF // PC 0708: jal x3, run_slave
+14A00C13 // PC 070C: addi x24, x0, 330
+440011EF // PC 0710: jal x3, run_slave
+18C00C13 // PC 0714: addi x24, x0, 396
+00300493 // PC 0718: addi x9, x0, 3
+59001F6F // PC 071C: jal x30, store_pool_rows
+13700C13 // PC 0720: addi x24, x0, 311
+42C011EF // PC 0724: jal x3, run_slave
+10800C13 // PC 0728: addi x24, x0, 264
+424011EF // PC 072C: jal x3, run_slave
+000209B7 // PC 0730: lui x19, 0x20
+A4098993 // PC 0734: addi x19, x19, -1472
+00000A93 // PC 0738: addi x21, x0, 0
+000132B7 // PC 073C: lui x5, 0x13
+64028293 // PC 0740: addi x5, x5, 1600
+00000A13 // PC 0744: addi x20, x0, 0
+1550026F // PC 0748: jal x4, shape_1
+10900C13 // PC 074C: addi x24, x0, 265
+400011EF // PC 0750: jal x3, run_slave
+0003B637 // PC 0754: lui x12, 0x3B
+BB260613 // PC 0758: addi x12, x12, -1102
+000146B7 // PC 075C: lui x13, 0x14
+02000713 // PC 0760: addi x14, x0, 32
+0002C9B7 // PC 0764: lui x19, 0x2C
+E4098993 // PC 0768: addi x19, x19, -448
+00100A93 // PC 076C: addi x21, x0, 1
+000202B7 // PC 0770: lui x5, 0x20
+B2028293 // PC 0774: addi x5, x5, -1248
+00A00A13 // PC 0778: addi x20, x0, 10
+1210026F // PC 077C: jal x4, shape_1
+48401FEF // PC 0780: jal x31, finish_prefetch
+10900C13 // PC 0784: addi x24, x0, 265
+3C8011EF // PC 0788: jal x3, run_slave
+00000993 // PC 078C: addi x19, x0, 0
+00100A93 // PC 0790: addi x21, x0, 1
+0002C2B7 // PC 0794: lui x5, 0x2C
+F2028293 // PC 0798: addi x5, x5, -224
+00A00A13 // PC 079C: addi x20, x0, 10
+0FD0026F // PC 07A0: jal x4, shape_1
+12000C13 // PC 07A4: addi x24, x0, 288
+3A8011EF // PC 07A8: jal x3, run_slave
+14000C13 // PC 07AC: addi x24, x0, 320
+3A0011EF // PC 07B0: jal x3, run_slave
+14900C13 // PC 07B4: addi x24, x0, 329
+398011EF // PC 07B8: jal x3, run_slave
+18C00C13 // PC 07BC: addi x24, x0, 396
+01B00B13 // PC 07C0: addi x22, x0, 27
+4B001EEF // PC 07C4: jal x29, store_tile
+12B00C13 // PC 07C8: addi x24, x0, 299
+384011EF // PC 07CC: jal x3, run_slave
+14A00C13 // PC 07D0: addi x24, x0, 330
+37C011EF // PC 07D4: jal x3, run_slave
+18C00C13 // PC 07D8: addi x24, x0, 396
+00300493 // PC 07DC: addi x9, x0, 3
+4CC01F6F // PC 07E0: jal x30, store_pool_rows
+13700C13 // PC 07E4: addi x24, x0, 311
+368011EF // PC 07E8: jal x3, run_slave
+10800C13 // PC 07EC: addi x24, x0, 264
+360011EF // PC 07F0: jal x3, run_slave
+000219B7 // PC 07F4: lui x19, 0x21
+64098993 // PC 07F8: addi x19, x19, 1600
+00000A93 // PC 07FC: addi x21, x0, 0
+0002E2B7 // PC 0800: lui x5, 0x2E
+A4028293 // PC 0804: addi x5, x5, -1472
+00000A13 // PC 0808: addi x20, x0, 0
+0910026F // PC 080C: jal x4, shape_1
+10900C13 // PC 0810: addi x24, x0, 265
+33C011EF // PC 0814: jal x3, run_slave
+0003B637 // PC 0818: lui x12, 0x3B
+AC060613 // PC 081C: addi x12, x12, -1344
+000146B7 // PC 0820: lui x13, 0x14
+02000713 // PC 0824: addi x14, x0, 32
+000159B7 // PC 0828: lui x19, 0x15
+24098993 // PC 082C: addi x19, x19, 576
+00100A93 // PC 0830: addi x21, x0, 1
+000212B7 // PC 0834: lui x5, 0x21
+72028293 // PC 0838: addi x5, x5, 1824
+00A00A13 // PC 083C: addi x20, x0, 10
+05D0026F // PC 0840: jal x4, shape_1
+3C001FEF // PC 0844: jal x31, finish_prefetch
+10900C13 // PC 0848: addi x24, x0, 265
+304011EF // PC 084C: jal x3, run_slave
+00000993 // PC 0850: addi x19, x0, 0
+00100A93 // PC 0854: addi x21, x0, 1
+000152B7 // PC 0858: lui x5, 0x15
+32028293 // PC 085C: addi x5, x5, 800
+00A00A13 // PC 0860: addi x20, x0, 10
+0390026F // PC 0864: jal x4, shape_1
+12000C13 // PC 0868: addi x24, x0, 288
+2E4011EF // PC 086C: jal x3, run_slave
+14000C13 // PC 0870: addi x24, x0, 320
+2DC011EF // PC 0874: jal x3, run_slave
+14900C13 // PC 0878: addi x24, x0, 329
+2D4011EF // PC 087C: jal x3, run_slave
+18C00C13 // PC 0880: addi x24, x0, 396
+01B00B13 // PC 0884: addi x22, x0, 27
+3EC01EEF // PC 0888: jal x29, store_tile
+12B00C13 // PC 088C: addi x24, x0, 299
+2C0011EF // PC 0890: jal x3, run_slave
+14A00C13 // PC 0894: addi x24, x0, 330
+2B8011EF // PC 0898: jal x3, run_slave
+18C00C13 // PC 089C: addi x24, x0, 396
+00300493 // PC 08A0: addi x9, x0, 3
+40801F6F // PC 08A4: jal x30, store_pool_rows
+13700C13 // PC 08A8: addi x24, x0, 311
+2A4011EF // PC 08AC: jal x3, run_slave
+10800C13 // PC 08B0: addi x24, x0, 264
+29C011EF // PC 08B4: jal x3, run_slave
+000239B7 // PC 08B8: lui x19, 0x23
+24098993 // PC 08BC: addi x19, x19, 576
+00000A93 // PC 08C0: addi x21, x0, 0
+000172B7 // PC 08C4: lui x5, 0x17
+E4028293 // PC 08C8: addi x5, x5, -448
+00000A13 // PC 08CC: addi x20, x0, 0
+7CC0026F // PC 08D0: jal x4, shape_1
+10900C13 // PC 08D4: addi x24, x0, 265
+278011EF // PC 08D8: jal x3, run_slave
+0003B637 // PC 08DC: lui x12, 0x3B
+BB260613 // PC 08E0: addi x12, x12, -1102
+000146B7 // PC 08E4: lui x13, 0x14
+02000713 // PC 08E8: addi x14, x0, 32
+0002F9B7 // PC 08EC: lui x19, 0x2F
+64098993 // PC 08F0: addi x19, x19, 1600
+00100A93 // PC 08F4: addi x21, x0, 1
+000232B7 // PC 08F8: lui x5, 0x23
+32028293 // PC 08FC: addi x5, x5, 800
+00A00A13 // PC 0900: addi x20, x0, 10
+7980026F // PC 0904: jal x4, shape_1
+2FC01FEF // PC 0908: jal x31, finish_prefetch
+10900C13 // PC 090C: addi x24, x0, 265
+240011EF // PC 0910: jal x3, run_slave
+00000993 // PC 0914: addi x19, x0, 0
+00100A93 // PC 0918: addi x21, x0, 1
+0002F2B7 // PC 091C: lui x5, 0x2F
+72028293 // PC 0920: addi x5, x5, 1824
+00A00A13 // PC 0924: addi x20, x0, 10
+7740026F // PC 0928: jal x4, shape_1
+12000C13 // PC 092C: addi x24, x0, 288
+220011EF // PC 0930: jal x3, run_slave
+14000C13 // PC 0934: addi x24, x0, 320
+218011EF // PC 0938: jal x3, run_slave
+14900C13 // PC 093C: addi x24, x0, 329
+210011EF // PC 0940: jal x3, run_slave
+18C00C13 // PC 0944: addi x24, x0, 396
+01B00B13 // PC 0948: addi x22, x0, 27
+32801EEF // PC 094C: jal x29, store_tile
+12B00C13 // PC 0950: addi x24, x0, 299
+1FC011EF // PC 0954: jal x3, run_slave
+14A00C13 // PC 0958: addi x24, x0, 330
+1F4011EF // PC 095C: jal x3, run_slave
+18C00C13 // PC 0960: addi x24, x0, 396
+00300493 // PC 0964: addi x9, x0, 3
+34401F6F // PC 0968: jal x30, store_pool_rows
+13700C13 // PC 096C: addi x24, x0, 311
+1E0011EF // PC 0970: jal x3, run_slave
+10800C13 // PC 0974: addi x24, x0, 264
+1D8011EF // PC 0978: jal x3, run_slave
+000259B7 // PC 097C: lui x19, 0x25
+E4098993 // PC 0980: addi x19, x19, -448
+00000A93 // PC 0984: addi x21, x0, 0
+000312B7 // PC 0988: lui x5, 0x31
+24028293 // PC 098C: addi x5, x5, 576
+00000A13 // PC 0990: addi x20, x0, 0
+7080026F // PC 0994: jal x4, shape_1
+10900C13 // PC 0998: addi x24, x0, 265
+1B4011EF // PC 099C: jal x3, run_slave
+0003B637 // PC 09A0: lui x12, 0x3B
+AC060613 // PC 09A4: addi x12, x12, -1344
+000146B7 // PC 09A8: lui x13, 0x14
+02000713 // PC 09AC: addi x14, x0, 32
+000199B7 // PC 09B0: lui x19, 0x19
+A4098993 // PC 09B4: addi x19, x19, -1472
+00100A93 // PC 09B8: addi x21, x0, 1
+000252B7 // PC 09BC: lui x5, 0x25
+F2028293 // PC 09C0: addi x5, x5, -224
+00A00A13 // PC 09C4: addi x20, x0, 10
+6D40026F // PC 09C8: jal x4, shape_1
+23801FEF // PC 09CC: jal x31, finish_prefetch
+10900C13 // PC 09D0: addi x24, x0, 265
+17C011EF // PC 09D4: jal x3, run_slave
+00000993 // PC 09D8: addi x19, x0, 0
+00100A93 // PC 09DC: addi x21, x0, 1
+000192B7 // PC 09E0: lui x5, 0x19
+B2028293 // PC 09E4: addi x5, x5, -1248
+00A00A13 // PC 09E8: addi x20, x0, 10
+6B00026F // PC 09EC: jal x4, shape_1
+12000C13 // PC 09F0: addi x24, x0, 288
+15C011EF // PC 09F4: jal x3, run_slave
+14000C13 // PC 09F8: addi x24, x0, 320
+154011EF // PC 09FC: jal x3, run_slave
+14900C13 // PC 0A00: addi x24, x0, 329
+14C011EF // PC 0A04: jal x3, run_slave
+18C00C13 // PC 0A08: addi x24, x0, 396
+01B00B13 // PC 0A0C: addi x22, x0, 27
+26401EEF // PC 0A10: jal x29, store_tile
+12B00C13 // PC 0A14: addi x24, x0, 299
+138011EF // PC 0A18: jal x3, run_slave
+14A00C13 // PC 0A1C: addi x24, x0, 330
+130011EF // PC 0A20: jal x3, run_slave
+18C00C13 // PC 0A24: addi x24, x0, 396
+00300493 // PC 0A28: addi x9, x0, 3
+28001F6F // PC 0A2C: jal x30, store_pool_rows
+13700C13 // PC 0A30: addi x24, x0, 311
+11C011EF // PC 0A34: jal x3, run_slave
+10800C13 // PC 0A38: addi x24, x0, 264
+114011EF // PC 0A3C: jal x3, run_slave
+000279B7 // PC 0A40: lui x19, 0x27
+A4098993 // PC 0A44: addi x19, x19, -1472
+00000A93 // PC 0A48: addi x21, x0, 0
+0001A2B7 // PC 0A4C: lui x5, 0x1A
+64028293 // PC 0A50: addi x5, x5, 1600
+00000A13 // PC 0A54: addi x20, x0, 0
+4010026F // PC 0A58: jal x4, shape_2
+10900C13 // PC 0A5C: addi x24, x0, 265
+0F0011EF // PC 0A60: jal x3, run_slave
+0003B637 // PC 0A64: lui x12, 0x3B
+BB260613 // PC 0A68: addi x12, x12, -1102
+000146B7 // PC 0A6C: lui x13, 0x14
+02000713 // PC 0A70: addi x14, x0, 32
+000339B7 // PC 0A74: lui x19, 0x33
+E4098993 // PC 0A78: addi x19, x19, -448
+00100A93 // PC 0A7C: addi x21, x0, 1
+000272B7 // PC 0A80: lui x5, 0x27
+B2028293 // PC 0A84: addi x5, x5, -1248
+00A00A13 // PC 0A88: addi x20, x0, 10
+3CD0026F // PC 0A8C: jal x4, shape_2
+17401FEF // PC 0A90: jal x31, finish_prefetch
+10900C13 // PC 0A94: addi x24, x0, 265
+0B8011EF // PC 0A98: jal x3, run_slave
+00000993 // PC 0A9C: addi x19, x0, 0
+00100A93 // PC 0AA0: addi x21, x0, 1
+000332B7 // PC 0AA4: lui x5, 0x33
+F2028293 // PC 0AA8: addi x5, x5, -224
+00A00A13 // PC 0AAC: addi x20, x0, 10
+3A90026F // PC 0AB0: jal x4, shape_2
+10A00C13 // PC 0AB4: addi x24, x0, 266
+098011EF // PC 0AB8: jal x3, run_slave
+14000C13 // PC 0ABC: addi x24, x0, 320
+090011EF // PC 0AC0: jal x3, run_slave
+14900C13 // PC 0AC4: addi x24, x0, 329
+088011EF // PC 0AC8: jal x3, run_slave
+18C00C13 // PC 0ACC: addi x24, x0, 396
+01B00B13 // PC 0AD0: addi x22, x0, 27
+1A001EEF // PC 0AD4: jal x29, store_tile
+11500C13 // PC 0AD8: addi x24, x0, 277
+074011EF // PC 0ADC: jal x3, run_slave
+14A00C13 // PC 0AE0: addi x24, x0, 330
+06C011EF // PC 0AE4: jal x3, run_slave
+18C00C13 // PC 0AE8: addi x24, x0, 396
+00300493 // PC 0AEC: addi x9, x0, 3
+1BC01F6F // PC 0AF0: jal x30, store_pool_rows
 
 // park:
-0000006F // PC 0524: jal x0, park
-00000013 // PC 0528: nop
-00000013 // PC 052C: nop
-
-// compute_tile:
-10800C13 // PC 0530: addi x24, x0, 264
-6A5011EF // PC 0534: jal x3, run_slave
-00098293 // PC 0538: addi x5, x19, 0
-00000A13 // PC 053C: addi x20, x0, 0
-000A8267 // PC 0540: jalr x4, 0(x21)
-019989B3 // PC 0544: add x19, x19, x25
-10900C13 // PC 0548: addi x24, x0, 265
-68D011EF // PC 054C: jal x3, run_slave
-00098293 // PC 0550: addi x5, x19, 0
-00A00A13 // PC 0554: addi x20, x0, 10
-000A8267 // PC 0558: jalr x4, 0(x21)
-019989B3 // PC 055C: add x19, x19, x25
-10A00C13 // PC 0560: addi x24, x0, 266
-675011EF // PC 0564: jal x3, run_slave
-00098293 // PC 0568: addi x5, x19, 0
-00A00A13 // PC 056C: addi x20, x0, 10
-000A8267 // PC 0570: jalr x4, 0(x21)
-10C00C13 // PC 0574: addi x24, x0, 268
-661011EF // PC 0578: jal x3, run_slave
-00010067 // PC 057C: jalr x0, 0(x2)
-
-// compute_tile_prefetch_first_slices:
-10800C13 // PC 0580: addi x24, x0, 264
-655011EF // PC 0584: jal x3, run_slave
-00098293 // PC 0588: addi x5, x19, 0
-00000A13 // PC 058C: addi x20, x0, 0
-000A8267 // PC 0590: jalr x4, 0(x21)
-019989B3 // PC 0594: add x19, x19, x25
-10900C13 // PC 0598: addi x24, x0, 265
-63D011EF // PC 059C: jal x3, run_slave
-00098293 // PC 05A0: addi x5, x19, 0
-00A00A13 // PC 05A4: addi x20, x0, 10
-0003B637 // PC 05A8: lui x12, 0x3B
-AC060613 // PC 05AC: addi x12, x12, -1344
-000106B7 // PC 05B0: lui x13, 0x10
-000F8267 // PC 05B4: jalr x4, 0(x31)
-019989B3 // PC 05B8: add x19, x19, x25
-10A00C13 // PC 05BC: addi x24, x0, 266
-619011EF // PC 05C0: jal x3, run_slave
-00098293 // PC 05C4: addi x5, x19, 0
-00A00A13 // PC 05C8: addi x20, x0, 10
-0003B637 // PC 05CC: lui x12, 0x3B
-B3960613 // PC 05D0: addi x12, x12, -1223
-000146B7 // PC 05D4: lui x13, 0x14
-000F8267 // PC 05D8: jalr x4, 0(x31)
-10C00C13 // PC 05DC: addi x24, x0, 268
-5F9011EF // PC 05E0: jal x3, run_slave
-00010067 // PC 05E4: jalr x0, 0(x2)
-
-// compute_tile_prefetch_last_slice:
-10800C13 // PC 05E8: addi x24, x0, 264
-5ED011EF // PC 05EC: jal x3, run_slave
-00098293 // PC 05F0: addi x5, x19, 0
-00000A13 // PC 05F4: addi x20, x0, 0
-000A8267 // PC 05F8: jalr x4, 0(x21)
-019989B3 // PC 05FC: add x19, x19, x25
-10900C13 // PC 0600: addi x24, x0, 265
-5D5011EF // PC 0604: jal x3, run_slave
-00098293 // PC 0608: addi x5, x19, 0
-00A00A13 // PC 060C: addi x20, x0, 10
-0003B637 // PC 0610: lui x12, 0x3B
-BB260613 // PC 0614: addi x12, x12, -1102
-000106B7 // PC 0618: lui x13, 0x10
-08068693 // PC 061C: addi x13, x13, 128
-000F8267 // PC 0620: jalr x4, 0(x31)
-019989B3 // PC 0624: add x19, x19, x25
-10A00C13 // PC 0628: addi x24, x0, 266
-5AD011EF // PC 062C: jal x3, run_slave
-00098293 // PC 0630: addi x5, x19, 0
-00A00A13 // PC 0634: addi x20, x0, 10
-000A8267 // PC 0638: jalr x4, 0(x21)
-10C00C13 // PC 063C: addi x24, x0, 268
-599011EF // PC 0640: jal x3, run_slave
-00010067 // PC 0644: jalr x0, 0(x2)
+0000006F // PC 0AF4: jal x0, park
+00000013 // PC 0AF8: nop
+00000013 // PC 0AFC: nop
 
 // shape_0:
-5E5010EF // PC 0648: jal x1, load_input
-02600513 // PC 064C: addi x10, x0, 38
+000A9C63 // PC 0B00: bne x21, x0, shape_0_first_row_ready
+114010EF // PC 0B04: jal x1, load_input
+02600513 // PC 0B08: addi x10, x0, 38
 
 // shape_0_first_dma_wait:
-00000013 // PC 0650: nop
-FFF50513 // PC 0654: addi x10, x10, -1
-FE051CE3 // PC 0658: bne x10, x0, shape_0_first_dma_wait
-5D1010EF // PC 065C: jal x1, load_input
-10400C13 // PC 0660: addi x24, x0, 260
-575011EF // PC 0664: jal x3, run_slave
-0A000C13 // PC 0668: addi x24, x0, 160
-014C0C33 // PC 066C: add x24, x24, x20
-575011EF // PC 0670: jal x3, run_input_row
-5B9010EF // PC 0674: jal x1, load_input
-10400C13 // PC 0678: addi x24, x0, 260
-55D011EF // PC 067C: jal x3, run_slave
-0B400C13 // PC 0680: addi x24, x0, 180
-561011EF // PC 0684: jal x3, run_input_row
-5A5010EF // PC 0688: jal x1, load_input
-10400C13 // PC 068C: addi x24, x0, 260
-549011EF // PC 0690: jal x3, run_slave
-03C00C13 // PC 0694: addi x24, x0, 60
-541011EF // PC 0698: jal x3, run_slave
-10700C13 // PC 069C: addi x24, x0, 263
-539011EF // PC 06A0: jal x3, run_slave
-08200C13 // PC 06A4: addi x24, x0, 130
-014C0C33 // PC 06A8: add x24, x24, x20
-539011EF // PC 06AC: jal x3, run_input_row
-57D010EF // PC 06B0: jal x1, load_input
-10500C13 // PC 06B4: addi x24, x0, 261
-521011EF // PC 06B8: jal x3, run_slave
-04600C13 // PC 06BC: addi x24, x0, 70
-519011EF // PC 06C0: jal x3, run_slave
-10700C13 // PC 06C4: addi x24, x0, 263
-511011EF // PC 06C8: jal x3, run_slave
-09600C13 // PC 06CC: addi x24, x0, 150
-515011EF // PC 06D0: jal x3, run_input_row
-559010EF // PC 06D4: jal x1, load_input
-10500C13 // PC 06D8: addi x24, x0, 261
-4FD011EF // PC 06DC: jal x3, run_slave
-05000C13 // PC 06E0: addi x24, x0, 80
-4F5011EF // PC 06E4: jal x3, run_slave
-10700C13 // PC 06E8: addi x24, x0, 263
-4ED011EF // PC 06EC: jal x3, run_slave
-0AA00C13 // PC 06F0: addi x24, x0, 170
-4F1011EF // PC 06F4: jal x3, run_input_row
-535010EF // PC 06F8: jal x1, load_input
-10500C13 // PC 06FC: addi x24, x0, 261
-4D9011EF // PC 0700: jal x3, run_slave
-05A00C13 // PC 0704: addi x24, x0, 90
-4D1011EF // PC 0708: jal x3, run_slave
-10700C13 // PC 070C: addi x24, x0, 263
-4C9011EF // PC 0710: jal x3, run_slave
-0B400C13 // PC 0714: addi x24, x0, 180
-4CD011EF // PC 0718: jal x3, run_input_row
-511010EF // PC 071C: jal x1, load_input
-10500C13 // PC 0720: addi x24, x0, 261
-4B5011EF // PC 0724: jal x3, run_slave
-06400C13 // PC 0728: addi x24, x0, 100
-4AD011EF // PC 072C: jal x3, run_slave
-10700C13 // PC 0730: addi x24, x0, 263
-4A5011EF // PC 0734: jal x3, run_slave
-03C00C13 // PC 0738: addi x24, x0, 60
-49D011EF // PC 073C: jal x3, run_slave
-10700C13 // PC 0740: addi x24, x0, 263
-495011EF // PC 0744: jal x3, run_slave
-08200C13 // PC 0748: addi x24, x0, 130
-014C0C33 // PC 074C: add x24, x24, x20
-495011EF // PC 0750: jal x3, run_input_row
-4D9010EF // PC 0754: jal x1, load_input
-10600C13 // PC 0758: addi x24, x0, 262
-47D011EF // PC 075C: jal x3, run_slave
-06E00C13 // PC 0760: addi x24, x0, 110
-475011EF // PC 0764: jal x3, run_slave
-10700C13 // PC 0768: addi x24, x0, 263
-46D011EF // PC 076C: jal x3, run_slave
-04600C13 // PC 0770: addi x24, x0, 70
-465011EF // PC 0774: jal x3, run_slave
-10700C13 // PC 0778: addi x24, x0, 263
-45D011EF // PC 077C: jal x3, run_slave
-09600C13 // PC 0780: addi x24, x0, 150
-461011EF // PC 0784: jal x3, run_input_row
-4A5010EF // PC 0788: jal x1, load_input
-10600C13 // PC 078C: addi x24, x0, 262
-449011EF // PC 0790: jal x3, run_slave
-07800C13 // PC 0794: addi x24, x0, 120
-441011EF // PC 0798: jal x3, run_slave
-10700C13 // PC 079C: addi x24, x0, 263
-439011EF // PC 07A0: jal x3, run_slave
-05000C13 // PC 07A4: addi x24, x0, 80
-431011EF // PC 07A8: jal x3, run_slave
-10700C13 // PC 07AC: addi x24, x0, 263
-429011EF // PC 07B0: jal x3, run_slave
-0AA00C13 // PC 07B4: addi x24, x0, 170
-42D011EF // PC 07B8: jal x3, run_input_row
-471010EF // PC 07BC: jal x1, load_input
-10500C13 // PC 07C0: addi x24, x0, 261
-415011EF // PC 07C4: jal x3, run_slave
-05A00C13 // PC 07C8: addi x24, x0, 90
-40D011EF // PC 07CC: jal x3, run_slave
-10700C13 // PC 07D0: addi x24, x0, 263
-405011EF // PC 07D4: jal x3, run_slave
-0B400C13 // PC 07D8: addi x24, x0, 180
-409011EF // PC 07DC: jal x3, run_input_row
-44D010EF // PC 07E0: jal x1, load_input
-10500C13 // PC 07E4: addi x24, x0, 261
-3F1011EF // PC 07E8: jal x3, run_slave
-06400C13 // PC 07EC: addi x24, x0, 100
-3E9011EF // PC 07F0: jal x3, run_slave
-10700C13 // PC 07F4: addi x24, x0, 263
-3E1011EF // PC 07F8: jal x3, run_slave
-03C00C13 // PC 07FC: addi x24, x0, 60
-3D9011EF // PC 0800: jal x3, run_slave
-10700C13 // PC 0804: addi x24, x0, 263
-3D1011EF // PC 0808: jal x3, run_slave
-08200C13 // PC 080C: addi x24, x0, 130
-014C0C33 // PC 0810: add x24, x24, x20
-3D1011EF // PC 0814: jal x3, run_input_row
-415010EF // PC 0818: jal x1, load_input
-10600C13 // PC 081C: addi x24, x0, 262
-3B9011EF // PC 0820: jal x3, run_slave
-06E00C13 // PC 0824: addi x24, x0, 110
-3B1011EF // PC 0828: jal x3, run_slave
-10700C13 // PC 082C: addi x24, x0, 263
-3A9011EF // PC 0830: jal x3, run_slave
-04600C13 // PC 0834: addi x24, x0, 70
-3A1011EF // PC 0838: jal x3, run_slave
-10700C13 // PC 083C: addi x24, x0, 263
-399011EF // PC 0840: jal x3, run_slave
-09600C13 // PC 0844: addi x24, x0, 150
-39D011EF // PC 0848: jal x3, run_input_row
-3E1010EF // PC 084C: jal x1, load_input
-10600C13 // PC 0850: addi x24, x0, 262
-385011EF // PC 0854: jal x3, run_slave
-07800C13 // PC 0858: addi x24, x0, 120
-37D011EF // PC 085C: jal x3, run_slave
-10700C13 // PC 0860: addi x24, x0, 263
-375011EF // PC 0864: jal x3, run_slave
-05000C13 // PC 0868: addi x24, x0, 80
-36D011EF // PC 086C: jal x3, run_slave
-10700C13 // PC 0870: addi x24, x0, 263
-365011EF // PC 0874: jal x3, run_slave
-0AA00C13 // PC 0878: addi x24, x0, 170
-369011EF // PC 087C: jal x3, run_input_row
-3AD010EF // PC 0880: jal x1, load_input
-10500C13 // PC 0884: addi x24, x0, 261
-351011EF // PC 0888: jal x3, run_slave
-05A00C13 // PC 088C: addi x24, x0, 90
-349011EF // PC 0890: jal x3, run_slave
-10700C13 // PC 0894: addi x24, x0, 263
-341011EF // PC 0898: jal x3, run_slave
-0B400C13 // PC 089C: addi x24, x0, 180
-345011EF // PC 08A0: jal x3, run_input_row
-389010EF // PC 08A4: jal x1, load_input
-10500C13 // PC 08A8: addi x24, x0, 261
-32D011EF // PC 08AC: jal x3, run_slave
-06400C13 // PC 08B0: addi x24, x0, 100
-325011EF // PC 08B4: jal x3, run_slave
-10700C13 // PC 08B8: addi x24, x0, 263
-31D011EF // PC 08BC: jal x3, run_slave
-03C00C13 // PC 08C0: addi x24, x0, 60
-315011EF // PC 08C4: jal x3, run_slave
-10700C13 // PC 08C8: addi x24, x0, 263
-30D011EF // PC 08CC: jal x3, run_slave
-08200C13 // PC 08D0: addi x24, x0, 130
-014C0C33 // PC 08D4: add x24, x24, x20
-30D011EF // PC 08D8: jal x3, run_input_row
-351010EF // PC 08DC: jal x1, load_input
-10600C13 // PC 08E0: addi x24, x0, 262
-2F5011EF // PC 08E4: jal x3, run_slave
-06E00C13 // PC 08E8: addi x24, x0, 110
-2ED011EF // PC 08EC: jal x3, run_slave
-10700C13 // PC 08F0: addi x24, x0, 263
-2E5011EF // PC 08F4: jal x3, run_slave
-04600C13 // PC 08F8: addi x24, x0, 70
-2DD011EF // PC 08FC: jal x3, run_slave
-10700C13 // PC 0900: addi x24, x0, 263
-2D5011EF // PC 0904: jal x3, run_slave
-09600C13 // PC 0908: addi x24, x0, 150
-2D9011EF // PC 090C: jal x3, run_input_row
-31D010EF // PC 0910: jal x1, load_input
-10600C13 // PC 0914: addi x24, x0, 262
-2C1011EF // PC 0918: jal x3, run_slave
-07800C13 // PC 091C: addi x24, x0, 120
-2B9011EF // PC 0920: jal x3, run_slave
-10700C13 // PC 0924: addi x24, x0, 263
-2B1011EF // PC 0928: jal x3, run_slave
-05000C13 // PC 092C: addi x24, x0, 80
-2A9011EF // PC 0930: jal x3, run_slave
-10700C13 // PC 0934: addi x24, x0, 263
-2A1011EF // PC 0938: jal x3, run_slave
-0AA00C13 // PC 093C: addi x24, x0, 170
-2A5011EF // PC 0940: jal x3, run_input_row
-2E9010EF // PC 0944: jal x1, load_input
-10500C13 // PC 0948: addi x24, x0, 261
-28D011EF // PC 094C: jal x3, run_slave
-05A00C13 // PC 0950: addi x24, x0, 90
-285011EF // PC 0954: jal x3, run_slave
-10700C13 // PC 0958: addi x24, x0, 263
-27D011EF // PC 095C: jal x3, run_slave
-0B400C13 // PC 0960: addi x24, x0, 180
-281011EF // PC 0964: jal x3, run_input_row
-2C5010EF // PC 0968: jal x1, load_input
-10500C13 // PC 096C: addi x24, x0, 261
-269011EF // PC 0970: jal x3, run_slave
-06400C13 // PC 0974: addi x24, x0, 100
-261011EF // PC 0978: jal x3, run_slave
-10700C13 // PC 097C: addi x24, x0, 263
-259011EF // PC 0980: jal x3, run_slave
-03C00C13 // PC 0984: addi x24, x0, 60
-251011EF // PC 0988: jal x3, run_slave
-10700C13 // PC 098C: addi x24, x0, 263
-249011EF // PC 0990: jal x3, run_slave
-08200C13 // PC 0994: addi x24, x0, 130
-014C0C33 // PC 0998: add x24, x24, x20
-249011EF // PC 099C: jal x3, run_input_row
-28D010EF // PC 09A0: jal x1, load_input
-10600C13 // PC 09A4: addi x24, x0, 262
-231011EF // PC 09A8: jal x3, run_slave
-06E00C13 // PC 09AC: addi x24, x0, 110
-229011EF // PC 09B0: jal x3, run_slave
-10700C13 // PC 09B4: addi x24, x0, 263
-221011EF // PC 09B8: jal x3, run_slave
-04600C13 // PC 09BC: addi x24, x0, 70
-219011EF // PC 09C0: jal x3, run_slave
-10700C13 // PC 09C4: addi x24, x0, 263
-211011EF // PC 09C8: jal x3, run_slave
-09600C13 // PC 09CC: addi x24, x0, 150
-215011EF // PC 09D0: jal x3, run_input_row
-259010EF // PC 09D4: jal x1, load_input
-10600C13 // PC 09D8: addi x24, x0, 262
-1FD011EF // PC 09DC: jal x3, run_slave
-07800C13 // PC 09E0: addi x24, x0, 120
-1F5011EF // PC 09E4: jal x3, run_slave
-10700C13 // PC 09E8: addi x24, x0, 263
-1ED011EF // PC 09EC: jal x3, run_slave
-05000C13 // PC 09F0: addi x24, x0, 80
-1E5011EF // PC 09F4: jal x3, run_slave
-10700C13 // PC 09F8: addi x24, x0, 263
-1DD011EF // PC 09FC: jal x3, run_slave
-0AA00C13 // PC 0A00: addi x24, x0, 170
-1E1011EF // PC 0A04: jal x3, run_input_row
-225010EF // PC 0A08: jal x1, load_input
-10500C13 // PC 0A0C: addi x24, x0, 261
-1C9011EF // PC 0A10: jal x3, run_slave
-05A00C13 // PC 0A14: addi x24, x0, 90
-1C1011EF // PC 0A18: jal x3, run_slave
-10700C13 // PC 0A1C: addi x24, x0, 263
-1B9011EF // PC 0A20: jal x3, run_slave
-0B400C13 // PC 0A24: addi x24, x0, 180
-1BD011EF // PC 0A28: jal x3, run_input_row
-201010EF // PC 0A2C: jal x1, load_input
-10500C13 // PC 0A30: addi x24, x0, 261
-1A5011EF // PC 0A34: jal x3, run_slave
-06400C13 // PC 0A38: addi x24, x0, 100
-19D011EF // PC 0A3C: jal x3, run_slave
-10700C13 // PC 0A40: addi x24, x0, 263
-195011EF // PC 0A44: jal x3, run_slave
-03C00C13 // PC 0A48: addi x24, x0, 60
-18D011EF // PC 0A4C: jal x3, run_slave
-10700C13 // PC 0A50: addi x24, x0, 263
-185011EF // PC 0A54: jal x3, run_slave
-08200C13 // PC 0A58: addi x24, x0, 130
-014C0C33 // PC 0A5C: add x24, x24, x20
-185011EF // PC 0A60: jal x3, run_input_row
-1C9010EF // PC 0A64: jal x1, load_input
-10600C13 // PC 0A68: addi x24, x0, 262
-16D011EF // PC 0A6C: jal x3, run_slave
-06E00C13 // PC 0A70: addi x24, x0, 110
-165011EF // PC 0A74: jal x3, run_slave
-10700C13 // PC 0A78: addi x24, x0, 263
-15D011EF // PC 0A7C: jal x3, run_slave
-04600C13 // PC 0A80: addi x24, x0, 70
-155011EF // PC 0A84: jal x3, run_slave
-10700C13 // PC 0A88: addi x24, x0, 263
-14D011EF // PC 0A8C: jal x3, run_slave
-09600C13 // PC 0A90: addi x24, x0, 150
-151011EF // PC 0A94: jal x3, run_input_row
-195010EF // PC 0A98: jal x1, load_input
-10600C13 // PC 0A9C: addi x24, x0, 262
-139011EF // PC 0AA0: jal x3, run_slave
-07800C13 // PC 0AA4: addi x24, x0, 120
-131011EF // PC 0AA8: jal x3, run_slave
-10700C13 // PC 0AAC: addi x24, x0, 263
-129011EF // PC 0AB0: jal x3, run_slave
-05000C13 // PC 0AB4: addi x24, x0, 80
-121011EF // PC 0AB8: jal x3, run_slave
-10700C13 // PC 0ABC: addi x24, x0, 263
-119011EF // PC 0AC0: jal x3, run_slave
-0AA00C13 // PC 0AC4: addi x24, x0, 170
-11D011EF // PC 0AC8: jal x3, run_input_row
-161010EF // PC 0ACC: jal x1, load_input
-10500C13 // PC 0AD0: addi x24, x0, 261
-105011EF // PC 0AD4: jal x3, run_slave
-05A00C13 // PC 0AD8: addi x24, x0, 90
-0FD011EF // PC 0ADC: jal x3, run_slave
-10700C13 // PC 0AE0: addi x24, x0, 263
-0F5011EF // PC 0AE4: jal x3, run_slave
-0B400C13 // PC 0AE8: addi x24, x0, 180
-0F9011EF // PC 0AEC: jal x3, run_input_row
-13D010EF // PC 0AF0: jal x1, load_input
-10500C13 // PC 0AF4: addi x24, x0, 261
-0E1011EF // PC 0AF8: jal x3, run_slave
-06400C13 // PC 0AFC: addi x24, x0, 100
-0D9011EF // PC 0B00: jal x3, run_slave
-10700C13 // PC 0B04: addi x24, x0, 263
-0D1011EF // PC 0B08: jal x3, run_slave
-03C00C13 // PC 0B0C: addi x24, x0, 60
-0C9011EF // PC 0B10: jal x3, run_slave
-10700C13 // PC 0B14: addi x24, x0, 263
-0C1011EF // PC 0B18: jal x3, run_slave
-08200C13 // PC 0B1C: addi x24, x0, 130
-014C0C33 // PC 0B20: add x24, x24, x20
-0C1011EF // PC 0B24: jal x3, run_input_row
-105010EF // PC 0B28: jal x1, load_input
-10600C13 // PC 0B2C: addi x24, x0, 262
-0A9011EF // PC 0B30: jal x3, run_slave
-06E00C13 // PC 0B34: addi x24, x0, 110
-0A1011EF // PC 0B38: jal x3, run_slave
-10700C13 // PC 0B3C: addi x24, x0, 263
-099011EF // PC 0B40: jal x3, run_slave
-04600C13 // PC 0B44: addi x24, x0, 70
-091011EF // PC 0B48: jal x3, run_slave
+00000013 // PC 0B0C: nop
+FFF50513 // PC 0B10: addi x10, x10, -1
+FE051CE3 // PC 0B14: bne x10, x0, shape_0_first_dma_wait
+
+// shape_0_first_row_ready:
+10400C13 // PC 0B18: addi x24, x0, 260
+034011EF // PC 0B1C: jal x3, run_slave
+0A000C13 // PC 0B20: addi x24, x0, 160
+014C0C33 // PC 0B24: add x24, x24, x20
+09C011EF // PC 0B28: jal x3, run_pass_1_1
+10400C13 // PC 0B2C: addi x24, x0, 260
+020011EF // PC 0B30: jal x3, run_slave
+0B400C13 // PC 0B34: addi x24, x0, 180
+08C011EF // PC 0B38: jal x3, run_pass_1_1
+10400C13 // PC 0B3C: addi x24, x0, 260
+010011EF // PC 0B40: jal x3, run_slave
+03C00C13 // PC 0B44: addi x24, x0, 60
+04C011EF // PC 0B48: jal x3, run_pass_1_0
 10700C13 // PC 0B4C: addi x24, x0, 263
-089011EF // PC 0B50: jal x3, run_slave
-09600C13 // PC 0B54: addi x24, x0, 150
-08D011EF // PC 0B58: jal x3, run_input_row
-0D1010EF // PC 0B5C: jal x1, load_input
-10600C13 // PC 0B60: addi x24, x0, 262
-075011EF // PC 0B64: jal x3, run_slave
-07800C13 // PC 0B68: addi x24, x0, 120
-06D011EF // PC 0B6C: jal x3, run_slave
+000011EF // PC 0B50: jal x3, run_slave
+08200C13 // PC 0B54: addi x24, x0, 130
+014C0C33 // PC 0B58: add x24, x24, x20
+01C011EF // PC 0B5C: jal x3, run_pass_0_1
+10500C13 // PC 0B60: addi x24, x0, 261
+7ED001EF // PC 0B64: jal x3, run_slave
+04600C13 // PC 0B68: addi x24, x0, 70
+028011EF // PC 0B6C: jal x3, run_pass_1_0
 10700C13 // PC 0B70: addi x24, x0, 263
-065011EF // PC 0B74: jal x3, run_slave
-05000C13 // PC 0B78: addi x24, x0, 80
-05D011EF // PC 0B7C: jal x3, run_slave
-10700C13 // PC 0B80: addi x24, x0, 263
-055011EF // PC 0B84: jal x3, run_slave
-0AA00C13 // PC 0B88: addi x24, x0, 170
-059011EF // PC 0B8C: jal x3, run_input_row
-09D010EF // PC 0B90: jal x1, load_input
-10500C13 // PC 0B94: addi x24, x0, 261
-041011EF // PC 0B98: jal x3, run_slave
-05A00C13 // PC 0B9C: addi x24, x0, 90
-039011EF // PC 0BA0: jal x3, run_slave
-10700C13 // PC 0BA4: addi x24, x0, 263
-031011EF // PC 0BA8: jal x3, run_slave
-0B400C13 // PC 0BAC: addi x24, x0, 180
-035011EF // PC 0BB0: jal x3, run_input_row
-079010EF // PC 0BB4: jal x1, load_input
-10500C13 // PC 0BB8: addi x24, x0, 261
-01D011EF // PC 0BBC: jal x3, run_slave
-06400C13 // PC 0BC0: addi x24, x0, 100
-015011EF // PC 0BC4: jal x3, run_slave
-10700C13 // PC 0BC8: addi x24, x0, 263
-00D011EF // PC 0BCC: jal x3, run_slave
-0BE00C13 // PC 0BD0: addi x24, x0, 190
-011011EF // PC 0BD4: jal x3, run_input_row
-055010EF // PC 0BD8: jal x1, load_input
-10500C13 // PC 0BDC: addi x24, x0, 261
-7F8011EF // PC 0BE0: jal x3, run_slave
-06E00C13 // PC 0BE4: addi x24, x0, 110
-7F0011EF // PC 0BE8: jal x3, run_slave
-10700C13 // PC 0BEC: addi x24, x0, 263
-7E8011EF // PC 0BF0: jal x3, run_slave
-0C800C13 // PC 0BF4: addi x24, x0, 200
-7EC011EF // PC 0BF8: jal x3, run_input_row
-031010EF // PC 0BFC: jal x1, load_input
-10500C13 // PC 0C00: addi x24, x0, 261
-7D4011EF // PC 0C04: jal x3, run_slave
-07800C13 // PC 0C08: addi x24, x0, 120
-7CC011EF // PC 0C0C: jal x3, run_slave
-10700C13 // PC 0C10: addi x24, x0, 263
-7C4011EF // PC 0C14: jal x3, run_slave
-0D200C13 // PC 0C18: addi x24, x0, 210
-7C8011EF // PC 0C1C: jal x3, run_input_row
-00D010EF // PC 0C20: jal x1, load_input
-10400C13 // PC 0C24: addi x24, x0, 260
-7B0011EF // PC 0C28: jal x3, run_slave
-0DC00C13 // PC 0C2C: addi x24, x0, 220
-7B4011EF // PC 0C30: jal x3, run_input_row
-7F8010EF // PC 0C34: jal x1, load_input
-10400C13 // PC 0C38: addi x24, x0, 260
-79C011EF // PC 0C3C: jal x3, run_slave
-0E600C13 // PC 0C40: addi x24, x0, 230
-7A0011EF // PC 0C44: jal x3, run_input_row
-7E4010EF // PC 0C48: jal x1, load_input
-10400C13 // PC 0C4C: addi x24, x0, 260
-788011EF // PC 0C50: jal x3, run_slave
-0F000C13 // PC 0C54: addi x24, x0, 240
-78C011EF // PC 0C58: jal x3, run_input_row
-10400C13 // PC 0C5C: addi x24, x0, 260
-778011EF // PC 0C60: jal x3, run_slave
-0FA00C13 // PC 0C64: addi x24, x0, 250
-77C011EF // PC 0C68: jal x3, run_input_row
-00020067 // PC 0C6C: jalr x0, 0(x4)
+7DD001EF // PC 0B74: jal x3, run_slave
+09600C13 // PC 0B78: addi x24, x0, 150
+7FD001EF // PC 0B7C: jal x3, run_pass_0_1
+10500C13 // PC 0B80: addi x24, x0, 261
+7CD001EF // PC 0B84: jal x3, run_slave
+05000C13 // PC 0B88: addi x24, x0, 80
+008011EF // PC 0B8C: jal x3, run_pass_1_0
+10700C13 // PC 0B90: addi x24, x0, 263
+7BD001EF // PC 0B94: jal x3, run_slave
+0AA00C13 // PC 0B98: addi x24, x0, 170
+7DD001EF // PC 0B9C: jal x3, run_pass_0_1
+10500C13 // PC 0BA0: addi x24, x0, 261
+7AD001EF // PC 0BA4: jal x3, run_slave
+05A00C13 // PC 0BA8: addi x24, x0, 90
+7E9001EF // PC 0BAC: jal x3, run_pass_1_0
+10700C13 // PC 0BB0: addi x24, x0, 263
+79D001EF // PC 0BB4: jal x3, run_slave
+0B400C13 // PC 0BB8: addi x24, x0, 180
+7BD001EF // PC 0BBC: jal x3, run_pass_0_1
+10500C13 // PC 0BC0: addi x24, x0, 261
+78D001EF // PC 0BC4: jal x3, run_slave
+06400C13 // PC 0BC8: addi x24, x0, 100
+7C9001EF // PC 0BCC: jal x3, run_pass_1_0
+10700C13 // PC 0BD0: addi x24, x0, 263
+77D001EF // PC 0BD4: jal x3, run_slave
+03C00C13 // PC 0BD8: addi x24, x0, 60
+781001EF // PC 0BDC: jal x3, run_pass_0_0
+10700C13 // PC 0BE0: addi x24, x0, 263
+76D001EF // PC 0BE4: jal x3, run_slave
+08200C13 // PC 0BE8: addi x24, x0, 130
+014C0C33 // PC 0BEC: add x24, x24, x20
+789001EF // PC 0BF0: jal x3, run_pass_0_1
+10600C13 // PC 0BF4: addi x24, x0, 262
+759001EF // PC 0BF8: jal x3, run_slave
+06E00C13 // PC 0BFC: addi x24, x0, 110
+795001EF // PC 0C00: jal x3, run_pass_1_0
+10700C13 // PC 0C04: addi x24, x0, 263
+749001EF // PC 0C08: jal x3, run_slave
+04600C13 // PC 0C0C: addi x24, x0, 70
+74D001EF // PC 0C10: jal x3, run_pass_0_0
+10700C13 // PC 0C14: addi x24, x0, 263
+739001EF // PC 0C18: jal x3, run_slave
+09600C13 // PC 0C1C: addi x24, x0, 150
+759001EF // PC 0C20: jal x3, run_pass_0_1
+10600C13 // PC 0C24: addi x24, x0, 262
+729001EF // PC 0C28: jal x3, run_slave
+07800C13 // PC 0C2C: addi x24, x0, 120
+765001EF // PC 0C30: jal x3, run_pass_1_0
+10700C13 // PC 0C34: addi x24, x0, 263
+719001EF // PC 0C38: jal x3, run_slave
+05000C13 // PC 0C3C: addi x24, x0, 80
+71D001EF // PC 0C40: jal x3, run_pass_0_0
+10700C13 // PC 0C44: addi x24, x0, 263
+709001EF // PC 0C48: jal x3, run_slave
+0AA00C13 // PC 0C4C: addi x24, x0, 170
+729001EF // PC 0C50: jal x3, run_pass_0_1
+10500C13 // PC 0C54: addi x24, x0, 261
+6F9001EF // PC 0C58: jal x3, run_slave
+05A00C13 // PC 0C5C: addi x24, x0, 90
+735001EF // PC 0C60: jal x3, run_pass_1_0
+10700C13 // PC 0C64: addi x24, x0, 263
+6E9001EF // PC 0C68: jal x3, run_slave
+0B400C13 // PC 0C6C: addi x24, x0, 180
+709001EF // PC 0C70: jal x3, run_pass_0_1
+10500C13 // PC 0C74: addi x24, x0, 261
+6D9001EF // PC 0C78: jal x3, run_slave
+06400C13 // PC 0C7C: addi x24, x0, 100
+715001EF // PC 0C80: jal x3, run_pass_1_0
+10700C13 // PC 0C84: addi x24, x0, 263
+6C9001EF // PC 0C88: jal x3, run_slave
+03C00C13 // PC 0C8C: addi x24, x0, 60
+6CD001EF // PC 0C90: jal x3, run_pass_0_0
+10700C13 // PC 0C94: addi x24, x0, 263
+6B9001EF // PC 0C98: jal x3, run_slave
+08200C13 // PC 0C9C: addi x24, x0, 130
+014C0C33 // PC 0CA0: add x24, x24, x20
+6D5001EF // PC 0CA4: jal x3, run_pass_0_1
+10600C13 // PC 0CA8: addi x24, x0, 262
+6A5001EF // PC 0CAC: jal x3, run_slave
+06E00C13 // PC 0CB0: addi x24, x0, 110
+6E1001EF // PC 0CB4: jal x3, run_pass_1_0
+10700C13 // PC 0CB8: addi x24, x0, 263
+695001EF // PC 0CBC: jal x3, run_slave
+04600C13 // PC 0CC0: addi x24, x0, 70
+699001EF // PC 0CC4: jal x3, run_pass_0_0
+10700C13 // PC 0CC8: addi x24, x0, 263
+685001EF // PC 0CCC: jal x3, run_slave
+09600C13 // PC 0CD0: addi x24, x0, 150
+6A5001EF // PC 0CD4: jal x3, run_pass_0_1
+10600C13 // PC 0CD8: addi x24, x0, 262
+675001EF // PC 0CDC: jal x3, run_slave
+07800C13 // PC 0CE0: addi x24, x0, 120
+6B1001EF // PC 0CE4: jal x3, run_pass_1_0
+10700C13 // PC 0CE8: addi x24, x0, 263
+665001EF // PC 0CEC: jal x3, run_slave
+05000C13 // PC 0CF0: addi x24, x0, 80
+669001EF // PC 0CF4: jal x3, run_pass_0_0
+10700C13 // PC 0CF8: addi x24, x0, 263
+655001EF // PC 0CFC: jal x3, run_slave
+0AA00C13 // PC 0D00: addi x24, x0, 170
+675001EF // PC 0D04: jal x3, run_pass_0_1
+10500C13 // PC 0D08: addi x24, x0, 261
+645001EF // PC 0D0C: jal x3, run_slave
+05A00C13 // PC 0D10: addi x24, x0, 90
+681001EF // PC 0D14: jal x3, run_pass_1_0
+10700C13 // PC 0D18: addi x24, x0, 263
+635001EF // PC 0D1C: jal x3, run_slave
+0B400C13 // PC 0D20: addi x24, x0, 180
+655001EF // PC 0D24: jal x3, run_pass_0_1
+10500C13 // PC 0D28: addi x24, x0, 261
+625001EF // PC 0D2C: jal x3, run_slave
+06400C13 // PC 0D30: addi x24, x0, 100
+661001EF // PC 0D34: jal x3, run_pass_1_0
+10700C13 // PC 0D38: addi x24, x0, 263
+615001EF // PC 0D3C: jal x3, run_slave
+03C00C13 // PC 0D40: addi x24, x0, 60
+619001EF // PC 0D44: jal x3, run_pass_0_0
+10700C13 // PC 0D48: addi x24, x0, 263
+605001EF // PC 0D4C: jal x3, run_slave
+08200C13 // PC 0D50: addi x24, x0, 130
+014C0C33 // PC 0D54: add x24, x24, x20
+621001EF // PC 0D58: jal x3, run_pass_0_1
+10600C13 // PC 0D5C: addi x24, x0, 262
+5F1001EF // PC 0D60: jal x3, run_slave
+06E00C13 // PC 0D64: addi x24, x0, 110
+62D001EF // PC 0D68: jal x3, run_pass_1_0
+10700C13 // PC 0D6C: addi x24, x0, 263
+5E1001EF // PC 0D70: jal x3, run_slave
+04600C13 // PC 0D74: addi x24, x0, 70
+5E5001EF // PC 0D78: jal x3, run_pass_0_0
+10700C13 // PC 0D7C: addi x24, x0, 263
+5D1001EF // PC 0D80: jal x3, run_slave
+09600C13 // PC 0D84: addi x24, x0, 150
+5F1001EF // PC 0D88: jal x3, run_pass_0_1
+10600C13 // PC 0D8C: addi x24, x0, 262
+5C1001EF // PC 0D90: jal x3, run_slave
+07800C13 // PC 0D94: addi x24, x0, 120
+5FD001EF // PC 0D98: jal x3, run_pass_1_0
+10700C13 // PC 0D9C: addi x24, x0, 263
+5B1001EF // PC 0DA0: jal x3, run_slave
+05000C13 // PC 0DA4: addi x24, x0, 80
+5B5001EF // PC 0DA8: jal x3, run_pass_0_0
+10700C13 // PC 0DAC: addi x24, x0, 263
+5A1001EF // PC 0DB0: jal x3, run_slave
+0AA00C13 // PC 0DB4: addi x24, x0, 170
+5C1001EF // PC 0DB8: jal x3, run_pass_0_1
+10500C13 // PC 0DBC: addi x24, x0, 261
+591001EF // PC 0DC0: jal x3, run_slave
+05A00C13 // PC 0DC4: addi x24, x0, 90
+5CD001EF // PC 0DC8: jal x3, run_pass_1_0
+10700C13 // PC 0DCC: addi x24, x0, 263
+581001EF // PC 0DD0: jal x3, run_slave
+0B400C13 // PC 0DD4: addi x24, x0, 180
+5A1001EF // PC 0DD8: jal x3, run_pass_0_1
+10500C13 // PC 0DDC: addi x24, x0, 261
+571001EF // PC 0DE0: jal x3, run_slave
+06400C13 // PC 0DE4: addi x24, x0, 100
+5AD001EF // PC 0DE8: jal x3, run_pass_1_0
+10700C13 // PC 0DEC: addi x24, x0, 263
+561001EF // PC 0DF0: jal x3, run_slave
+03C00C13 // PC 0DF4: addi x24, x0, 60
+565001EF // PC 0DF8: jal x3, run_pass_0_0
+10700C13 // PC 0DFC: addi x24, x0, 263
+551001EF // PC 0E00: jal x3, run_slave
+08200C13 // PC 0E04: addi x24, x0, 130
+014C0C33 // PC 0E08: add x24, x24, x20
+56D001EF // PC 0E0C: jal x3, run_pass_0_1
+10600C13 // PC 0E10: addi x24, x0, 262
+53D001EF // PC 0E14: jal x3, run_slave
+06E00C13 // PC 0E18: addi x24, x0, 110
+579001EF // PC 0E1C: jal x3, run_pass_1_0
+10700C13 // PC 0E20: addi x24, x0, 263
+52D001EF // PC 0E24: jal x3, run_slave
+04600C13 // PC 0E28: addi x24, x0, 70
+531001EF // PC 0E2C: jal x3, run_pass_0_0
+10700C13 // PC 0E30: addi x24, x0, 263
+51D001EF // PC 0E34: jal x3, run_slave
+09600C13 // PC 0E38: addi x24, x0, 150
+53D001EF // PC 0E3C: jal x3, run_pass_0_1
+10600C13 // PC 0E40: addi x24, x0, 262
+50D001EF // PC 0E44: jal x3, run_slave
+07800C13 // PC 0E48: addi x24, x0, 120
+549001EF // PC 0E4C: jal x3, run_pass_1_0
+10700C13 // PC 0E50: addi x24, x0, 263
+4FD001EF // PC 0E54: jal x3, run_slave
+05000C13 // PC 0E58: addi x24, x0, 80
+501001EF // PC 0E5C: jal x3, run_pass_0_0
+10700C13 // PC 0E60: addi x24, x0, 263
+4ED001EF // PC 0E64: jal x3, run_slave
+0AA00C13 // PC 0E68: addi x24, x0, 170
+50D001EF // PC 0E6C: jal x3, run_pass_0_1
+10500C13 // PC 0E70: addi x24, x0, 261
+4DD001EF // PC 0E74: jal x3, run_slave
+05A00C13 // PC 0E78: addi x24, x0, 90
+519001EF // PC 0E7C: jal x3, run_pass_1_0
+10700C13 // PC 0E80: addi x24, x0, 263
+4CD001EF // PC 0E84: jal x3, run_slave
+0B400C13 // PC 0E88: addi x24, x0, 180
+4ED001EF // PC 0E8C: jal x3, run_pass_0_1
+10500C13 // PC 0E90: addi x24, x0, 261
+4BD001EF // PC 0E94: jal x3, run_slave
+06400C13 // PC 0E98: addi x24, x0, 100
+4F9001EF // PC 0E9C: jal x3, run_pass_1_0
+10700C13 // PC 0EA0: addi x24, x0, 263
+4AD001EF // PC 0EA4: jal x3, run_slave
+03C00C13 // PC 0EA8: addi x24, x0, 60
+4B1001EF // PC 0EAC: jal x3, run_pass_0_0
+10700C13 // PC 0EB0: addi x24, x0, 263
+49D001EF // PC 0EB4: jal x3, run_slave
+08200C13 // PC 0EB8: addi x24, x0, 130
+014C0C33 // PC 0EBC: add x24, x24, x20
+4B9001EF // PC 0EC0: jal x3, run_pass_0_1
+10600C13 // PC 0EC4: addi x24, x0, 262
+489001EF // PC 0EC8: jal x3, run_slave
+06E00C13 // PC 0ECC: addi x24, x0, 110
+4C5001EF // PC 0ED0: jal x3, run_pass_1_0
+10700C13 // PC 0ED4: addi x24, x0, 263
+479001EF // PC 0ED8: jal x3, run_slave
+04600C13 // PC 0EDC: addi x24, x0, 70
+47D001EF // PC 0EE0: jal x3, run_pass_0_0
+10700C13 // PC 0EE4: addi x24, x0, 263
+469001EF // PC 0EE8: jal x3, run_slave
+09600C13 // PC 0EEC: addi x24, x0, 150
+489001EF // PC 0EF0: jal x3, run_pass_0_1
+10600C13 // PC 0EF4: addi x24, x0, 262
+459001EF // PC 0EF8: jal x3, run_slave
+07800C13 // PC 0EFC: addi x24, x0, 120
+495001EF // PC 0F00: jal x3, run_pass_1_0
+10700C13 // PC 0F04: addi x24, x0, 263
+449001EF // PC 0F08: jal x3, run_slave
+05000C13 // PC 0F0C: addi x24, x0, 80
+44D001EF // PC 0F10: jal x3, run_pass_0_0
+10700C13 // PC 0F14: addi x24, x0, 263
+439001EF // PC 0F18: jal x3, run_slave
+0AA00C13 // PC 0F1C: addi x24, x0, 170
+459001EF // PC 0F20: jal x3, run_pass_0_1
+10500C13 // PC 0F24: addi x24, x0, 261
+429001EF // PC 0F28: jal x3, run_slave
+05A00C13 // PC 0F2C: addi x24, x0, 90
+465001EF // PC 0F30: jal x3, run_pass_1_0
+10700C13 // PC 0F34: addi x24, x0, 263
+419001EF // PC 0F38: jal x3, run_slave
+0B400C13 // PC 0F3C: addi x24, x0, 180
+439001EF // PC 0F40: jal x3, run_pass_0_1
+10500C13 // PC 0F44: addi x24, x0, 261
+409001EF // PC 0F48: jal x3, run_slave
+06400C13 // PC 0F4C: addi x24, x0, 100
+445001EF // PC 0F50: jal x3, run_pass_1_0
+10700C13 // PC 0F54: addi x24, x0, 263
+3F9001EF // PC 0F58: jal x3, run_slave
+03C00C13 // PC 0F5C: addi x24, x0, 60
+3FD001EF // PC 0F60: jal x3, run_pass_0_0
+10700C13 // PC 0F64: addi x24, x0, 263
+3E9001EF // PC 0F68: jal x3, run_slave
+08200C13 // PC 0F6C: addi x24, x0, 130
+014C0C33 // PC 0F70: add x24, x24, x20
+405001EF // PC 0F74: jal x3, run_pass_0_1
+10600C13 // PC 0F78: addi x24, x0, 262
+3D5001EF // PC 0F7C: jal x3, run_slave
+06E00C13 // PC 0F80: addi x24, x0, 110
+411001EF // PC 0F84: jal x3, run_pass_1_0
+10700C13 // PC 0F88: addi x24, x0, 263
+3C5001EF // PC 0F8C: jal x3, run_slave
+04600C13 // PC 0F90: addi x24, x0, 70
+3C9001EF // PC 0F94: jal x3, run_pass_0_0
+10700C13 // PC 0F98: addi x24, x0, 263
+3B5001EF // PC 0F9C: jal x3, run_slave
+09600C13 // PC 0FA0: addi x24, x0, 150
+3D5001EF // PC 0FA4: jal x3, run_pass_0_1
+10600C13 // PC 0FA8: addi x24, x0, 262
+3A5001EF // PC 0FAC: jal x3, run_slave
+07800C13 // PC 0FB0: addi x24, x0, 120
+3E1001EF // PC 0FB4: jal x3, run_pass_1_0
+10700C13 // PC 0FB8: addi x24, x0, 263
+395001EF // PC 0FBC: jal x3, run_slave
+05000C13 // PC 0FC0: addi x24, x0, 80
+399001EF // PC 0FC4: jal x3, run_pass_0_0
+10700C13 // PC 0FC8: addi x24, x0, 263
+385001EF // PC 0FCC: jal x3, run_slave
+0AA00C13 // PC 0FD0: addi x24, x0, 170
+3A5001EF // PC 0FD4: jal x3, run_pass_0_1
+10500C13 // PC 0FD8: addi x24, x0, 261
+375001EF // PC 0FDC: jal x3, run_slave
+05A00C13 // PC 0FE0: addi x24, x0, 90
+3B1001EF // PC 0FE4: jal x3, run_pass_1_0
+10700C13 // PC 0FE8: addi x24, x0, 263
+365001EF // PC 0FEC: jal x3, run_slave
+0B400C13 // PC 0FF0: addi x24, x0, 180
+385001EF // PC 0FF4: jal x3, run_pass_0_1
+10500C13 // PC 0FF8: addi x24, x0, 261
+355001EF // PC 0FFC: jal x3, run_slave
+06400C13 // PC 1000: addi x24, x0, 100
+391001EF // PC 1004: jal x3, run_pass_1_0
+10700C13 // PC 1008: addi x24, x0, 263
+345001EF // PC 100C: jal x3, run_slave
+0BE00C13 // PC 1010: addi x24, x0, 190
+365001EF // PC 1014: jal x3, run_pass_0_1
+10500C13 // PC 1018: addi x24, x0, 261
+335001EF // PC 101C: jal x3, run_slave
+06E00C13 // PC 1020: addi x24, x0, 110
+371001EF // PC 1024: jal x3, run_pass_1_0
+10700C13 // PC 1028: addi x24, x0, 263
+325001EF // PC 102C: jal x3, run_slave
+0C800C13 // PC 1030: addi x24, x0, 200
+345001EF // PC 1034: jal x3, run_pass_0_1
+10500C13 // PC 1038: addi x24, x0, 261
+315001EF // PC 103C: jal x3, run_slave
+07800C13 // PC 1040: addi x24, x0, 120
+351001EF // PC 1044: jal x3, run_pass_1_0
+10700C13 // PC 1048: addi x24, x0, 263
+305001EF // PC 104C: jal x3, run_slave
+0D200C13 // PC 1050: addi x24, x0, 210
+325001EF // PC 1054: jal x3, run_pass_0_1
+10400C13 // PC 1058: addi x24, x0, 260
+2F5001EF // PC 105C: jal x3, run_slave
+0DC00C13 // PC 1060: addi x24, x0, 220
+361001EF // PC 1064: jal x3, run_pass_1_1
+10400C13 // PC 1068: addi x24, x0, 260
+2E5001EF // PC 106C: jal x3, run_slave
+0E600C13 // PC 1070: addi x24, x0, 230
+351001EF // PC 1074: jal x3, run_pass_1_1
+10400C13 // PC 1078: addi x24, x0, 260
+2D5001EF // PC 107C: jal x3, run_slave
+0F000C13 // PC 1080: addi x24, x0, 240
+341001EF // PC 1084: jal x3, run_pass_1_1
+10400C13 // PC 1088: addi x24, x0, 260
+2C5001EF // PC 108C: jal x3, run_slave
+0FA00C13 // PC 1090: addi x24, x0, 250
+361001EF // PC 1094: jal x3, run_channel_tail
+00020067 // PC 1098: jalr x0, 0(x4)
 
 // shape_1:
-7BC010EF // PC 0C70: jal x1, load_input
-02600513 // PC 0C74: addi x10, x0, 38
+000A9C63 // PC 109C: bne x21, x0, shape_1_first_row_ready
+379000EF // PC 10A0: jal x1, load_input
+02600513 // PC 10A4: addi x10, x0, 38
 
 // shape_1_first_dma_wait:
-00000013 // PC 0C78: nop
-FFF50513 // PC 0C7C: addi x10, x10, -1
-FE051CE3 // PC 0C80: bne x10, x0, shape_1_first_dma_wait
-7A8010EF // PC 0C84: jal x1, load_input
-10400C13 // PC 0C88: addi x24, x0, 260
-74C011EF // PC 0C8C: jal x3, run_slave
-08200C13 // PC 0C90: addi x24, x0, 130
-014C0C33 // PC 0C94: add x24, x24, x20
-74C011EF // PC 0C98: jal x3, run_input_row
-790010EF // PC 0C9C: jal x1, load_input
-10400C13 // PC 0CA0: addi x24, x0, 260
-734011EF // PC 0CA4: jal x3, run_slave
-09600C13 // PC 0CA8: addi x24, x0, 150
-738011EF // PC 0CAC: jal x3, run_input_row
-77C010EF // PC 0CB0: jal x1, load_input
-10400C13 // PC 0CB4: addi x24, x0, 260
-720011EF // PC 0CB8: jal x3, run_slave
-0AA00C13 // PC 0CBC: addi x24, x0, 170
-724011EF // PC 0CC0: jal x3, run_input_row
-768010EF // PC 0CC4: jal x1, load_input
-10400C13 // PC 0CC8: addi x24, x0, 260
-70C011EF // PC 0CCC: jal x3, run_slave
-0B400C13 // PC 0CD0: addi x24, x0, 180
-710011EF // PC 0CD4: jal x3, run_input_row
-754010EF // PC 0CD8: jal x1, load_input
-10400C13 // PC 0CDC: addi x24, x0, 260
-6F8011EF // PC 0CE0: jal x3, run_slave
-03C00C13 // PC 0CE4: addi x24, x0, 60
-6F0011EF // PC 0CE8: jal x3, run_slave
-10700C13 // PC 0CEC: addi x24, x0, 263
-6E8011EF // PC 0CF0: jal x3, run_slave
-08200C13 // PC 0CF4: addi x24, x0, 130
-014C0C33 // PC 0CF8: add x24, x24, x20
-6E8011EF // PC 0CFC: jal x3, run_input_row
-72C010EF // PC 0D00: jal x1, load_input
-10500C13 // PC 0D04: addi x24, x0, 261
-6D0011EF // PC 0D08: jal x3, run_slave
-04600C13 // PC 0D0C: addi x24, x0, 70
-6C8011EF // PC 0D10: jal x3, run_slave
-10700C13 // PC 0D14: addi x24, x0, 263
-6C0011EF // PC 0D18: jal x3, run_slave
-09600C13 // PC 0D1C: addi x24, x0, 150
-6C4011EF // PC 0D20: jal x3, run_input_row
-708010EF // PC 0D24: jal x1, load_input
-10500C13 // PC 0D28: addi x24, x0, 261
-6AC011EF // PC 0D2C: jal x3, run_slave
-05000C13 // PC 0D30: addi x24, x0, 80
-6A4011EF // PC 0D34: jal x3, run_slave
-10700C13 // PC 0D38: addi x24, x0, 263
-69C011EF // PC 0D3C: jal x3, run_slave
-0AA00C13 // PC 0D40: addi x24, x0, 170
-6A0011EF // PC 0D44: jal x3, run_input_row
-6E4010EF // PC 0D48: jal x1, load_input
-10500C13 // PC 0D4C: addi x24, x0, 261
-688011EF // PC 0D50: jal x3, run_slave
-05A00C13 // PC 0D54: addi x24, x0, 90
-680011EF // PC 0D58: jal x3, run_slave
-10700C13 // PC 0D5C: addi x24, x0, 263
-678011EF // PC 0D60: jal x3, run_slave
-0B400C13 // PC 0D64: addi x24, x0, 180
-67C011EF // PC 0D68: jal x3, run_input_row
-6C0010EF // PC 0D6C: jal x1, load_input
-10500C13 // PC 0D70: addi x24, x0, 261
-664011EF // PC 0D74: jal x3, run_slave
-06400C13 // PC 0D78: addi x24, x0, 100
-65C011EF // PC 0D7C: jal x3, run_slave
-10700C13 // PC 0D80: addi x24, x0, 263
-654011EF // PC 0D84: jal x3, run_slave
-03C00C13 // PC 0D88: addi x24, x0, 60
-64C011EF // PC 0D8C: jal x3, run_slave
-10700C13 // PC 0D90: addi x24, x0, 263
-644011EF // PC 0D94: jal x3, run_slave
-08200C13 // PC 0D98: addi x24, x0, 130
-014C0C33 // PC 0D9C: add x24, x24, x20
-644011EF // PC 0DA0: jal x3, run_input_row
-688010EF // PC 0DA4: jal x1, load_input
-10600C13 // PC 0DA8: addi x24, x0, 262
-62C011EF // PC 0DAC: jal x3, run_slave
-06E00C13 // PC 0DB0: addi x24, x0, 110
-624011EF // PC 0DB4: jal x3, run_slave
-10700C13 // PC 0DB8: addi x24, x0, 263
-61C011EF // PC 0DBC: jal x3, run_slave
-04600C13 // PC 0DC0: addi x24, x0, 70
-614011EF // PC 0DC4: jal x3, run_slave
-10700C13 // PC 0DC8: addi x24, x0, 263
-60C011EF // PC 0DCC: jal x3, run_slave
-09600C13 // PC 0DD0: addi x24, x0, 150
-610011EF // PC 0DD4: jal x3, run_input_row
-654010EF // PC 0DD8: jal x1, load_input
-10600C13 // PC 0DDC: addi x24, x0, 262
-5F8011EF // PC 0DE0: jal x3, run_slave
-07800C13 // PC 0DE4: addi x24, x0, 120
-5F0011EF // PC 0DE8: jal x3, run_slave
-10700C13 // PC 0DEC: addi x24, x0, 263
-5E8011EF // PC 0DF0: jal x3, run_slave
-05000C13 // PC 0DF4: addi x24, x0, 80
-5E0011EF // PC 0DF8: jal x3, run_slave
-10700C13 // PC 0DFC: addi x24, x0, 263
-5D8011EF // PC 0E00: jal x3, run_slave
-0AA00C13 // PC 0E04: addi x24, x0, 170
-5DC011EF // PC 0E08: jal x3, run_input_row
-620010EF // PC 0E0C: jal x1, load_input
-10500C13 // PC 0E10: addi x24, x0, 261
-5C4011EF // PC 0E14: jal x3, run_slave
-05A00C13 // PC 0E18: addi x24, x0, 90
-5BC011EF // PC 0E1C: jal x3, run_slave
-10700C13 // PC 0E20: addi x24, x0, 263
-5B4011EF // PC 0E24: jal x3, run_slave
-0B400C13 // PC 0E28: addi x24, x0, 180
-5B8011EF // PC 0E2C: jal x3, run_input_row
-5FC010EF // PC 0E30: jal x1, load_input
-10500C13 // PC 0E34: addi x24, x0, 261
-5A0011EF // PC 0E38: jal x3, run_slave
-06400C13 // PC 0E3C: addi x24, x0, 100
-598011EF // PC 0E40: jal x3, run_slave
-10700C13 // PC 0E44: addi x24, x0, 263
-590011EF // PC 0E48: jal x3, run_slave
-03C00C13 // PC 0E4C: addi x24, x0, 60
-588011EF // PC 0E50: jal x3, run_slave
-10700C13 // PC 0E54: addi x24, x0, 263
-580011EF // PC 0E58: jal x3, run_slave
-08200C13 // PC 0E5C: addi x24, x0, 130
-014C0C33 // PC 0E60: add x24, x24, x20
-580011EF // PC 0E64: jal x3, run_input_row
-5C4010EF // PC 0E68: jal x1, load_input
-10600C13 // PC 0E6C: addi x24, x0, 262
-568011EF // PC 0E70: jal x3, run_slave
-06E00C13 // PC 0E74: addi x24, x0, 110
-560011EF // PC 0E78: jal x3, run_slave
-10700C13 // PC 0E7C: addi x24, x0, 263
-558011EF // PC 0E80: jal x3, run_slave
-04600C13 // PC 0E84: addi x24, x0, 70
-550011EF // PC 0E88: jal x3, run_slave
-10700C13 // PC 0E8C: addi x24, x0, 263
-548011EF // PC 0E90: jal x3, run_slave
-09600C13 // PC 0E94: addi x24, x0, 150
-54C011EF // PC 0E98: jal x3, run_input_row
-590010EF // PC 0E9C: jal x1, load_input
-10600C13 // PC 0EA0: addi x24, x0, 262
-534011EF // PC 0EA4: jal x3, run_slave
-07800C13 // PC 0EA8: addi x24, x0, 120
-52C011EF // PC 0EAC: jal x3, run_slave
-10700C13 // PC 0EB0: addi x24, x0, 263
-524011EF // PC 0EB4: jal x3, run_slave
-05000C13 // PC 0EB8: addi x24, x0, 80
-51C011EF // PC 0EBC: jal x3, run_slave
-10700C13 // PC 0EC0: addi x24, x0, 263
-514011EF // PC 0EC4: jal x3, run_slave
-0AA00C13 // PC 0EC8: addi x24, x0, 170
-518011EF // PC 0ECC: jal x3, run_input_row
-55C010EF // PC 0ED0: jal x1, load_input
-10500C13 // PC 0ED4: addi x24, x0, 261
-500011EF // PC 0ED8: jal x3, run_slave
-05A00C13 // PC 0EDC: addi x24, x0, 90
-4F8011EF // PC 0EE0: jal x3, run_slave
-10700C13 // PC 0EE4: addi x24, x0, 263
-4F0011EF // PC 0EE8: jal x3, run_slave
-0B400C13 // PC 0EEC: addi x24, x0, 180
-4F4011EF // PC 0EF0: jal x3, run_input_row
-538010EF // PC 0EF4: jal x1, load_input
-10500C13 // PC 0EF8: addi x24, x0, 261
-4DC011EF // PC 0EFC: jal x3, run_slave
-06400C13 // PC 0F00: addi x24, x0, 100
-4D4011EF // PC 0F04: jal x3, run_slave
-10700C13 // PC 0F08: addi x24, x0, 263
-4CC011EF // PC 0F0C: jal x3, run_slave
-03C00C13 // PC 0F10: addi x24, x0, 60
-4C4011EF // PC 0F14: jal x3, run_slave
-10700C13 // PC 0F18: addi x24, x0, 263
-4BC011EF // PC 0F1C: jal x3, run_slave
-08200C13 // PC 0F20: addi x24, x0, 130
-014C0C33 // PC 0F24: add x24, x24, x20
-4BC011EF // PC 0F28: jal x3, run_input_row
-500010EF // PC 0F2C: jal x1, load_input
-10600C13 // PC 0F30: addi x24, x0, 262
-4A4011EF // PC 0F34: jal x3, run_slave
-06E00C13 // PC 0F38: addi x24, x0, 110
-49C011EF // PC 0F3C: jal x3, run_slave
-10700C13 // PC 0F40: addi x24, x0, 263
-494011EF // PC 0F44: jal x3, run_slave
-04600C13 // PC 0F48: addi x24, x0, 70
-48C011EF // PC 0F4C: jal x3, run_slave
-10700C13 // PC 0F50: addi x24, x0, 263
-484011EF // PC 0F54: jal x3, run_slave
-09600C13 // PC 0F58: addi x24, x0, 150
-488011EF // PC 0F5C: jal x3, run_input_row
-4CC010EF // PC 0F60: jal x1, load_input
-10600C13 // PC 0F64: addi x24, x0, 262
-470011EF // PC 0F68: jal x3, run_slave
-07800C13 // PC 0F6C: addi x24, x0, 120
-468011EF // PC 0F70: jal x3, run_slave
-10700C13 // PC 0F74: addi x24, x0, 263
-460011EF // PC 0F78: jal x3, run_slave
-05000C13 // PC 0F7C: addi x24, x0, 80
-458011EF // PC 0F80: jal x3, run_slave
-10700C13 // PC 0F84: addi x24, x0, 263
-450011EF // PC 0F88: jal x3, run_slave
-0AA00C13 // PC 0F8C: addi x24, x0, 170
-454011EF // PC 0F90: jal x3, run_input_row
-498010EF // PC 0F94: jal x1, load_input
-10500C13 // PC 0F98: addi x24, x0, 261
-43C011EF // PC 0F9C: jal x3, run_slave
-05A00C13 // PC 0FA0: addi x24, x0, 90
-434011EF // PC 0FA4: jal x3, run_slave
-10700C13 // PC 0FA8: addi x24, x0, 263
-42C011EF // PC 0FAC: jal x3, run_slave
-0B400C13 // PC 0FB0: addi x24, x0, 180
-430011EF // PC 0FB4: jal x3, run_input_row
-474010EF // PC 0FB8: jal x1, load_input
-10500C13 // PC 0FBC: addi x24, x0, 261
-418011EF // PC 0FC0: jal x3, run_slave
-06400C13 // PC 0FC4: addi x24, x0, 100
-410011EF // PC 0FC8: jal x3, run_slave
-10700C13 // PC 0FCC: addi x24, x0, 263
-408011EF // PC 0FD0: jal x3, run_slave
-03C00C13 // PC 0FD4: addi x24, x0, 60
-400011EF // PC 0FD8: jal x3, run_slave
-10700C13 // PC 0FDC: addi x24, x0, 263
-3F8011EF // PC 0FE0: jal x3, run_slave
-08200C13 // PC 0FE4: addi x24, x0, 130
-014C0C33 // PC 0FE8: add x24, x24, x20
-3F8011EF // PC 0FEC: jal x3, run_input_row
-43C010EF // PC 0FF0: jal x1, load_input
-10600C13 // PC 0FF4: addi x24, x0, 262
-3E0011EF // PC 0FF8: jal x3, run_slave
-06E00C13 // PC 0FFC: addi x24, x0, 110
-3D8011EF // PC 1000: jal x3, run_slave
-10700C13 // PC 1004: addi x24, x0, 263
-3D0011EF // PC 1008: jal x3, run_slave
-04600C13 // PC 100C: addi x24, x0, 70
-3C8011EF // PC 1010: jal x3, run_slave
-10700C13 // PC 1014: addi x24, x0, 263
-3C0011EF // PC 1018: jal x3, run_slave
-09600C13 // PC 101C: addi x24, x0, 150
-3C4011EF // PC 1020: jal x3, run_input_row
-408010EF // PC 1024: jal x1, load_input
-10600C13 // PC 1028: addi x24, x0, 262
-3AC011EF // PC 102C: jal x3, run_slave
-07800C13 // PC 1030: addi x24, x0, 120
-3A4011EF // PC 1034: jal x3, run_slave
-10700C13 // PC 1038: addi x24, x0, 263
-39C011EF // PC 103C: jal x3, run_slave
-05000C13 // PC 1040: addi x24, x0, 80
-394011EF // PC 1044: jal x3, run_slave
-10700C13 // PC 1048: addi x24, x0, 263
-38C011EF // PC 104C: jal x3, run_slave
-0AA00C13 // PC 1050: addi x24, x0, 170
-390011EF // PC 1054: jal x3, run_input_row
-3D4010EF // PC 1058: jal x1, load_input
-10500C13 // PC 105C: addi x24, x0, 261
-378011EF // PC 1060: jal x3, run_slave
-05A00C13 // PC 1064: addi x24, x0, 90
-370011EF // PC 1068: jal x3, run_slave
-10700C13 // PC 106C: addi x24, x0, 263
-368011EF // PC 1070: jal x3, run_slave
-0B400C13 // PC 1074: addi x24, x0, 180
-36C011EF // PC 1078: jal x3, run_input_row
-3B0010EF // PC 107C: jal x1, load_input
-10500C13 // PC 1080: addi x24, x0, 261
-354011EF // PC 1084: jal x3, run_slave
-06400C13 // PC 1088: addi x24, x0, 100
-34C011EF // PC 108C: jal x3, run_slave
-10700C13 // PC 1090: addi x24, x0, 263
-344011EF // PC 1094: jal x3, run_slave
-03C00C13 // PC 1098: addi x24, x0, 60
-33C011EF // PC 109C: jal x3, run_slave
-10700C13 // PC 10A0: addi x24, x0, 263
-334011EF // PC 10A4: jal x3, run_slave
-08200C13 // PC 10A8: addi x24, x0, 130
-014C0C33 // PC 10AC: add x24, x24, x20
-334011EF // PC 10B0: jal x3, run_input_row
-378010EF // PC 10B4: jal x1, load_input
-10600C13 // PC 10B8: addi x24, x0, 262
-31C011EF // PC 10BC: jal x3, run_slave
-06E00C13 // PC 10C0: addi x24, x0, 110
-314011EF // PC 10C4: jal x3, run_slave
-10700C13 // PC 10C8: addi x24, x0, 263
-30C011EF // PC 10CC: jal x3, run_slave
-04600C13 // PC 10D0: addi x24, x0, 70
-304011EF // PC 10D4: jal x3, run_slave
-10700C13 // PC 10D8: addi x24, x0, 263
-2FC011EF // PC 10DC: jal x3, run_slave
-09600C13 // PC 10E0: addi x24, x0, 150
-300011EF // PC 10E4: jal x3, run_input_row
-344010EF // PC 10E8: jal x1, load_input
-10600C13 // PC 10EC: addi x24, x0, 262
-2E8011EF // PC 10F0: jal x3, run_slave
-07800C13 // PC 10F4: addi x24, x0, 120
-2E0011EF // PC 10F8: jal x3, run_slave
-10700C13 // PC 10FC: addi x24, x0, 263
-2D8011EF // PC 1100: jal x3, run_slave
-05000C13 // PC 1104: addi x24, x0, 80
-2D0011EF // PC 1108: jal x3, run_slave
-10700C13 // PC 110C: addi x24, x0, 263
-2C8011EF // PC 1110: jal x3, run_slave
-0AA00C13 // PC 1114: addi x24, x0, 170
-2CC011EF // PC 1118: jal x3, run_input_row
-310010EF // PC 111C: jal x1, load_input
-10500C13 // PC 1120: addi x24, x0, 261
-2B4011EF // PC 1124: jal x3, run_slave
-05A00C13 // PC 1128: addi x24, x0, 90
-2AC011EF // PC 112C: jal x3, run_slave
-10700C13 // PC 1130: addi x24, x0, 263
-2A4011EF // PC 1134: jal x3, run_slave
-0B400C13 // PC 1138: addi x24, x0, 180
-2A8011EF // PC 113C: jal x3, run_input_row
-2EC010EF // PC 1140: jal x1, load_input
-10500C13 // PC 1144: addi x24, x0, 261
-290011EF // PC 1148: jal x3, run_slave
-06400C13 // PC 114C: addi x24, x0, 100
-288011EF // PC 1150: jal x3, run_slave
-10700C13 // PC 1154: addi x24, x0, 263
-280011EF // PC 1158: jal x3, run_slave
-03C00C13 // PC 115C: addi x24, x0, 60
-278011EF // PC 1160: jal x3, run_slave
-10700C13 // PC 1164: addi x24, x0, 263
-270011EF // PC 1168: jal x3, run_slave
-08200C13 // PC 116C: addi x24, x0, 130
-014C0C33 // PC 1170: add x24, x24, x20
-270011EF // PC 1174: jal x3, run_input_row
-2B4010EF // PC 1178: jal x1, load_input
-10600C13 // PC 117C: addi x24, x0, 262
-258011EF // PC 1180: jal x3, run_slave
-06E00C13 // PC 1184: addi x24, x0, 110
-250011EF // PC 1188: jal x3, run_slave
+00000013 // PC 10A8: nop
+FFF50513 // PC 10AC: addi x10, x10, -1
+FE051CE3 // PC 10B0: bne x10, x0, shape_1_first_dma_wait
+
+// shape_1_first_row_ready:
+10400C13 // PC 10B4: addi x24, x0, 260
+299001EF // PC 10B8: jal x3, run_slave
+08200C13 // PC 10BC: addi x24, x0, 130
+014C0C33 // PC 10C0: add x24, x24, x20
+301001EF // PC 10C4: jal x3, run_pass_1_1
+10400C13 // PC 10C8: addi x24, x0, 260
+285001EF // PC 10CC: jal x3, run_slave
+09600C13 // PC 10D0: addi x24, x0, 150
+2F1001EF // PC 10D4: jal x3, run_pass_1_1
+10400C13 // PC 10D8: addi x24, x0, 260
+275001EF // PC 10DC: jal x3, run_slave
+0AA00C13 // PC 10E0: addi x24, x0, 170
+2E1001EF // PC 10E4: jal x3, run_pass_1_1
+10400C13 // PC 10E8: addi x24, x0, 260
+265001EF // PC 10EC: jal x3, run_slave
+0B400C13 // PC 10F0: addi x24, x0, 180
+2D1001EF // PC 10F4: jal x3, run_pass_1_1
+10400C13 // PC 10F8: addi x24, x0, 260
+255001EF // PC 10FC: jal x3, run_slave
+03C00C13 // PC 1100: addi x24, x0, 60
+291001EF // PC 1104: jal x3, run_pass_1_0
+10700C13 // PC 1108: addi x24, x0, 263
+245001EF // PC 110C: jal x3, run_slave
+08200C13 // PC 1110: addi x24, x0, 130
+014C0C33 // PC 1114: add x24, x24, x20
+261001EF // PC 1118: jal x3, run_pass_0_1
+10500C13 // PC 111C: addi x24, x0, 261
+231001EF // PC 1120: jal x3, run_slave
+04600C13 // PC 1124: addi x24, x0, 70
+26D001EF // PC 1128: jal x3, run_pass_1_0
+10700C13 // PC 112C: addi x24, x0, 263
+221001EF // PC 1130: jal x3, run_slave
+09600C13 // PC 1134: addi x24, x0, 150
+241001EF // PC 1138: jal x3, run_pass_0_1
+10500C13 // PC 113C: addi x24, x0, 261
+211001EF // PC 1140: jal x3, run_slave
+05000C13 // PC 1144: addi x24, x0, 80
+24D001EF // PC 1148: jal x3, run_pass_1_0
+10700C13 // PC 114C: addi x24, x0, 263
+201001EF // PC 1150: jal x3, run_slave
+0AA00C13 // PC 1154: addi x24, x0, 170
+221001EF // PC 1158: jal x3, run_pass_0_1
+10500C13 // PC 115C: addi x24, x0, 261
+1F1001EF // PC 1160: jal x3, run_slave
+05A00C13 // PC 1164: addi x24, x0, 90
+22D001EF // PC 1168: jal x3, run_pass_1_0
+10700C13 // PC 116C: addi x24, x0, 263
+1E1001EF // PC 1170: jal x3, run_slave
+0B400C13 // PC 1174: addi x24, x0, 180
+201001EF // PC 1178: jal x3, run_pass_0_1
+10500C13 // PC 117C: addi x24, x0, 261
+1D1001EF // PC 1180: jal x3, run_slave
+06400C13 // PC 1184: addi x24, x0, 100
+20D001EF // PC 1188: jal x3, run_pass_1_0
 10700C13 // PC 118C: addi x24, x0, 263
-248011EF // PC 1190: jal x3, run_slave
-04600C13 // PC 1194: addi x24, x0, 70
-240011EF // PC 1198: jal x3, run_slave
+1C1001EF // PC 1190: jal x3, run_slave
+03C00C13 // PC 1194: addi x24, x0, 60
+1C5001EF // PC 1198: jal x3, run_pass_0_0
 10700C13 // PC 119C: addi x24, x0, 263
-238011EF // PC 11A0: jal x3, run_slave
-09600C13 // PC 11A4: addi x24, x0, 150
-23C011EF // PC 11A8: jal x3, run_input_row
-280010EF // PC 11AC: jal x1, load_input
+1B1001EF // PC 11A0: jal x3, run_slave
+08200C13 // PC 11A4: addi x24, x0, 130
+014C0C33 // PC 11A8: add x24, x24, x20
+1CD001EF // PC 11AC: jal x3, run_pass_0_1
 10600C13 // PC 11B0: addi x24, x0, 262
-224011EF // PC 11B4: jal x3, run_slave
-07800C13 // PC 11B8: addi x24, x0, 120
-21C011EF // PC 11BC: jal x3, run_slave
+19D001EF // PC 11B4: jal x3, run_slave
+06E00C13 // PC 11B8: addi x24, x0, 110
+1D9001EF // PC 11BC: jal x3, run_pass_1_0
 10700C13 // PC 11C0: addi x24, x0, 263
-214011EF // PC 11C4: jal x3, run_slave
-05000C13 // PC 11C8: addi x24, x0, 80
-20C011EF // PC 11CC: jal x3, run_slave
+18D001EF // PC 11C4: jal x3, run_slave
+04600C13 // PC 11C8: addi x24, x0, 70
+191001EF // PC 11CC: jal x3, run_pass_0_0
 10700C13 // PC 11D0: addi x24, x0, 263
-204011EF // PC 11D4: jal x3, run_slave
-0AA00C13 // PC 11D8: addi x24, x0, 170
-208011EF // PC 11DC: jal x3, run_input_row
-24C010EF // PC 11E0: jal x1, load_input
-10500C13 // PC 11E4: addi x24, x0, 261
-1F0011EF // PC 11E8: jal x3, run_slave
-05A00C13 // PC 11EC: addi x24, x0, 90
-1E8011EF // PC 11F0: jal x3, run_slave
-10700C13 // PC 11F4: addi x24, x0, 263
-1E0011EF // PC 11F8: jal x3, run_slave
-0B400C13 // PC 11FC: addi x24, x0, 180
-1E4011EF // PC 1200: jal x3, run_input_row
-228010EF // PC 1204: jal x1, load_input
-10500C13 // PC 1208: addi x24, x0, 261
-1CC011EF // PC 120C: jal x3, run_slave
-06400C13 // PC 1210: addi x24, x0, 100
-1C4011EF // PC 1214: jal x3, run_slave
-10700C13 // PC 1218: addi x24, x0, 263
-1BC011EF // PC 121C: jal x3, run_slave
-0BE00C13 // PC 1220: addi x24, x0, 190
-1C0011EF // PC 1224: jal x3, run_input_row
-204010EF // PC 1228: jal x1, load_input
-10500C13 // PC 122C: addi x24, x0, 261
-1A8011EF // PC 1230: jal x3, run_slave
-06E00C13 // PC 1234: addi x24, x0, 110
-1A0011EF // PC 1238: jal x3, run_slave
-10700C13 // PC 123C: addi x24, x0, 263
-198011EF // PC 1240: jal x3, run_slave
-0C800C13 // PC 1244: addi x24, x0, 200
-19C011EF // PC 1248: jal x3, run_input_row
-1E0010EF // PC 124C: jal x1, load_input
-10500C13 // PC 1250: addi x24, x0, 261
-184011EF // PC 1254: jal x3, run_slave
-07800C13 // PC 1258: addi x24, x0, 120
-17C011EF // PC 125C: jal x3, run_slave
-10700C13 // PC 1260: addi x24, x0, 263
-174011EF // PC 1264: jal x3, run_slave
-0D200C13 // PC 1268: addi x24, x0, 210
-178011EF // PC 126C: jal x3, run_input_row
-1BC010EF // PC 1270: jal x1, load_input
-10400C13 // PC 1274: addi x24, x0, 260
-160011EF // PC 1278: jal x3, run_slave
-0DC00C13 // PC 127C: addi x24, x0, 220
-164011EF // PC 1280: jal x3, run_input_row
-1A8010EF // PC 1284: jal x1, load_input
-10400C13 // PC 1288: addi x24, x0, 260
-14C011EF // PC 128C: jal x3, run_slave
-0E600C13 // PC 1290: addi x24, x0, 230
-150011EF // PC 1294: jal x3, run_input_row
-194010EF // PC 1298: jal x1, load_input
-10400C13 // PC 129C: addi x24, x0, 260
-138011EF // PC 12A0: jal x3, run_slave
-0F000C13 // PC 12A4: addi x24, x0, 240
-13C011EF // PC 12A8: jal x3, run_input_row
-10400C13 // PC 12AC: addi x24, x0, 260
-128011EF // PC 12B0: jal x3, run_slave
-0FA00C13 // PC 12B4: addi x24, x0, 250
-12C011EF // PC 12B8: jal x3, run_input_row
-00020067 // PC 12BC: jalr x0, 0(x4)
+17D001EF // PC 11D4: jal x3, run_slave
+09600C13 // PC 11D8: addi x24, x0, 150
+19D001EF // PC 11DC: jal x3, run_pass_0_1
+10600C13 // PC 11E0: addi x24, x0, 262
+16D001EF // PC 11E4: jal x3, run_slave
+07800C13 // PC 11E8: addi x24, x0, 120
+1A9001EF // PC 11EC: jal x3, run_pass_1_0
+10700C13 // PC 11F0: addi x24, x0, 263
+15D001EF // PC 11F4: jal x3, run_slave
+05000C13 // PC 11F8: addi x24, x0, 80
+161001EF // PC 11FC: jal x3, run_pass_0_0
+10700C13 // PC 1200: addi x24, x0, 263
+14D001EF // PC 1204: jal x3, run_slave
+0AA00C13 // PC 1208: addi x24, x0, 170
+16D001EF // PC 120C: jal x3, run_pass_0_1
+10500C13 // PC 1210: addi x24, x0, 261
+13D001EF // PC 1214: jal x3, run_slave
+05A00C13 // PC 1218: addi x24, x0, 90
+179001EF // PC 121C: jal x3, run_pass_1_0
+10700C13 // PC 1220: addi x24, x0, 263
+12D001EF // PC 1224: jal x3, run_slave
+0B400C13 // PC 1228: addi x24, x0, 180
+14D001EF // PC 122C: jal x3, run_pass_0_1
+10500C13 // PC 1230: addi x24, x0, 261
+11D001EF // PC 1234: jal x3, run_slave
+06400C13 // PC 1238: addi x24, x0, 100
+159001EF // PC 123C: jal x3, run_pass_1_0
+10700C13 // PC 1240: addi x24, x0, 263
+10D001EF // PC 1244: jal x3, run_slave
+03C00C13 // PC 1248: addi x24, x0, 60
+111001EF // PC 124C: jal x3, run_pass_0_0
+10700C13 // PC 1250: addi x24, x0, 263
+0FD001EF // PC 1254: jal x3, run_slave
+08200C13 // PC 1258: addi x24, x0, 130
+014C0C33 // PC 125C: add x24, x24, x20
+119001EF // PC 1260: jal x3, run_pass_0_1
+10600C13 // PC 1264: addi x24, x0, 262
+0E9001EF // PC 1268: jal x3, run_slave
+06E00C13 // PC 126C: addi x24, x0, 110
+125001EF // PC 1270: jal x3, run_pass_1_0
+10700C13 // PC 1274: addi x24, x0, 263
+0D9001EF // PC 1278: jal x3, run_slave
+04600C13 // PC 127C: addi x24, x0, 70
+0DD001EF // PC 1280: jal x3, run_pass_0_0
+10700C13 // PC 1284: addi x24, x0, 263
+0C9001EF // PC 1288: jal x3, run_slave
+09600C13 // PC 128C: addi x24, x0, 150
+0E9001EF // PC 1290: jal x3, run_pass_0_1
+10600C13 // PC 1294: addi x24, x0, 262
+0B9001EF // PC 1298: jal x3, run_slave
+07800C13 // PC 129C: addi x24, x0, 120
+0F5001EF // PC 12A0: jal x3, run_pass_1_0
+10700C13 // PC 12A4: addi x24, x0, 263
+0A9001EF // PC 12A8: jal x3, run_slave
+05000C13 // PC 12AC: addi x24, x0, 80
+0AD001EF // PC 12B0: jal x3, run_pass_0_0
+10700C13 // PC 12B4: addi x24, x0, 263
+099001EF // PC 12B8: jal x3, run_slave
+0AA00C13 // PC 12BC: addi x24, x0, 170
+0B9001EF // PC 12C0: jal x3, run_pass_0_1
+10500C13 // PC 12C4: addi x24, x0, 261
+089001EF // PC 12C8: jal x3, run_slave
+05A00C13 // PC 12CC: addi x24, x0, 90
+0C5001EF // PC 12D0: jal x3, run_pass_1_0
+10700C13 // PC 12D4: addi x24, x0, 263
+079001EF // PC 12D8: jal x3, run_slave
+0B400C13 // PC 12DC: addi x24, x0, 180
+099001EF // PC 12E0: jal x3, run_pass_0_1
+10500C13 // PC 12E4: addi x24, x0, 261
+069001EF // PC 12E8: jal x3, run_slave
+06400C13 // PC 12EC: addi x24, x0, 100
+0A5001EF // PC 12F0: jal x3, run_pass_1_0
+10700C13 // PC 12F4: addi x24, x0, 263
+059001EF // PC 12F8: jal x3, run_slave
+03C00C13 // PC 12FC: addi x24, x0, 60
+05D001EF // PC 1300: jal x3, run_pass_0_0
+10700C13 // PC 1304: addi x24, x0, 263
+049001EF // PC 1308: jal x3, run_slave
+08200C13 // PC 130C: addi x24, x0, 130
+014C0C33 // PC 1310: add x24, x24, x20
+065001EF // PC 1314: jal x3, run_pass_0_1
+10600C13 // PC 1318: addi x24, x0, 262
+035001EF // PC 131C: jal x3, run_slave
+06E00C13 // PC 1320: addi x24, x0, 110
+071001EF // PC 1324: jal x3, run_pass_1_0
+10700C13 // PC 1328: addi x24, x0, 263
+025001EF // PC 132C: jal x3, run_slave
+04600C13 // PC 1330: addi x24, x0, 70
+029001EF // PC 1334: jal x3, run_pass_0_0
+10700C13 // PC 1338: addi x24, x0, 263
+015001EF // PC 133C: jal x3, run_slave
+09600C13 // PC 1340: addi x24, x0, 150
+035001EF // PC 1344: jal x3, run_pass_0_1
+10600C13 // PC 1348: addi x24, x0, 262
+005001EF // PC 134C: jal x3, run_slave
+07800C13 // PC 1350: addi x24, x0, 120
+041001EF // PC 1354: jal x3, run_pass_1_0
+10700C13 // PC 1358: addi x24, x0, 263
+7F4001EF // PC 135C: jal x3, run_slave
+05000C13 // PC 1360: addi x24, x0, 80
+7F8001EF // PC 1364: jal x3, run_pass_0_0
+10700C13 // PC 1368: addi x24, x0, 263
+7E4001EF // PC 136C: jal x3, run_slave
+0AA00C13 // PC 1370: addi x24, x0, 170
+005001EF // PC 1374: jal x3, run_pass_0_1
+10500C13 // PC 1378: addi x24, x0, 261
+7D4001EF // PC 137C: jal x3, run_slave
+05A00C13 // PC 1380: addi x24, x0, 90
+011001EF // PC 1384: jal x3, run_pass_1_0
+10700C13 // PC 1388: addi x24, x0, 263
+7C4001EF // PC 138C: jal x3, run_slave
+0B400C13 // PC 1390: addi x24, x0, 180
+7E4001EF // PC 1394: jal x3, run_pass_0_1
+10500C13 // PC 1398: addi x24, x0, 261
+7B4001EF // PC 139C: jal x3, run_slave
+06400C13 // PC 13A0: addi x24, x0, 100
+7F0001EF // PC 13A4: jal x3, run_pass_1_0
+10700C13 // PC 13A8: addi x24, x0, 263
+7A4001EF // PC 13AC: jal x3, run_slave
+03C00C13 // PC 13B0: addi x24, x0, 60
+7A8001EF // PC 13B4: jal x3, run_pass_0_0
+10700C13 // PC 13B8: addi x24, x0, 263
+794001EF // PC 13BC: jal x3, run_slave
+08200C13 // PC 13C0: addi x24, x0, 130
+014C0C33 // PC 13C4: add x24, x24, x20
+7B0001EF // PC 13C8: jal x3, run_pass_0_1
+10600C13 // PC 13CC: addi x24, x0, 262
+780001EF // PC 13D0: jal x3, run_slave
+06E00C13 // PC 13D4: addi x24, x0, 110
+7BC001EF // PC 13D8: jal x3, run_pass_1_0
+10700C13 // PC 13DC: addi x24, x0, 263
+770001EF // PC 13E0: jal x3, run_slave
+04600C13 // PC 13E4: addi x24, x0, 70
+774001EF // PC 13E8: jal x3, run_pass_0_0
+10700C13 // PC 13EC: addi x24, x0, 263
+760001EF // PC 13F0: jal x3, run_slave
+09600C13 // PC 13F4: addi x24, x0, 150
+780001EF // PC 13F8: jal x3, run_pass_0_1
+10600C13 // PC 13FC: addi x24, x0, 262
+750001EF // PC 1400: jal x3, run_slave
+07800C13 // PC 1404: addi x24, x0, 120
+78C001EF // PC 1408: jal x3, run_pass_1_0
+10700C13 // PC 140C: addi x24, x0, 263
+740001EF // PC 1410: jal x3, run_slave
+05000C13 // PC 1414: addi x24, x0, 80
+744001EF // PC 1418: jal x3, run_pass_0_0
+10700C13 // PC 141C: addi x24, x0, 263
+730001EF // PC 1420: jal x3, run_slave
+0AA00C13 // PC 1424: addi x24, x0, 170
+750001EF // PC 1428: jal x3, run_pass_0_1
+10500C13 // PC 142C: addi x24, x0, 261
+720001EF // PC 1430: jal x3, run_slave
+05A00C13 // PC 1434: addi x24, x0, 90
+75C001EF // PC 1438: jal x3, run_pass_1_0
+10700C13 // PC 143C: addi x24, x0, 263
+710001EF // PC 1440: jal x3, run_slave
+0B400C13 // PC 1444: addi x24, x0, 180
+730001EF // PC 1448: jal x3, run_pass_0_1
+10500C13 // PC 144C: addi x24, x0, 261
+700001EF // PC 1450: jal x3, run_slave
+06400C13 // PC 1454: addi x24, x0, 100
+73C001EF // PC 1458: jal x3, run_pass_1_0
+10700C13 // PC 145C: addi x24, x0, 263
+6F0001EF // PC 1460: jal x3, run_slave
+03C00C13 // PC 1464: addi x24, x0, 60
+6F4001EF // PC 1468: jal x3, run_pass_0_0
+10700C13 // PC 146C: addi x24, x0, 263
+6E0001EF // PC 1470: jal x3, run_slave
+08200C13 // PC 1474: addi x24, x0, 130
+014C0C33 // PC 1478: add x24, x24, x20
+6FC001EF // PC 147C: jal x3, run_pass_0_1
+10600C13 // PC 1480: addi x24, x0, 262
+6CC001EF // PC 1484: jal x3, run_slave
+06E00C13 // PC 1488: addi x24, x0, 110
+708001EF // PC 148C: jal x3, run_pass_1_0
+10700C13 // PC 1490: addi x24, x0, 263
+6BC001EF // PC 1494: jal x3, run_slave
+04600C13 // PC 1498: addi x24, x0, 70
+6C0001EF // PC 149C: jal x3, run_pass_0_0
+10700C13 // PC 14A0: addi x24, x0, 263
+6AC001EF // PC 14A4: jal x3, run_slave
+09600C13 // PC 14A8: addi x24, x0, 150
+6CC001EF // PC 14AC: jal x3, run_pass_0_1
+10600C13 // PC 14B0: addi x24, x0, 262
+69C001EF // PC 14B4: jal x3, run_slave
+07800C13 // PC 14B8: addi x24, x0, 120
+6D8001EF // PC 14BC: jal x3, run_pass_1_0
+10700C13 // PC 14C0: addi x24, x0, 263
+68C001EF // PC 14C4: jal x3, run_slave
+05000C13 // PC 14C8: addi x24, x0, 80
+690001EF // PC 14CC: jal x3, run_pass_0_0
+10700C13 // PC 14D0: addi x24, x0, 263
+67C001EF // PC 14D4: jal x3, run_slave
+0AA00C13 // PC 14D8: addi x24, x0, 170
+69C001EF // PC 14DC: jal x3, run_pass_0_1
+10500C13 // PC 14E0: addi x24, x0, 261
+66C001EF // PC 14E4: jal x3, run_slave
+05A00C13 // PC 14E8: addi x24, x0, 90
+6A8001EF // PC 14EC: jal x3, run_pass_1_0
+10700C13 // PC 14F0: addi x24, x0, 263
+65C001EF // PC 14F4: jal x3, run_slave
+0B400C13 // PC 14F8: addi x24, x0, 180
+67C001EF // PC 14FC: jal x3, run_pass_0_1
+10500C13 // PC 1500: addi x24, x0, 261
+64C001EF // PC 1504: jal x3, run_slave
+06400C13 // PC 1508: addi x24, x0, 100
+688001EF // PC 150C: jal x3, run_pass_1_0
+10700C13 // PC 1510: addi x24, x0, 263
+63C001EF // PC 1514: jal x3, run_slave
+03C00C13 // PC 1518: addi x24, x0, 60
+640001EF // PC 151C: jal x3, run_pass_0_0
+10700C13 // PC 1520: addi x24, x0, 263
+62C001EF // PC 1524: jal x3, run_slave
+08200C13 // PC 1528: addi x24, x0, 130
+014C0C33 // PC 152C: add x24, x24, x20
+648001EF // PC 1530: jal x3, run_pass_0_1
+10600C13 // PC 1534: addi x24, x0, 262
+618001EF // PC 1538: jal x3, run_slave
+06E00C13 // PC 153C: addi x24, x0, 110
+654001EF // PC 1540: jal x3, run_pass_1_0
+10700C13 // PC 1544: addi x24, x0, 263
+608001EF // PC 1548: jal x3, run_slave
+04600C13 // PC 154C: addi x24, x0, 70
+60C001EF // PC 1550: jal x3, run_pass_0_0
+10700C13 // PC 1554: addi x24, x0, 263
+5F8001EF // PC 1558: jal x3, run_slave
+09600C13 // PC 155C: addi x24, x0, 150
+618001EF // PC 1560: jal x3, run_pass_0_1
+10600C13 // PC 1564: addi x24, x0, 262
+5E8001EF // PC 1568: jal x3, run_slave
+07800C13 // PC 156C: addi x24, x0, 120
+624001EF // PC 1570: jal x3, run_pass_1_0
+10700C13 // PC 1574: addi x24, x0, 263
+5D8001EF // PC 1578: jal x3, run_slave
+05000C13 // PC 157C: addi x24, x0, 80
+5DC001EF // PC 1580: jal x3, run_pass_0_0
+10700C13 // PC 1584: addi x24, x0, 263
+5C8001EF // PC 1588: jal x3, run_slave
+0AA00C13 // PC 158C: addi x24, x0, 170
+5E8001EF // PC 1590: jal x3, run_pass_0_1
+10500C13 // PC 1594: addi x24, x0, 261
+5B8001EF // PC 1598: jal x3, run_slave
+05A00C13 // PC 159C: addi x24, x0, 90
+5F4001EF // PC 15A0: jal x3, run_pass_1_0
+10700C13 // PC 15A4: addi x24, x0, 263
+5A8001EF // PC 15A8: jal x3, run_slave
+0B400C13 // PC 15AC: addi x24, x0, 180
+5C8001EF // PC 15B0: jal x3, run_pass_0_1
+10500C13 // PC 15B4: addi x24, x0, 261
+598001EF // PC 15B8: jal x3, run_slave
+06400C13 // PC 15BC: addi x24, x0, 100
+5D4001EF // PC 15C0: jal x3, run_pass_1_0
+10700C13 // PC 15C4: addi x24, x0, 263
+588001EF // PC 15C8: jal x3, run_slave
+0BE00C13 // PC 15CC: addi x24, x0, 190
+5A8001EF // PC 15D0: jal x3, run_pass_0_1
+10500C13 // PC 15D4: addi x24, x0, 261
+578001EF // PC 15D8: jal x3, run_slave
+06E00C13 // PC 15DC: addi x24, x0, 110
+5B4001EF // PC 15E0: jal x3, run_pass_1_0
+10700C13 // PC 15E4: addi x24, x0, 263
+568001EF // PC 15E8: jal x3, run_slave
+0C800C13 // PC 15EC: addi x24, x0, 200
+588001EF // PC 15F0: jal x3, run_pass_0_1
+10500C13 // PC 15F4: addi x24, x0, 261
+558001EF // PC 15F8: jal x3, run_slave
+07800C13 // PC 15FC: addi x24, x0, 120
+594001EF // PC 1600: jal x3, run_pass_1_0
+10700C13 // PC 1604: addi x24, x0, 263
+548001EF // PC 1608: jal x3, run_slave
+0D200C13 // PC 160C: addi x24, x0, 210
+568001EF // PC 1610: jal x3, run_pass_0_1
+10400C13 // PC 1614: addi x24, x0, 260
+538001EF // PC 1618: jal x3, run_slave
+0DC00C13 // PC 161C: addi x24, x0, 220
+5A4001EF // PC 1620: jal x3, run_pass_1_1
+10400C13 // PC 1624: addi x24, x0, 260
+528001EF // PC 1628: jal x3, run_slave
+0E600C13 // PC 162C: addi x24, x0, 230
+594001EF // PC 1630: jal x3, run_pass_1_1
+10400C13 // PC 1634: addi x24, x0, 260
+518001EF // PC 1638: jal x3, run_slave
+0F000C13 // PC 163C: addi x24, x0, 240
+584001EF // PC 1640: jal x3, run_pass_1_1
+10400C13 // PC 1644: addi x24, x0, 260
+508001EF // PC 1648: jal x3, run_slave
+0FA00C13 // PC 164C: addi x24, x0, 250
+5A4001EF // PC 1650: jal x3, run_channel_tail
+00020067 // PC 1654: jalr x0, 0(x4)
 
 // shape_2:
-16C010EF // PC 12C0: jal x1, load_input
-02600513 // PC 12C4: addi x10, x0, 38
+000A9C63 // PC 1658: bne x21, x0, shape_2_first_row_ready
+5BC000EF // PC 165C: jal x1, load_input
+02600513 // PC 1660: addi x10, x0, 38
 
 // shape_2_first_dma_wait:
-00000013 // PC 12C8: nop
-FFF50513 // PC 12CC: addi x10, x10, -1
-FE051CE3 // PC 12D0: bne x10, x0, shape_2_first_dma_wait
-158010EF // PC 12D4: jal x1, load_input
-10400C13 // PC 12D8: addi x24, x0, 260
-0FC011EF // PC 12DC: jal x3, run_slave
-08200C13 // PC 12E0: addi x24, x0, 130
-014C0C33 // PC 12E4: add x24, x24, x20
-0FC011EF // PC 12E8: jal x3, run_input_row
-140010EF // PC 12EC: jal x1, load_input
-10400C13 // PC 12F0: addi x24, x0, 260
-0E4011EF // PC 12F4: jal x3, run_slave
-09600C13 // PC 12F8: addi x24, x0, 150
-0E8011EF // PC 12FC: jal x3, run_input_row
-12C010EF // PC 1300: jal x1, load_input
-10400C13 // PC 1304: addi x24, x0, 260
-0D0011EF // PC 1308: jal x3, run_slave
-0AA00C13 // PC 130C: addi x24, x0, 170
-0D4011EF // PC 1310: jal x3, run_input_row
-118010EF // PC 1314: jal x1, load_input
-10400C13 // PC 1318: addi x24, x0, 260
-0BC011EF // PC 131C: jal x3, run_slave
-0B400C13 // PC 1320: addi x24, x0, 180
-0C0011EF // PC 1324: jal x3, run_input_row
-104010EF // PC 1328: jal x1, load_input
-10400C13 // PC 132C: addi x24, x0, 260
-0A8011EF // PC 1330: jal x3, run_slave
-03C00C13 // PC 1334: addi x24, x0, 60
-0A0011EF // PC 1338: jal x3, run_slave
-10700C13 // PC 133C: addi x24, x0, 263
-098011EF // PC 1340: jal x3, run_slave
-08200C13 // PC 1344: addi x24, x0, 130
-014C0C33 // PC 1348: add x24, x24, x20
-098011EF // PC 134C: jal x3, run_input_row
-0DC010EF // PC 1350: jal x1, load_input
-10500C13 // PC 1354: addi x24, x0, 261
-080011EF // PC 1358: jal x3, run_slave
-04600C13 // PC 135C: addi x24, x0, 70
-078011EF // PC 1360: jal x3, run_slave
-10700C13 // PC 1364: addi x24, x0, 263
-070011EF // PC 1368: jal x3, run_slave
-09600C13 // PC 136C: addi x24, x0, 150
-074011EF // PC 1370: jal x3, run_input_row
-0B8010EF // PC 1374: jal x1, load_input
-10500C13 // PC 1378: addi x24, x0, 261
-05C011EF // PC 137C: jal x3, run_slave
-05000C13 // PC 1380: addi x24, x0, 80
-054011EF // PC 1384: jal x3, run_slave
-10700C13 // PC 1388: addi x24, x0, 263
-04C011EF // PC 138C: jal x3, run_slave
-0AA00C13 // PC 1390: addi x24, x0, 170
-050011EF // PC 1394: jal x3, run_input_row
-094010EF // PC 1398: jal x1, load_input
-10500C13 // PC 139C: addi x24, x0, 261
-038011EF // PC 13A0: jal x3, run_slave
-05A00C13 // PC 13A4: addi x24, x0, 90
-030011EF // PC 13A8: jal x3, run_slave
-10700C13 // PC 13AC: addi x24, x0, 263
-028011EF // PC 13B0: jal x3, run_slave
-0B400C13 // PC 13B4: addi x24, x0, 180
-02C011EF // PC 13B8: jal x3, run_input_row
-070010EF // PC 13BC: jal x1, load_input
-10500C13 // PC 13C0: addi x24, x0, 261
-014011EF // PC 13C4: jal x3, run_slave
-06400C13 // PC 13C8: addi x24, x0, 100
-00C011EF // PC 13CC: jal x3, run_slave
-10700C13 // PC 13D0: addi x24, x0, 263
-004011EF // PC 13D4: jal x3, run_slave
-03C00C13 // PC 13D8: addi x24, x0, 60
-7FD001EF // PC 13DC: jal x3, run_slave
-10700C13 // PC 13E0: addi x24, x0, 263
-7F5001EF // PC 13E4: jal x3, run_slave
-08200C13 // PC 13E8: addi x24, x0, 130
-014C0C33 // PC 13EC: add x24, x24, x20
-7F5001EF // PC 13F0: jal x3, run_input_row
-038010EF // PC 13F4: jal x1, load_input
-10600C13 // PC 13F8: addi x24, x0, 262
-7DD001EF // PC 13FC: jal x3, run_slave
-06E00C13 // PC 1400: addi x24, x0, 110
-7D5001EF // PC 1404: jal x3, run_slave
-10700C13 // PC 1408: addi x24, x0, 263
-7CD001EF // PC 140C: jal x3, run_slave
-04600C13 // PC 1410: addi x24, x0, 70
-7C5001EF // PC 1414: jal x3, run_slave
-10700C13 // PC 1418: addi x24, x0, 263
-7BD001EF // PC 141C: jal x3, run_slave
-09600C13 // PC 1420: addi x24, x0, 150
-7C1001EF // PC 1424: jal x3, run_input_row
-004010EF // PC 1428: jal x1, load_input
-10600C13 // PC 142C: addi x24, x0, 262
-7A9001EF // PC 1430: jal x3, run_slave
-07800C13 // PC 1434: addi x24, x0, 120
-7A1001EF // PC 1438: jal x3, run_slave
-10700C13 // PC 143C: addi x24, x0, 263
-799001EF // PC 1440: jal x3, run_slave
-05000C13 // PC 1444: addi x24, x0, 80
-791001EF // PC 1448: jal x3, run_slave
-10700C13 // PC 144C: addi x24, x0, 263
-789001EF // PC 1450: jal x3, run_slave
-0AA00C13 // PC 1454: addi x24, x0, 170
-78D001EF // PC 1458: jal x3, run_input_row
-7D1000EF // PC 145C: jal x1, load_input
-10500C13 // PC 1460: addi x24, x0, 261
-775001EF // PC 1464: jal x3, run_slave
-05A00C13 // PC 1468: addi x24, x0, 90
-76D001EF // PC 146C: jal x3, run_slave
-10700C13 // PC 1470: addi x24, x0, 263
-765001EF // PC 1474: jal x3, run_slave
-0B400C13 // PC 1478: addi x24, x0, 180
-769001EF // PC 147C: jal x3, run_input_row
-7AD000EF // PC 1480: jal x1, load_input
-10500C13 // PC 1484: addi x24, x0, 261
-751001EF // PC 1488: jal x3, run_slave
-06400C13 // PC 148C: addi x24, x0, 100
-749001EF // PC 1490: jal x3, run_slave
-10700C13 // PC 1494: addi x24, x0, 263
-741001EF // PC 1498: jal x3, run_slave
-03C00C13 // PC 149C: addi x24, x0, 60
-739001EF // PC 14A0: jal x3, run_slave
-10700C13 // PC 14A4: addi x24, x0, 263
-731001EF // PC 14A8: jal x3, run_slave
-08200C13 // PC 14AC: addi x24, x0, 130
-014C0C33 // PC 14B0: add x24, x24, x20
-731001EF // PC 14B4: jal x3, run_input_row
-775000EF // PC 14B8: jal x1, load_input
-10600C13 // PC 14BC: addi x24, x0, 262
-719001EF // PC 14C0: jal x3, run_slave
-06E00C13 // PC 14C4: addi x24, x0, 110
-711001EF // PC 14C8: jal x3, run_slave
-10700C13 // PC 14CC: addi x24, x0, 263
-709001EF // PC 14D0: jal x3, run_slave
-04600C13 // PC 14D4: addi x24, x0, 70
-701001EF // PC 14D8: jal x3, run_slave
-10700C13 // PC 14DC: addi x24, x0, 263
-6F9001EF // PC 14E0: jal x3, run_slave
-09600C13 // PC 14E4: addi x24, x0, 150
-6FD001EF // PC 14E8: jal x3, run_input_row
-741000EF // PC 14EC: jal x1, load_input
-10600C13 // PC 14F0: addi x24, x0, 262
-6E5001EF // PC 14F4: jal x3, run_slave
-07800C13 // PC 14F8: addi x24, x0, 120
-6DD001EF // PC 14FC: jal x3, run_slave
-10700C13 // PC 1500: addi x24, x0, 263
-6D5001EF // PC 1504: jal x3, run_slave
-05000C13 // PC 1508: addi x24, x0, 80
-6CD001EF // PC 150C: jal x3, run_slave
-10700C13 // PC 1510: addi x24, x0, 263
-6C5001EF // PC 1514: jal x3, run_slave
-0AA00C13 // PC 1518: addi x24, x0, 170
-6C9001EF // PC 151C: jal x3, run_input_row
-70D000EF // PC 1520: jal x1, load_input
-10500C13 // PC 1524: addi x24, x0, 261
-6B1001EF // PC 1528: jal x3, run_slave
-05A00C13 // PC 152C: addi x24, x0, 90
-6A9001EF // PC 1530: jal x3, run_slave
-10700C13 // PC 1534: addi x24, x0, 263
-6A1001EF // PC 1538: jal x3, run_slave
-0B400C13 // PC 153C: addi x24, x0, 180
-6A5001EF // PC 1540: jal x3, run_input_row
-6E9000EF // PC 1544: jal x1, load_input
-10500C13 // PC 1548: addi x24, x0, 261
-68D001EF // PC 154C: jal x3, run_slave
-06400C13 // PC 1550: addi x24, x0, 100
-685001EF // PC 1554: jal x3, run_slave
-10700C13 // PC 1558: addi x24, x0, 263
-67D001EF // PC 155C: jal x3, run_slave
-03C00C13 // PC 1560: addi x24, x0, 60
-675001EF // PC 1564: jal x3, run_slave
-10700C13 // PC 1568: addi x24, x0, 263
-66D001EF // PC 156C: jal x3, run_slave
-08200C13 // PC 1570: addi x24, x0, 130
-014C0C33 // PC 1574: add x24, x24, x20
-66D001EF // PC 1578: jal x3, run_input_row
-6B1000EF // PC 157C: jal x1, load_input
-10600C13 // PC 1580: addi x24, x0, 262
-655001EF // PC 1584: jal x3, run_slave
-06E00C13 // PC 1588: addi x24, x0, 110
-64D001EF // PC 158C: jal x3, run_slave
-10700C13 // PC 1590: addi x24, x0, 263
-645001EF // PC 1594: jal x3, run_slave
-04600C13 // PC 1598: addi x24, x0, 70
-63D001EF // PC 159C: jal x3, run_slave
-10700C13 // PC 15A0: addi x24, x0, 263
-635001EF // PC 15A4: jal x3, run_slave
-09600C13 // PC 15A8: addi x24, x0, 150
-639001EF // PC 15AC: jal x3, run_input_row
-67D000EF // PC 15B0: jal x1, load_input
-10600C13 // PC 15B4: addi x24, x0, 262
-621001EF // PC 15B8: jal x3, run_slave
-07800C13 // PC 15BC: addi x24, x0, 120
-619001EF // PC 15C0: jal x3, run_slave
-10700C13 // PC 15C4: addi x24, x0, 263
-611001EF // PC 15C8: jal x3, run_slave
-05000C13 // PC 15CC: addi x24, x0, 80
-609001EF // PC 15D0: jal x3, run_slave
-10700C13 // PC 15D4: addi x24, x0, 263
-601001EF // PC 15D8: jal x3, run_slave
-0AA00C13 // PC 15DC: addi x24, x0, 170
-605001EF // PC 15E0: jal x3, run_input_row
-649000EF // PC 15E4: jal x1, load_input
-10500C13 // PC 15E8: addi x24, x0, 261
-5ED001EF // PC 15EC: jal x3, run_slave
-05A00C13 // PC 15F0: addi x24, x0, 90
-5E5001EF // PC 15F4: jal x3, run_slave
-10700C13 // PC 15F8: addi x24, x0, 263
-5DD001EF // PC 15FC: jal x3, run_slave
-0B400C13 // PC 1600: addi x24, x0, 180
-5E1001EF // PC 1604: jal x3, run_input_row
-625000EF // PC 1608: jal x1, load_input
-10500C13 // PC 160C: addi x24, x0, 261
-5C9001EF // PC 1610: jal x3, run_slave
-06400C13 // PC 1614: addi x24, x0, 100
-5C1001EF // PC 1618: jal x3, run_slave
-10700C13 // PC 161C: addi x24, x0, 263
-5B9001EF // PC 1620: jal x3, run_slave
-03C00C13 // PC 1624: addi x24, x0, 60
-5B1001EF // PC 1628: jal x3, run_slave
-10700C13 // PC 162C: addi x24, x0, 263
-5A9001EF // PC 1630: jal x3, run_slave
-08200C13 // PC 1634: addi x24, x0, 130
-014C0C33 // PC 1638: add x24, x24, x20
-5A9001EF // PC 163C: jal x3, run_input_row
-5ED000EF // PC 1640: jal x1, load_input
-10600C13 // PC 1644: addi x24, x0, 262
-591001EF // PC 1648: jal x3, run_slave
-06E00C13 // PC 164C: addi x24, x0, 110
-589001EF // PC 1650: jal x3, run_slave
-10700C13 // PC 1654: addi x24, x0, 263
-581001EF // PC 1658: jal x3, run_slave
-04600C13 // PC 165C: addi x24, x0, 70
-579001EF // PC 1660: jal x3, run_slave
-10700C13 // PC 1664: addi x24, x0, 263
-571001EF // PC 1668: jal x3, run_slave
-09600C13 // PC 166C: addi x24, x0, 150
-575001EF // PC 1670: jal x3, run_input_row
-5B9000EF // PC 1674: jal x1, load_input
-10600C13 // PC 1678: addi x24, x0, 262
-55D001EF // PC 167C: jal x3, run_slave
-07800C13 // PC 1680: addi x24, x0, 120
-555001EF // PC 1684: jal x3, run_slave
-10700C13 // PC 1688: addi x24, x0, 263
-54D001EF // PC 168C: jal x3, run_slave
-05000C13 // PC 1690: addi x24, x0, 80
-545001EF // PC 1694: jal x3, run_slave
-10700C13 // PC 1698: addi x24, x0, 263
-53D001EF // PC 169C: jal x3, run_slave
-0AA00C13 // PC 16A0: addi x24, x0, 170
-541001EF // PC 16A4: jal x3, run_input_row
-585000EF // PC 16A8: jal x1, load_input
-10500C13 // PC 16AC: addi x24, x0, 261
-529001EF // PC 16B0: jal x3, run_slave
-05A00C13 // PC 16B4: addi x24, x0, 90
-521001EF // PC 16B8: jal x3, run_slave
-10700C13 // PC 16BC: addi x24, x0, 263
-519001EF // PC 16C0: jal x3, run_slave
-0B400C13 // PC 16C4: addi x24, x0, 180
-51D001EF // PC 16C8: jal x3, run_input_row
-561000EF // PC 16CC: jal x1, load_input
-10500C13 // PC 16D0: addi x24, x0, 261
-505001EF // PC 16D4: jal x3, run_slave
-06400C13 // PC 16D8: addi x24, x0, 100
-4FD001EF // PC 16DC: jal x3, run_slave
-10700C13 // PC 16E0: addi x24, x0, 263
-4F5001EF // PC 16E4: jal x3, run_slave
-03C00C13 // PC 16E8: addi x24, x0, 60
-4ED001EF // PC 16EC: jal x3, run_slave
-10700C13 // PC 16F0: addi x24, x0, 263
-4E5001EF // PC 16F4: jal x3, run_slave
-08200C13 // PC 16F8: addi x24, x0, 130
-014C0C33 // PC 16FC: add x24, x24, x20
-4E5001EF // PC 1700: jal x3, run_input_row
-529000EF // PC 1704: jal x1, load_input
-10600C13 // PC 1708: addi x24, x0, 262
-4CD001EF // PC 170C: jal x3, run_slave
-06E00C13 // PC 1710: addi x24, x0, 110
-4C5001EF // PC 1714: jal x3, run_slave
-10700C13 // PC 1718: addi x24, x0, 263
-4BD001EF // PC 171C: jal x3, run_slave
-04600C13 // PC 1720: addi x24, x0, 70
-4B5001EF // PC 1724: jal x3, run_slave
+00000013 // PC 1664: nop
+FFF50513 // PC 1668: addi x10, x10, -1
+FE051CE3 // PC 166C: bne x10, x0, shape_2_first_dma_wait
+
+// shape_2_first_row_ready:
+10400C13 // PC 1670: addi x24, x0, 260
+4DC001EF // PC 1674: jal x3, run_slave
+08200C13 // PC 1678: addi x24, x0, 130
+014C0C33 // PC 167C: add x24, x24, x20
+544001EF // PC 1680: jal x3, run_pass_1_1
+10400C13 // PC 1684: addi x24, x0, 260
+4C8001EF // PC 1688: jal x3, run_slave
+09600C13 // PC 168C: addi x24, x0, 150
+534001EF // PC 1690: jal x3, run_pass_1_1
+10400C13 // PC 1694: addi x24, x0, 260
+4B8001EF // PC 1698: jal x3, run_slave
+0AA00C13 // PC 169C: addi x24, x0, 170
+524001EF // PC 16A0: jal x3, run_pass_1_1
+10400C13 // PC 16A4: addi x24, x0, 260
+4A8001EF // PC 16A8: jal x3, run_slave
+0B400C13 // PC 16AC: addi x24, x0, 180
+514001EF // PC 16B0: jal x3, run_pass_1_1
+10400C13 // PC 16B4: addi x24, x0, 260
+498001EF // PC 16B8: jal x3, run_slave
+03C00C13 // PC 16BC: addi x24, x0, 60
+4D4001EF // PC 16C0: jal x3, run_pass_1_0
+10700C13 // PC 16C4: addi x24, x0, 263
+488001EF // PC 16C8: jal x3, run_slave
+08200C13 // PC 16CC: addi x24, x0, 130
+014C0C33 // PC 16D0: add x24, x24, x20
+4A4001EF // PC 16D4: jal x3, run_pass_0_1
+10500C13 // PC 16D8: addi x24, x0, 261
+474001EF // PC 16DC: jal x3, run_slave
+04600C13 // PC 16E0: addi x24, x0, 70
+4B0001EF // PC 16E4: jal x3, run_pass_1_0
+10700C13 // PC 16E8: addi x24, x0, 263
+464001EF // PC 16EC: jal x3, run_slave
+09600C13 // PC 16F0: addi x24, x0, 150
+484001EF // PC 16F4: jal x3, run_pass_0_1
+10500C13 // PC 16F8: addi x24, x0, 261
+454001EF // PC 16FC: jal x3, run_slave
+05000C13 // PC 1700: addi x24, x0, 80
+490001EF // PC 1704: jal x3, run_pass_1_0
+10700C13 // PC 1708: addi x24, x0, 263
+444001EF // PC 170C: jal x3, run_slave
+0AA00C13 // PC 1710: addi x24, x0, 170
+464001EF // PC 1714: jal x3, run_pass_0_1
+10500C13 // PC 1718: addi x24, x0, 261
+434001EF // PC 171C: jal x3, run_slave
+05A00C13 // PC 1720: addi x24, x0, 90
+470001EF // PC 1724: jal x3, run_pass_1_0
 10700C13 // PC 1728: addi x24, x0, 263
-4AD001EF // PC 172C: jal x3, run_slave
-09600C13 // PC 1730: addi x24, x0, 150
-4B1001EF // PC 1734: jal x3, run_input_row
-4F5000EF // PC 1738: jal x1, load_input
-10600C13 // PC 173C: addi x24, x0, 262
-499001EF // PC 1740: jal x3, run_slave
-07800C13 // PC 1744: addi x24, x0, 120
-491001EF // PC 1748: jal x3, run_slave
-10700C13 // PC 174C: addi x24, x0, 263
-489001EF // PC 1750: jal x3, run_slave
-05000C13 // PC 1754: addi x24, x0, 80
-481001EF // PC 1758: jal x3, run_slave
-10700C13 // PC 175C: addi x24, x0, 263
-479001EF // PC 1760: jal x3, run_slave
-0AA00C13 // PC 1764: addi x24, x0, 170
-47D001EF // PC 1768: jal x3, run_input_row
-4C1000EF // PC 176C: jal x1, load_input
-10500C13 // PC 1770: addi x24, x0, 261
-465001EF // PC 1774: jal x3, run_slave
-05A00C13 // PC 1778: addi x24, x0, 90
-45D001EF // PC 177C: jal x3, run_slave
-10700C13 // PC 1780: addi x24, x0, 263
-455001EF // PC 1784: jal x3, run_slave
-0B400C13 // PC 1788: addi x24, x0, 180
-459001EF // PC 178C: jal x3, run_input_row
-49D000EF // PC 1790: jal x1, load_input
-10500C13 // PC 1794: addi x24, x0, 261
-441001EF // PC 1798: jal x3, run_slave
-06400C13 // PC 179C: addi x24, x0, 100
-439001EF // PC 17A0: jal x3, run_slave
-10700C13 // PC 17A4: addi x24, x0, 263
-431001EF // PC 17A8: jal x3, run_slave
-0BE00C13 // PC 17AC: addi x24, x0, 190
-435001EF // PC 17B0: jal x3, run_input_row
-479000EF // PC 17B4: jal x1, load_input
-10500C13 // PC 17B8: addi x24, x0, 261
-41D001EF // PC 17BC: jal x3, run_slave
-06E00C13 // PC 17C0: addi x24, x0, 110
-415001EF // PC 17C4: jal x3, run_slave
-10700C13 // PC 17C8: addi x24, x0, 263
-40D001EF // PC 17CC: jal x3, run_slave
-0C800C13 // PC 17D0: addi x24, x0, 200
-411001EF // PC 17D4: jal x3, run_input_row
-455000EF // PC 17D8: jal x1, load_input
-10500C13 // PC 17DC: addi x24, x0, 261
-3F9001EF // PC 17E0: jal x3, run_slave
-07800C13 // PC 17E4: addi x24, x0, 120
-3F1001EF // PC 17E8: jal x3, run_slave
-10700C13 // PC 17EC: addi x24, x0, 263
-3E9001EF // PC 17F0: jal x3, run_slave
-0D200C13 // PC 17F4: addi x24, x0, 210
-3ED001EF // PC 17F8: jal x3, run_input_row
-431000EF // PC 17FC: jal x1, load_input
-10400C13 // PC 1800: addi x24, x0, 260
-3D5001EF // PC 1804: jal x3, run_slave
-0DC00C13 // PC 1808: addi x24, x0, 220
-3D9001EF // PC 180C: jal x3, run_input_row
-41D000EF // PC 1810: jal x1, load_input
-10400C13 // PC 1814: addi x24, x0, 260
-3C1001EF // PC 1818: jal x3, run_slave
-0E600C13 // PC 181C: addi x24, x0, 230
-3C5001EF // PC 1820: jal x3, run_input_row
-10400C13 // PC 1824: addi x24, x0, 260
-3B1001EF // PC 1828: jal x3, run_slave
-0F000C13 // PC 182C: addi x24, x0, 240
-3B5001EF // PC 1830: jal x3, run_input_row
-00020067 // PC 1834: jalr x0, 0(x4)
-
-// shape_3:
-3F5000EF // PC 1838: jal x1, load_input
-02600513 // PC 183C: addi x10, x0, 38
-
-// shape_3_first_dma_wait:
-00000013 // PC 1840: nop
-FFF50513 // PC 1844: addi x10, x10, -1
-FE051CE3 // PC 1848: bne x10, x0, shape_3_first_dma_wait
-3E1000EF // PC 184C: jal x1, load_input
-10400C13 // PC 1850: addi x24, x0, 260
-385001EF // PC 1854: jal x3, run_slave
-08200C13 // PC 1858: addi x24, x0, 130
-014C0C33 // PC 185C: add x24, x24, x20
-3A1001EF // PC 1860: jal x3, run_prefetch_row
-3C9000EF // PC 1864: jal x1, load_input
-10400C13 // PC 1868: addi x24, x0, 260
-36D001EF // PC 186C: jal x3, run_slave
-09600C13 // PC 1870: addi x24, x0, 150
-38D001EF // PC 1874: jal x3, run_prefetch_row
-3B5000EF // PC 1878: jal x1, load_input
-10400C13 // PC 187C: addi x24, x0, 260
-359001EF // PC 1880: jal x3, run_slave
-0AA00C13 // PC 1884: addi x24, x0, 170
-379001EF // PC 1888: jal x3, run_prefetch_row
-3A1000EF // PC 188C: jal x1, load_input
-10400C13 // PC 1890: addi x24, x0, 260
-345001EF // PC 1894: jal x3, run_slave
+424001EF // PC 172C: jal x3, run_slave
+0B400C13 // PC 1730: addi x24, x0, 180
+444001EF // PC 1734: jal x3, run_pass_0_1
+10500C13 // PC 1738: addi x24, x0, 261
+414001EF // PC 173C: jal x3, run_slave
+06400C13 // PC 1740: addi x24, x0, 100
+450001EF // PC 1744: jal x3, run_pass_1_0
+10700C13 // PC 1748: addi x24, x0, 263
+404001EF // PC 174C: jal x3, run_slave
+03C00C13 // PC 1750: addi x24, x0, 60
+408001EF // PC 1754: jal x3, run_pass_0_0
+10700C13 // PC 1758: addi x24, x0, 263
+3F4001EF // PC 175C: jal x3, run_slave
+08200C13 // PC 1760: addi x24, x0, 130
+014C0C33 // PC 1764: add x24, x24, x20
+410001EF // PC 1768: jal x3, run_pass_0_1
+10600C13 // PC 176C: addi x24, x0, 262
+3E0001EF // PC 1770: jal x3, run_slave
+06E00C13 // PC 1774: addi x24, x0, 110
+41C001EF // PC 1778: jal x3, run_pass_1_0
+10700C13 // PC 177C: addi x24, x0, 263
+3D0001EF // PC 1780: jal x3, run_slave
+04600C13 // PC 1784: addi x24, x0, 70
+3D4001EF // PC 1788: jal x3, run_pass_0_0
+10700C13 // PC 178C: addi x24, x0, 263
+3C0001EF // PC 1790: jal x3, run_slave
+09600C13 // PC 1794: addi x24, x0, 150
+3E0001EF // PC 1798: jal x3, run_pass_0_1
+10600C13 // PC 179C: addi x24, x0, 262
+3B0001EF // PC 17A0: jal x3, run_slave
+07800C13 // PC 17A4: addi x24, x0, 120
+3EC001EF // PC 17A8: jal x3, run_pass_1_0
+10700C13 // PC 17AC: addi x24, x0, 263
+3A0001EF // PC 17B0: jal x3, run_slave
+05000C13 // PC 17B4: addi x24, x0, 80
+3A4001EF // PC 17B8: jal x3, run_pass_0_0
+10700C13 // PC 17BC: addi x24, x0, 263
+390001EF // PC 17C0: jal x3, run_slave
+0AA00C13 // PC 17C4: addi x24, x0, 170
+3B0001EF // PC 17C8: jal x3, run_pass_0_1
+10500C13 // PC 17CC: addi x24, x0, 261
+380001EF // PC 17D0: jal x3, run_slave
+05A00C13 // PC 17D4: addi x24, x0, 90
+3BC001EF // PC 17D8: jal x3, run_pass_1_0
+10700C13 // PC 17DC: addi x24, x0, 263
+370001EF // PC 17E0: jal x3, run_slave
+0B400C13 // PC 17E4: addi x24, x0, 180
+390001EF // PC 17E8: jal x3, run_pass_0_1
+10500C13 // PC 17EC: addi x24, x0, 261
+360001EF // PC 17F0: jal x3, run_slave
+06400C13 // PC 17F4: addi x24, x0, 100
+39C001EF // PC 17F8: jal x3, run_pass_1_0
+10700C13 // PC 17FC: addi x24, x0, 263
+350001EF // PC 1800: jal x3, run_slave
+03C00C13 // PC 1804: addi x24, x0, 60
+354001EF // PC 1808: jal x3, run_pass_0_0
+10700C13 // PC 180C: addi x24, x0, 263
+340001EF // PC 1810: jal x3, run_slave
+08200C13 // PC 1814: addi x24, x0, 130
+014C0C33 // PC 1818: add x24, x24, x20
+35C001EF // PC 181C: jal x3, run_pass_0_1
+10600C13 // PC 1820: addi x24, x0, 262
+32C001EF // PC 1824: jal x3, run_slave
+06E00C13 // PC 1828: addi x24, x0, 110
+368001EF // PC 182C: jal x3, run_pass_1_0
+10700C13 // PC 1830: addi x24, x0, 263
+31C001EF // PC 1834: jal x3, run_slave
+04600C13 // PC 1838: addi x24, x0, 70
+320001EF // PC 183C: jal x3, run_pass_0_0
+10700C13 // PC 1840: addi x24, x0, 263
+30C001EF // PC 1844: jal x3, run_slave
+09600C13 // PC 1848: addi x24, x0, 150
+32C001EF // PC 184C: jal x3, run_pass_0_1
+10600C13 // PC 1850: addi x24, x0, 262
+2FC001EF // PC 1854: jal x3, run_slave
+07800C13 // PC 1858: addi x24, x0, 120
+338001EF // PC 185C: jal x3, run_pass_1_0
+10700C13 // PC 1860: addi x24, x0, 263
+2EC001EF // PC 1864: jal x3, run_slave
+05000C13 // PC 1868: addi x24, x0, 80
+2F0001EF // PC 186C: jal x3, run_pass_0_0
+10700C13 // PC 1870: addi x24, x0, 263
+2DC001EF // PC 1874: jal x3, run_slave
+0AA00C13 // PC 1878: addi x24, x0, 170
+2FC001EF // PC 187C: jal x3, run_pass_0_1
+10500C13 // PC 1880: addi x24, x0, 261
+2CC001EF // PC 1884: jal x3, run_slave
+05A00C13 // PC 1888: addi x24, x0, 90
+308001EF // PC 188C: jal x3, run_pass_1_0
+10700C13 // PC 1890: addi x24, x0, 263
+2BC001EF // PC 1894: jal x3, run_slave
 0B400C13 // PC 1898: addi x24, x0, 180
-365001EF // PC 189C: jal x3, run_prefetch_row
-38D000EF // PC 18A0: jal x1, load_input
-10400C13 // PC 18A4: addi x24, x0, 260
-331001EF // PC 18A8: jal x3, run_slave
-03C00C13 // PC 18AC: addi x24, x0, 60
-341001EF // PC 18B0: jal x3, run_prefetch_pass
-10700C13 // PC 18B4: addi x24, x0, 263
-321001EF // PC 18B8: jal x3, run_slave
-08200C13 // PC 18BC: addi x24, x0, 130
-014C0C33 // PC 18C0: add x24, x24, x20
-321001EF // PC 18C4: jal x3, run_input_row
-365000EF // PC 18C8: jal x1, load_input
-10500C13 // PC 18CC: addi x24, x0, 261
-309001EF // PC 18D0: jal x3, run_slave
-04600C13 // PC 18D4: addi x24, x0, 70
-319001EF // PC 18D8: jal x3, run_prefetch_pass
-10700C13 // PC 18DC: addi x24, x0, 263
-2F9001EF // PC 18E0: jal x3, run_slave
-09600C13 // PC 18E4: addi x24, x0, 150
-2FD001EF // PC 18E8: jal x3, run_input_row
-341000EF // PC 18EC: jal x1, load_input
-10500C13 // PC 18F0: addi x24, x0, 261
-2E5001EF // PC 18F4: jal x3, run_slave
-05000C13 // PC 18F8: addi x24, x0, 80
-2F5001EF // PC 18FC: jal x3, run_prefetch_pass
-10700C13 // PC 1900: addi x24, x0, 263
-2D5001EF // PC 1904: jal x3, run_slave
-0AA00C13 // PC 1908: addi x24, x0, 170
-2D9001EF // PC 190C: jal x3, run_input_row
-31D000EF // PC 1910: jal x1, load_input
-10500C13 // PC 1914: addi x24, x0, 261
-2C1001EF // PC 1918: jal x3, run_slave
-05A00C13 // PC 191C: addi x24, x0, 90
-2D1001EF // PC 1920: jal x3, run_prefetch_pass
+2DC001EF // PC 189C: jal x3, run_pass_0_1
+10500C13 // PC 18A0: addi x24, x0, 261
+2AC001EF // PC 18A4: jal x3, run_slave
+06400C13 // PC 18A8: addi x24, x0, 100
+2E8001EF // PC 18AC: jal x3, run_pass_1_0
+10700C13 // PC 18B0: addi x24, x0, 263
+29C001EF // PC 18B4: jal x3, run_slave
+03C00C13 // PC 18B8: addi x24, x0, 60
+2A0001EF // PC 18BC: jal x3, run_pass_0_0
+10700C13 // PC 18C0: addi x24, x0, 263
+28C001EF // PC 18C4: jal x3, run_slave
+08200C13 // PC 18C8: addi x24, x0, 130
+014C0C33 // PC 18CC: add x24, x24, x20
+2A8001EF // PC 18D0: jal x3, run_pass_0_1
+10600C13 // PC 18D4: addi x24, x0, 262
+278001EF // PC 18D8: jal x3, run_slave
+06E00C13 // PC 18DC: addi x24, x0, 110
+2B4001EF // PC 18E0: jal x3, run_pass_1_0
+10700C13 // PC 18E4: addi x24, x0, 263
+268001EF // PC 18E8: jal x3, run_slave
+04600C13 // PC 18EC: addi x24, x0, 70
+26C001EF // PC 18F0: jal x3, run_pass_0_0
+10700C13 // PC 18F4: addi x24, x0, 263
+258001EF // PC 18F8: jal x3, run_slave
+09600C13 // PC 18FC: addi x24, x0, 150
+278001EF // PC 1900: jal x3, run_pass_0_1
+10600C13 // PC 1904: addi x24, x0, 262
+248001EF // PC 1908: jal x3, run_slave
+07800C13 // PC 190C: addi x24, x0, 120
+284001EF // PC 1910: jal x3, run_pass_1_0
+10700C13 // PC 1914: addi x24, x0, 263
+238001EF // PC 1918: jal x3, run_slave
+05000C13 // PC 191C: addi x24, x0, 80
+23C001EF // PC 1920: jal x3, run_pass_0_0
 10700C13 // PC 1924: addi x24, x0, 263
-2B1001EF // PC 1928: jal x3, run_slave
-0B400C13 // PC 192C: addi x24, x0, 180
-2B5001EF // PC 1930: jal x3, run_input_row
-2F9000EF // PC 1934: jal x1, load_input
-10500C13 // PC 1938: addi x24, x0, 261
-29D001EF // PC 193C: jal x3, run_slave
-06400C13 // PC 1940: addi x24, x0, 100
-2AD001EF // PC 1944: jal x3, run_prefetch_pass
-10700C13 // PC 1948: addi x24, x0, 263
-28D001EF // PC 194C: jal x3, run_slave
-03C00C13 // PC 1950: addi x24, x0, 60
-285001EF // PC 1954: jal x3, run_slave
-10700C13 // PC 1958: addi x24, x0, 263
-27D001EF // PC 195C: jal x3, run_slave
-08200C13 // PC 1960: addi x24, x0, 130
-014C0C33 // PC 1964: add x24, x24, x20
-27D001EF // PC 1968: jal x3, run_input_row
-2C1000EF // PC 196C: jal x1, load_input
-10600C13 // PC 1970: addi x24, x0, 262
-265001EF // PC 1974: jal x3, run_slave
-06E00C13 // PC 1978: addi x24, x0, 110
-275001EF // PC 197C: jal x3, run_prefetch_pass
-10700C13 // PC 1980: addi x24, x0, 263
-255001EF // PC 1984: jal x3, run_slave
-04600C13 // PC 1988: addi x24, x0, 70
-24D001EF // PC 198C: jal x3, run_slave
-10700C13 // PC 1990: addi x24, x0, 263
-245001EF // PC 1994: jal x3, run_slave
-09600C13 // PC 1998: addi x24, x0, 150
-249001EF // PC 199C: jal x3, run_input_row
-28D000EF // PC 19A0: jal x1, load_input
-10600C13 // PC 19A4: addi x24, x0, 262
-231001EF // PC 19A8: jal x3, run_slave
-07800C13 // PC 19AC: addi x24, x0, 120
-241001EF // PC 19B0: jal x3, run_prefetch_pass
-10700C13 // PC 19B4: addi x24, x0, 263
-221001EF // PC 19B8: jal x3, run_slave
-05000C13 // PC 19BC: addi x24, x0, 80
-219001EF // PC 19C0: jal x3, run_slave
-10700C13 // PC 19C4: addi x24, x0, 263
-211001EF // PC 19C8: jal x3, run_slave
-0AA00C13 // PC 19CC: addi x24, x0, 170
-215001EF // PC 19D0: jal x3, run_input_row
-259000EF // PC 19D4: jal x1, load_input
-10500C13 // PC 19D8: addi x24, x0, 261
-1FD001EF // PC 19DC: jal x3, run_slave
-05A00C13 // PC 19E0: addi x24, x0, 90
-20D001EF // PC 19E4: jal x3, run_prefetch_pass
-10700C13 // PC 19E8: addi x24, x0, 263
-1ED001EF // PC 19EC: jal x3, run_slave
-0B400C13 // PC 19F0: addi x24, x0, 180
-1F1001EF // PC 19F4: jal x3, run_input_row
-235000EF // PC 19F8: jal x1, load_input
-10500C13 // PC 19FC: addi x24, x0, 261
-1D9001EF // PC 1A00: jal x3, run_slave
-06400C13 // PC 1A04: addi x24, x0, 100
-1E9001EF // PC 1A08: jal x3, run_prefetch_pass
-10700C13 // PC 1A0C: addi x24, x0, 263
-1C9001EF // PC 1A10: jal x3, run_slave
-03C00C13 // PC 1A14: addi x24, x0, 60
-1C1001EF // PC 1A18: jal x3, run_slave
-10700C13 // PC 1A1C: addi x24, x0, 263
-1B9001EF // PC 1A20: jal x3, run_slave
-08200C13 // PC 1A24: addi x24, x0, 130
-014C0C33 // PC 1A28: add x24, x24, x20
-1B9001EF // PC 1A2C: jal x3, run_input_row
-1FD000EF // PC 1A30: jal x1, load_input
-10600C13 // PC 1A34: addi x24, x0, 262
-1A1001EF // PC 1A38: jal x3, run_slave
-06E00C13 // PC 1A3C: addi x24, x0, 110
-1B1001EF // PC 1A40: jal x3, run_prefetch_pass
-10700C13 // PC 1A44: addi x24, x0, 263
-191001EF // PC 1A48: jal x3, run_slave
-04600C13 // PC 1A4C: addi x24, x0, 70
-189001EF // PC 1A50: jal x3, run_slave
-10700C13 // PC 1A54: addi x24, x0, 263
-181001EF // PC 1A58: jal x3, run_slave
-09600C13 // PC 1A5C: addi x24, x0, 150
-185001EF // PC 1A60: jal x3, run_input_row
-1C9000EF // PC 1A64: jal x1, load_input
-10600C13 // PC 1A68: addi x24, x0, 262
-16D001EF // PC 1A6C: jal x3, run_slave
-07800C13 // PC 1A70: addi x24, x0, 120
-17D001EF // PC 1A74: jal x3, run_prefetch_pass
-10700C13 // PC 1A78: addi x24, x0, 263
-15D001EF // PC 1A7C: jal x3, run_slave
-05000C13 // PC 1A80: addi x24, x0, 80
-155001EF // PC 1A84: jal x3, run_slave
-10700C13 // PC 1A88: addi x24, x0, 263
-14D001EF // PC 1A8C: jal x3, run_slave
-0AA00C13 // PC 1A90: addi x24, x0, 170
-151001EF // PC 1A94: jal x3, run_input_row
-195000EF // PC 1A98: jal x1, load_input
+228001EF // PC 1928: jal x3, run_slave
+0AA00C13 // PC 192C: addi x24, x0, 170
+248001EF // PC 1930: jal x3, run_pass_0_1
+10500C13 // PC 1934: addi x24, x0, 261
+218001EF // PC 1938: jal x3, run_slave
+05A00C13 // PC 193C: addi x24, x0, 90
+254001EF // PC 1940: jal x3, run_pass_1_0
+10700C13 // PC 1944: addi x24, x0, 263
+208001EF // PC 1948: jal x3, run_slave
+0B400C13 // PC 194C: addi x24, x0, 180
+228001EF // PC 1950: jal x3, run_pass_0_1
+10500C13 // PC 1954: addi x24, x0, 261
+1F8001EF // PC 1958: jal x3, run_slave
+06400C13 // PC 195C: addi x24, x0, 100
+234001EF // PC 1960: jal x3, run_pass_1_0
+10700C13 // PC 1964: addi x24, x0, 263
+1E8001EF // PC 1968: jal x3, run_slave
+03C00C13 // PC 196C: addi x24, x0, 60
+1EC001EF // PC 1970: jal x3, run_pass_0_0
+10700C13 // PC 1974: addi x24, x0, 263
+1D8001EF // PC 1978: jal x3, run_slave
+08200C13 // PC 197C: addi x24, x0, 130
+014C0C33 // PC 1980: add x24, x24, x20
+1F4001EF // PC 1984: jal x3, run_pass_0_1
+10600C13 // PC 1988: addi x24, x0, 262
+1C4001EF // PC 198C: jal x3, run_slave
+06E00C13 // PC 1990: addi x24, x0, 110
+200001EF // PC 1994: jal x3, run_pass_1_0
+10700C13 // PC 1998: addi x24, x0, 263
+1B4001EF // PC 199C: jal x3, run_slave
+04600C13 // PC 19A0: addi x24, x0, 70
+1B8001EF // PC 19A4: jal x3, run_pass_0_0
+10700C13 // PC 19A8: addi x24, x0, 263
+1A4001EF // PC 19AC: jal x3, run_slave
+09600C13 // PC 19B0: addi x24, x0, 150
+1C4001EF // PC 19B4: jal x3, run_pass_0_1
+10600C13 // PC 19B8: addi x24, x0, 262
+194001EF // PC 19BC: jal x3, run_slave
+07800C13 // PC 19C0: addi x24, x0, 120
+1D0001EF // PC 19C4: jal x3, run_pass_1_0
+10700C13 // PC 19C8: addi x24, x0, 263
+184001EF // PC 19CC: jal x3, run_slave
+05000C13 // PC 19D0: addi x24, x0, 80
+188001EF // PC 19D4: jal x3, run_pass_0_0
+10700C13 // PC 19D8: addi x24, x0, 263
+174001EF // PC 19DC: jal x3, run_slave
+0AA00C13 // PC 19E0: addi x24, x0, 170
+194001EF // PC 19E4: jal x3, run_pass_0_1
+10500C13 // PC 19E8: addi x24, x0, 261
+164001EF // PC 19EC: jal x3, run_slave
+05A00C13 // PC 19F0: addi x24, x0, 90
+1A0001EF // PC 19F4: jal x3, run_pass_1_0
+10700C13 // PC 19F8: addi x24, x0, 263
+154001EF // PC 19FC: jal x3, run_slave
+0B400C13 // PC 1A00: addi x24, x0, 180
+174001EF // PC 1A04: jal x3, run_pass_0_1
+10500C13 // PC 1A08: addi x24, x0, 261
+144001EF // PC 1A0C: jal x3, run_slave
+06400C13 // PC 1A10: addi x24, x0, 100
+180001EF // PC 1A14: jal x3, run_pass_1_0
+10700C13 // PC 1A18: addi x24, x0, 263
+134001EF // PC 1A1C: jal x3, run_slave
+03C00C13 // PC 1A20: addi x24, x0, 60
+138001EF // PC 1A24: jal x3, run_pass_0_0
+10700C13 // PC 1A28: addi x24, x0, 263
+124001EF // PC 1A2C: jal x3, run_slave
+08200C13 // PC 1A30: addi x24, x0, 130
+014C0C33 // PC 1A34: add x24, x24, x20
+140001EF // PC 1A38: jal x3, run_pass_0_1
+10600C13 // PC 1A3C: addi x24, x0, 262
+110001EF // PC 1A40: jal x3, run_slave
+06E00C13 // PC 1A44: addi x24, x0, 110
+14C001EF // PC 1A48: jal x3, run_pass_1_0
+10700C13 // PC 1A4C: addi x24, x0, 263
+100001EF // PC 1A50: jal x3, run_slave
+04600C13 // PC 1A54: addi x24, x0, 70
+104001EF // PC 1A58: jal x3, run_pass_0_0
+10700C13 // PC 1A5C: addi x24, x0, 263
+0F0001EF // PC 1A60: jal x3, run_slave
+09600C13 // PC 1A64: addi x24, x0, 150
+110001EF // PC 1A68: jal x3, run_pass_0_1
+10600C13 // PC 1A6C: addi x24, x0, 262
+0E0001EF // PC 1A70: jal x3, run_slave
+07800C13 // PC 1A74: addi x24, x0, 120
+11C001EF // PC 1A78: jal x3, run_pass_1_0
+10700C13 // PC 1A7C: addi x24, x0, 263
+0D0001EF // PC 1A80: jal x3, run_slave
+05000C13 // PC 1A84: addi x24, x0, 80
+0D4001EF // PC 1A88: jal x3, run_pass_0_0
+10700C13 // PC 1A8C: addi x24, x0, 263
+0C0001EF // PC 1A90: jal x3, run_slave
+0AA00C13 // PC 1A94: addi x24, x0, 170
+0E0001EF // PC 1A98: jal x3, run_pass_0_1
 10500C13 // PC 1A9C: addi x24, x0, 261
-139001EF // PC 1AA0: jal x3, run_slave
+0B0001EF // PC 1AA0: jal x3, run_slave
 05A00C13 // PC 1AA4: addi x24, x0, 90
-149001EF // PC 1AA8: jal x3, run_prefetch_pass
+0EC001EF // PC 1AA8: jal x3, run_pass_1_0
 10700C13 // PC 1AAC: addi x24, x0, 263
-129001EF // PC 1AB0: jal x3, run_slave
+0A0001EF // PC 1AB0: jal x3, run_slave
 0B400C13 // PC 1AB4: addi x24, x0, 180
-12D001EF // PC 1AB8: jal x3, run_input_row
-171000EF // PC 1ABC: jal x1, load_input
-10500C13 // PC 1AC0: addi x24, x0, 261
-115001EF // PC 1AC4: jal x3, run_slave
-06400C13 // PC 1AC8: addi x24, x0, 100
-10D001EF // PC 1ACC: jal x3, run_slave
-10700C13 // PC 1AD0: addi x24, x0, 263
-105001EF // PC 1AD4: jal x3, run_slave
-03C00C13 // PC 1AD8: addi x24, x0, 60
-0FD001EF // PC 1ADC: jal x3, run_slave
-10700C13 // PC 1AE0: addi x24, x0, 263
-0F5001EF // PC 1AE4: jal x3, run_slave
-08200C13 // PC 1AE8: addi x24, x0, 130
-014C0C33 // PC 1AEC: add x24, x24, x20
-0F5001EF // PC 1AF0: jal x3, run_input_row
-139000EF // PC 1AF4: jal x1, load_input
-10600C13 // PC 1AF8: addi x24, x0, 262
-0DD001EF // PC 1AFC: jal x3, run_slave
-06E00C13 // PC 1B00: addi x24, x0, 110
-0D5001EF // PC 1B04: jal x3, run_slave
-10700C13 // PC 1B08: addi x24, x0, 263
-0CD001EF // PC 1B0C: jal x3, run_slave
-04600C13 // PC 1B10: addi x24, x0, 70
-0C5001EF // PC 1B14: jal x3, run_slave
-10700C13 // PC 1B18: addi x24, x0, 263
-0BD001EF // PC 1B1C: jal x3, run_slave
-09600C13 // PC 1B20: addi x24, x0, 150
-0C1001EF // PC 1B24: jal x3, run_input_row
-105000EF // PC 1B28: jal x1, load_input
-10600C13 // PC 1B2C: addi x24, x0, 262
-0A9001EF // PC 1B30: jal x3, run_slave
-07800C13 // PC 1B34: addi x24, x0, 120
-0A1001EF // PC 1B38: jal x3, run_slave
-10700C13 // PC 1B3C: addi x24, x0, 263
-099001EF // PC 1B40: jal x3, run_slave
-05000C13 // PC 1B44: addi x24, x0, 80
-091001EF // PC 1B48: jal x3, run_slave
-10700C13 // PC 1B4C: addi x24, x0, 263
-089001EF // PC 1B50: jal x3, run_slave
-0AA00C13 // PC 1B54: addi x24, x0, 170
-08D001EF // PC 1B58: jal x3, run_input_row
-0D1000EF // PC 1B5C: jal x1, load_input
-10500C13 // PC 1B60: addi x24, x0, 261
-075001EF // PC 1B64: jal x3, run_slave
-05A00C13 // PC 1B68: addi x24, x0, 90
-06D001EF // PC 1B6C: jal x3, run_slave
-10700C13 // PC 1B70: addi x24, x0, 263
-065001EF // PC 1B74: jal x3, run_slave
-0B400C13 // PC 1B78: addi x24, x0, 180
-069001EF // PC 1B7C: jal x3, run_input_row
-0AD000EF // PC 1B80: jal x1, load_input
-10500C13 // PC 1B84: addi x24, x0, 261
-051001EF // PC 1B88: jal x3, run_slave
-06400C13 // PC 1B8C: addi x24, x0, 100
-049001EF // PC 1B90: jal x3, run_slave
-10700C13 // PC 1B94: addi x24, x0, 263
-041001EF // PC 1B98: jal x3, run_slave
-03C00C13 // PC 1B9C: addi x24, x0, 60
-039001EF // PC 1BA0: jal x3, run_slave
-10700C13 // PC 1BA4: addi x24, x0, 263
-031001EF // PC 1BA8: jal x3, run_slave
-08200C13 // PC 1BAC: addi x24, x0, 130
-014C0C33 // PC 1BB0: add x24, x24, x20
-031001EF // PC 1BB4: jal x3, run_input_row
-075000EF // PC 1BB8: jal x1, load_input
-10600C13 // PC 1BBC: addi x24, x0, 262
-019001EF // PC 1BC0: jal x3, run_slave
-06E00C13 // PC 1BC4: addi x24, x0, 110
-011001EF // PC 1BC8: jal x3, run_slave
-10700C13 // PC 1BCC: addi x24, x0, 263
-009001EF // PC 1BD0: jal x3, run_slave
-04600C13 // PC 1BD4: addi x24, x0, 70
-001001EF // PC 1BD8: jal x3, run_slave
-10700C13 // PC 1BDC: addi x24, x0, 263
-7F8001EF // PC 1BE0: jal x3, run_slave
-09600C13 // PC 1BE4: addi x24, x0, 150
-7FC001EF // PC 1BE8: jal x3, run_input_row
-041000EF // PC 1BEC: jal x1, load_input
-10600C13 // PC 1BF0: addi x24, x0, 262
-7E4001EF // PC 1BF4: jal x3, run_slave
-07800C13 // PC 1BF8: addi x24, x0, 120
-7DC001EF // PC 1BFC: jal x3, run_slave
-10700C13 // PC 1C00: addi x24, x0, 263
-7D4001EF // PC 1C04: jal x3, run_slave
-05000C13 // PC 1C08: addi x24, x0, 80
-7CC001EF // PC 1C0C: jal x3, run_slave
-10700C13 // PC 1C10: addi x24, x0, 263
-7C4001EF // PC 1C14: jal x3, run_slave
-0AA00C13 // PC 1C18: addi x24, x0, 170
-7C8001EF // PC 1C1C: jal x3, run_input_row
-00D000EF // PC 1C20: jal x1, load_input
-10500C13 // PC 1C24: addi x24, x0, 261
-7B0001EF // PC 1C28: jal x3, run_slave
-05A00C13 // PC 1C2C: addi x24, x0, 90
-7A8001EF // PC 1C30: jal x3, run_slave
-10700C13 // PC 1C34: addi x24, x0, 263
-7A0001EF // PC 1C38: jal x3, run_slave
-0B400C13 // PC 1C3C: addi x24, x0, 180
-7A4001EF // PC 1C40: jal x3, run_input_row
-7E8000EF // PC 1C44: jal x1, load_input
-10500C13 // PC 1C48: addi x24, x0, 261
-78C001EF // PC 1C4C: jal x3, run_slave
-06400C13 // PC 1C50: addi x24, x0, 100
-784001EF // PC 1C54: jal x3, run_slave
-10700C13 // PC 1C58: addi x24, x0, 263
-77C001EF // PC 1C5C: jal x3, run_slave
-03C00C13 // PC 1C60: addi x24, x0, 60
-774001EF // PC 1C64: jal x3, run_slave
-10700C13 // PC 1C68: addi x24, x0, 263
-76C001EF // PC 1C6C: jal x3, run_slave
-08200C13 // PC 1C70: addi x24, x0, 130
-014C0C33 // PC 1C74: add x24, x24, x20
-76C001EF // PC 1C78: jal x3, run_input_row
-7B0000EF // PC 1C7C: jal x1, load_input
-10600C13 // PC 1C80: addi x24, x0, 262
-754001EF // PC 1C84: jal x3, run_slave
-06E00C13 // PC 1C88: addi x24, x0, 110
-74C001EF // PC 1C8C: jal x3, run_slave
-10700C13 // PC 1C90: addi x24, x0, 263
-744001EF // PC 1C94: jal x3, run_slave
-04600C13 // PC 1C98: addi x24, x0, 70
-73C001EF // PC 1C9C: jal x3, run_slave
-10700C13 // PC 1CA0: addi x24, x0, 263
-734001EF // PC 1CA4: jal x3, run_slave
-09600C13 // PC 1CA8: addi x24, x0, 150
-738001EF // PC 1CAC: jal x3, run_input_row
-77C000EF // PC 1CB0: jal x1, load_input
-10600C13 // PC 1CB4: addi x24, x0, 262
-720001EF // PC 1CB8: jal x3, run_slave
-07800C13 // PC 1CBC: addi x24, x0, 120
-718001EF // PC 1CC0: jal x3, run_slave
-10700C13 // PC 1CC4: addi x24, x0, 263
-710001EF // PC 1CC8: jal x3, run_slave
-05000C13 // PC 1CCC: addi x24, x0, 80
-708001EF // PC 1CD0: jal x3, run_slave
-10700C13 // PC 1CD4: addi x24, x0, 263
-700001EF // PC 1CD8: jal x3, run_slave
-0AA00C13 // PC 1CDC: addi x24, x0, 170
-704001EF // PC 1CE0: jal x3, run_input_row
-748000EF // PC 1CE4: jal x1, load_input
-10500C13 // PC 1CE8: addi x24, x0, 261
-6EC001EF // PC 1CEC: jal x3, run_slave
-05A00C13 // PC 1CF0: addi x24, x0, 90
-6E4001EF // PC 1CF4: jal x3, run_slave
-10700C13 // PC 1CF8: addi x24, x0, 263
-6DC001EF // PC 1CFC: jal x3, run_slave
-0B400C13 // PC 1D00: addi x24, x0, 180
-6E0001EF // PC 1D04: jal x3, run_input_row
-724000EF // PC 1D08: jal x1, load_input
-10500C13 // PC 1D0C: addi x24, x0, 261
-6C8001EF // PC 1D10: jal x3, run_slave
-06400C13 // PC 1D14: addi x24, x0, 100
-6C0001EF // PC 1D18: jal x3, run_slave
-10700C13 // PC 1D1C: addi x24, x0, 263
-6B8001EF // PC 1D20: jal x3, run_slave
-0BE00C13 // PC 1D24: addi x24, x0, 190
-6BC001EF // PC 1D28: jal x3, run_input_row
-700000EF // PC 1D2C: jal x1, load_input
-10500C13 // PC 1D30: addi x24, x0, 261
-6A4001EF // PC 1D34: jal x3, run_slave
-06E00C13 // PC 1D38: addi x24, x0, 110
-69C001EF // PC 1D3C: jal x3, run_slave
-10700C13 // PC 1D40: addi x24, x0, 263
-694001EF // PC 1D44: jal x3, run_slave
-0C800C13 // PC 1D48: addi x24, x0, 200
-698001EF // PC 1D4C: jal x3, run_input_row
-6DC000EF // PC 1D50: jal x1, load_input
-10500C13 // PC 1D54: addi x24, x0, 261
-680001EF // PC 1D58: jal x3, run_slave
-07800C13 // PC 1D5C: addi x24, x0, 120
-678001EF // PC 1D60: jal x3, run_slave
-10700C13 // PC 1D64: addi x24, x0, 263
-670001EF // PC 1D68: jal x3, run_slave
-0D200C13 // PC 1D6C: addi x24, x0, 210
-674001EF // PC 1D70: jal x3, run_input_row
-6B8000EF // PC 1D74: jal x1, load_input
-10400C13 // PC 1D78: addi x24, x0, 260
-65C001EF // PC 1D7C: jal x3, run_slave
-0DC00C13 // PC 1D80: addi x24, x0, 220
-660001EF // PC 1D84: jal x3, run_input_row
-6A4000EF // PC 1D88: jal x1, load_input
-10400C13 // PC 1D8C: addi x24, x0, 260
-648001EF // PC 1D90: jal x3, run_slave
-0E600C13 // PC 1D94: addi x24, x0, 230
-64C001EF // PC 1D98: jal x3, run_input_row
-10400C13 // PC 1D9C: addi x24, x0, 260
-638001EF // PC 1DA0: jal x3, run_slave
-0F000C13 // PC 1DA4: addi x24, x0, 240
-63C001EF // PC 1DA8: jal x3, run_input_row
-00020067 // PC 1DAC: jalr x0, 0(x4)
-
-// shape_4:
-67C000EF // PC 1DB0: jal x1, load_input
-02600513 // PC 1DB4: addi x10, x0, 38
-
-// shape_4_first_dma_wait:
-00000013 // PC 1DB8: nop
-FFF50513 // PC 1DBC: addi x10, x10, -1
-FE051CE3 // PC 1DC0: bne x10, x0, shape_4_first_dma_wait
-668000EF // PC 1DC4: jal x1, load_input
-10400C13 // PC 1DC8: addi x24, x0, 260
-60C001EF // PC 1DCC: jal x3, run_slave
-0A000C13 // PC 1DD0: addi x24, x0, 160
-014C0C33 // PC 1DD4: add x24, x24, x20
-628001EF // PC 1DD8: jal x3, run_prefetch_row
-650000EF // PC 1DDC: jal x1, load_input
-10400C13 // PC 1DE0: addi x24, x0, 260
-5F4001EF // PC 1DE4: jal x3, run_slave
-0B400C13 // PC 1DE8: addi x24, x0, 180
-614001EF // PC 1DEC: jal x3, run_prefetch_row
-63C000EF // PC 1DF0: jal x1, load_input
-10400C13 // PC 1DF4: addi x24, x0, 260
-5E0001EF // PC 1DF8: jal x3, run_slave
-03C00C13 // PC 1DFC: addi x24, x0, 60
-5F0001EF // PC 1E00: jal x3, run_prefetch_pass
-10700C13 // PC 1E04: addi x24, x0, 263
-5D0001EF // PC 1E08: jal x3, run_slave
-08200C13 // PC 1E0C: addi x24, x0, 130
-014C0C33 // PC 1E10: add x24, x24, x20
-5D0001EF // PC 1E14: jal x3, run_input_row
-614000EF // PC 1E18: jal x1, load_input
-10500C13 // PC 1E1C: addi x24, x0, 261
-5B8001EF // PC 1E20: jal x3, run_slave
-04600C13 // PC 1E24: addi x24, x0, 70
-5C8001EF // PC 1E28: jal x3, run_prefetch_pass
-10700C13 // PC 1E2C: addi x24, x0, 263
-5A8001EF // PC 1E30: jal x3, run_slave
-09600C13 // PC 1E34: addi x24, x0, 150
-5AC001EF // PC 1E38: jal x3, run_input_row
-5F0000EF // PC 1E3C: jal x1, load_input
-10500C13 // PC 1E40: addi x24, x0, 261
-594001EF // PC 1E44: jal x3, run_slave
-05000C13 // PC 1E48: addi x24, x0, 80
-5A4001EF // PC 1E4C: jal x3, run_prefetch_pass
-10700C13 // PC 1E50: addi x24, x0, 263
-584001EF // PC 1E54: jal x3, run_slave
-0AA00C13 // PC 1E58: addi x24, x0, 170
-588001EF // PC 1E5C: jal x3, run_input_row
-5CC000EF // PC 1E60: jal x1, load_input
-10500C13 // PC 1E64: addi x24, x0, 261
-570001EF // PC 1E68: jal x3, run_slave
-05A00C13 // PC 1E6C: addi x24, x0, 90
-580001EF // PC 1E70: jal x3, run_prefetch_pass
-10700C13 // PC 1E74: addi x24, x0, 263
-560001EF // PC 1E78: jal x3, run_slave
-0B400C13 // PC 1E7C: addi x24, x0, 180
-564001EF // PC 1E80: jal x3, run_input_row
-5A8000EF // PC 1E84: jal x1, load_input
-10500C13 // PC 1E88: addi x24, x0, 261
-54C001EF // PC 1E8C: jal x3, run_slave
-06400C13 // PC 1E90: addi x24, x0, 100
-55C001EF // PC 1E94: jal x3, run_prefetch_pass
-10700C13 // PC 1E98: addi x24, x0, 263
-53C001EF // PC 1E9C: jal x3, run_slave
-03C00C13 // PC 1EA0: addi x24, x0, 60
-534001EF // PC 1EA4: jal x3, run_slave
-10700C13 // PC 1EA8: addi x24, x0, 263
-52C001EF // PC 1EAC: jal x3, run_slave
-08200C13 // PC 1EB0: addi x24, x0, 130
-014C0C33 // PC 1EB4: add x24, x24, x20
-52C001EF // PC 1EB8: jal x3, run_input_row
-570000EF // PC 1EBC: jal x1, load_input
-10600C13 // PC 1EC0: addi x24, x0, 262
-514001EF // PC 1EC4: jal x3, run_slave
-06E00C13 // PC 1EC8: addi x24, x0, 110
-524001EF // PC 1ECC: jal x3, run_prefetch_pass
-10700C13 // PC 1ED0: addi x24, x0, 263
-504001EF // PC 1ED4: jal x3, run_slave
-04600C13 // PC 1ED8: addi x24, x0, 70
-4FC001EF // PC 1EDC: jal x3, run_slave
-10700C13 // PC 1EE0: addi x24, x0, 263
-4F4001EF // PC 1EE4: jal x3, run_slave
-09600C13 // PC 1EE8: addi x24, x0, 150
-4F8001EF // PC 1EEC: jal x3, run_input_row
-53C000EF // PC 1EF0: jal x1, load_input
-10600C13 // PC 1EF4: addi x24, x0, 262
-4E0001EF // PC 1EF8: jal x3, run_slave
-07800C13 // PC 1EFC: addi x24, x0, 120
-4F0001EF // PC 1F00: jal x3, run_prefetch_pass
-10700C13 // PC 1F04: addi x24, x0, 263
-4D0001EF // PC 1F08: jal x3, run_slave
-05000C13 // PC 1F0C: addi x24, x0, 80
-4C8001EF // PC 1F10: jal x3, run_slave
-10700C13 // PC 1F14: addi x24, x0, 263
-4C0001EF // PC 1F18: jal x3, run_slave
-0AA00C13 // PC 1F1C: addi x24, x0, 170
-4C4001EF // PC 1F20: jal x3, run_input_row
-508000EF // PC 1F24: jal x1, load_input
-10500C13 // PC 1F28: addi x24, x0, 261
-4AC001EF // PC 1F2C: jal x3, run_slave
-05A00C13 // PC 1F30: addi x24, x0, 90
-4BC001EF // PC 1F34: jal x3, run_prefetch_pass
-10700C13 // PC 1F38: addi x24, x0, 263
-49C001EF // PC 1F3C: jal x3, run_slave
-0B400C13 // PC 1F40: addi x24, x0, 180
-4A0001EF // PC 1F44: jal x3, run_input_row
-4E4000EF // PC 1F48: jal x1, load_input
-10500C13 // PC 1F4C: addi x24, x0, 261
-488001EF // PC 1F50: jal x3, run_slave
-06400C13 // PC 1F54: addi x24, x0, 100
-498001EF // PC 1F58: jal x3, run_prefetch_pass
-10700C13 // PC 1F5C: addi x24, x0, 263
-478001EF // PC 1F60: jal x3, run_slave
-03C00C13 // PC 1F64: addi x24, x0, 60
-470001EF // PC 1F68: jal x3, run_slave
-10700C13 // PC 1F6C: addi x24, x0, 263
-468001EF // PC 1F70: jal x3, run_slave
-08200C13 // PC 1F74: addi x24, x0, 130
-014C0C33 // PC 1F78: add x24, x24, x20
-468001EF // PC 1F7C: jal x3, run_input_row
-4AC000EF // PC 1F80: jal x1, load_input
-10600C13 // PC 1F84: addi x24, x0, 262
-450001EF // PC 1F88: jal x3, run_slave
-06E00C13 // PC 1F8C: addi x24, x0, 110
-460001EF // PC 1F90: jal x3, run_prefetch_pass
-10700C13 // PC 1F94: addi x24, x0, 263
-440001EF // PC 1F98: jal x3, run_slave
-04600C13 // PC 1F9C: addi x24, x0, 70
-438001EF // PC 1FA0: jal x3, run_slave
-10700C13 // PC 1FA4: addi x24, x0, 263
-430001EF // PC 1FA8: jal x3, run_slave
-09600C13 // PC 1FAC: addi x24, x0, 150
-434001EF // PC 1FB0: jal x3, run_input_row
-478000EF // PC 1FB4: jal x1, load_input
-10600C13 // PC 1FB8: addi x24, x0, 262
-41C001EF // PC 1FBC: jal x3, run_slave
-07800C13 // PC 1FC0: addi x24, x0, 120
-42C001EF // PC 1FC4: jal x3, run_prefetch_pass
-10700C13 // PC 1FC8: addi x24, x0, 263
-40C001EF // PC 1FCC: jal x3, run_slave
-05000C13 // PC 1FD0: addi x24, x0, 80
-404001EF // PC 1FD4: jal x3, run_slave
-10700C13 // PC 1FD8: addi x24, x0, 263
-3FC001EF // PC 1FDC: jal x3, run_slave
-0AA00C13 // PC 1FE0: addi x24, x0, 170
-400001EF // PC 1FE4: jal x3, run_input_row
-444000EF // PC 1FE8: jal x1, load_input
-10500C13 // PC 1FEC: addi x24, x0, 261
-3E8001EF // PC 1FF0: jal x3, run_slave
-05A00C13 // PC 1FF4: addi x24, x0, 90
-3F8001EF // PC 1FF8: jal x3, run_prefetch_pass
-10700C13 // PC 1FFC: addi x24, x0, 263
-3D8001EF // PC 2000: jal x3, run_slave
-0B400C13 // PC 2004: addi x24, x0, 180
-3DC001EF // PC 2008: jal x3, run_input_row
-420000EF // PC 200C: jal x1, load_input
-10500C13 // PC 2010: addi x24, x0, 261
-3C4001EF // PC 2014: jal x3, run_slave
-06400C13 // PC 2018: addi x24, x0, 100
-3D4001EF // PC 201C: jal x3, run_prefetch_pass
-10700C13 // PC 2020: addi x24, x0, 263
-3B4001EF // PC 2024: jal x3, run_slave
-03C00C13 // PC 2028: addi x24, x0, 60
-3AC001EF // PC 202C: jal x3, run_slave
-10700C13 // PC 2030: addi x24, x0, 263
-3A4001EF // PC 2034: jal x3, run_slave
-08200C13 // PC 2038: addi x24, x0, 130
-014C0C33 // PC 203C: add x24, x24, x20
-3A4001EF // PC 2040: jal x3, run_input_row
-3E8000EF // PC 2044: jal x1, load_input
-10600C13 // PC 2048: addi x24, x0, 262
-38C001EF // PC 204C: jal x3, run_slave
-06E00C13 // PC 2050: addi x24, x0, 110
-39C001EF // PC 2054: jal x3, run_prefetch_pass
-10700C13 // PC 2058: addi x24, x0, 263
-37C001EF // PC 205C: jal x3, run_slave
-04600C13 // PC 2060: addi x24, x0, 70
-374001EF // PC 2064: jal x3, run_slave
-10700C13 // PC 2068: addi x24, x0, 263
-36C001EF // PC 206C: jal x3, run_slave
-09600C13 // PC 2070: addi x24, x0, 150
-370001EF // PC 2074: jal x3, run_input_row
-3B4000EF // PC 2078: jal x1, load_input
-10600C13 // PC 207C: addi x24, x0, 262
-358001EF // PC 2080: jal x3, run_slave
-07800C13 // PC 2084: addi x24, x0, 120
-350001EF // PC 2088: jal x3, run_slave
-10700C13 // PC 208C: addi x24, x0, 263
-348001EF // PC 2090: jal x3, run_slave
-05000C13 // PC 2094: addi x24, x0, 80
-340001EF // PC 2098: jal x3, run_slave
-10700C13 // PC 209C: addi x24, x0, 263
-338001EF // PC 20A0: jal x3, run_slave
-0AA00C13 // PC 20A4: addi x24, x0, 170
-33C001EF // PC 20A8: jal x3, run_input_row
-380000EF // PC 20AC: jal x1, load_input
-10500C13 // PC 20B0: addi x24, x0, 261
-324001EF // PC 20B4: jal x3, run_slave
-05A00C13 // PC 20B8: addi x24, x0, 90
-31C001EF // PC 20BC: jal x3, run_slave
-10700C13 // PC 20C0: addi x24, x0, 263
-314001EF // PC 20C4: jal x3, run_slave
-0B400C13 // PC 20C8: addi x24, x0, 180
-318001EF // PC 20CC: jal x3, run_input_row
-35C000EF // PC 20D0: jal x1, load_input
-10500C13 // PC 20D4: addi x24, x0, 261
-300001EF // PC 20D8: jal x3, run_slave
-06400C13 // PC 20DC: addi x24, x0, 100
-2F8001EF // PC 20E0: jal x3, run_slave
-10700C13 // PC 20E4: addi x24, x0, 263
-2F0001EF // PC 20E8: jal x3, run_slave
-03C00C13 // PC 20EC: addi x24, x0, 60
-2E8001EF // PC 20F0: jal x3, run_slave
-10700C13 // PC 20F4: addi x24, x0, 263
-2E0001EF // PC 20F8: jal x3, run_slave
-08200C13 // PC 20FC: addi x24, x0, 130
-014C0C33 // PC 2100: add x24, x24, x20
-2E0001EF // PC 2104: jal x3, run_input_row
-324000EF // PC 2108: jal x1, load_input
-10600C13 // PC 210C: addi x24, x0, 262
-2C8001EF // PC 2110: jal x3, run_slave
-06E00C13 // PC 2114: addi x24, x0, 110
-2C0001EF // PC 2118: jal x3, run_slave
-10700C13 // PC 211C: addi x24, x0, 263
-2B8001EF // PC 2120: jal x3, run_slave
-04600C13 // PC 2124: addi x24, x0, 70
-2B0001EF // PC 2128: jal x3, run_slave
-10700C13 // PC 212C: addi x24, x0, 263
-2A8001EF // PC 2130: jal x3, run_slave
-09600C13 // PC 2134: addi x24, x0, 150
-2AC001EF // PC 2138: jal x3, run_input_row
-2F0000EF // PC 213C: jal x1, load_input
-10600C13 // PC 2140: addi x24, x0, 262
-294001EF // PC 2144: jal x3, run_slave
-07800C13 // PC 2148: addi x24, x0, 120
-28C001EF // PC 214C: jal x3, run_slave
-10700C13 // PC 2150: addi x24, x0, 263
-284001EF // PC 2154: jal x3, run_slave
-05000C13 // PC 2158: addi x24, x0, 80
-27C001EF // PC 215C: jal x3, run_slave
-10700C13 // PC 2160: addi x24, x0, 263
-274001EF // PC 2164: jal x3, run_slave
-0AA00C13 // PC 2168: addi x24, x0, 170
-278001EF // PC 216C: jal x3, run_input_row
-2BC000EF // PC 2170: jal x1, load_input
-10500C13 // PC 2174: addi x24, x0, 261
-260001EF // PC 2178: jal x3, run_slave
-05A00C13 // PC 217C: addi x24, x0, 90
-258001EF // PC 2180: jal x3, run_slave
-10700C13 // PC 2184: addi x24, x0, 263
-250001EF // PC 2188: jal x3, run_slave
-0B400C13 // PC 218C: addi x24, x0, 180
-254001EF // PC 2190: jal x3, run_input_row
-298000EF // PC 2194: jal x1, load_input
-10500C13 // PC 2198: addi x24, x0, 261
-23C001EF // PC 219C: jal x3, run_slave
-06400C13 // PC 21A0: addi x24, x0, 100
-234001EF // PC 21A4: jal x3, run_slave
-10700C13 // PC 21A8: addi x24, x0, 263
-22C001EF // PC 21AC: jal x3, run_slave
-03C00C13 // PC 21B0: addi x24, x0, 60
-224001EF // PC 21B4: jal x3, run_slave
-10700C13 // PC 21B8: addi x24, x0, 263
-21C001EF // PC 21BC: jal x3, run_slave
-08200C13 // PC 21C0: addi x24, x0, 130
-014C0C33 // PC 21C4: add x24, x24, x20
-21C001EF // PC 21C8: jal x3, run_input_row
-260000EF // PC 21CC: jal x1, load_input
-10600C13 // PC 21D0: addi x24, x0, 262
-204001EF // PC 21D4: jal x3, run_slave
-06E00C13 // PC 21D8: addi x24, x0, 110
-1FC001EF // PC 21DC: jal x3, run_slave
-10700C13 // PC 21E0: addi x24, x0, 263
-1F4001EF // PC 21E4: jal x3, run_slave
-04600C13 // PC 21E8: addi x24, x0, 70
-1EC001EF // PC 21EC: jal x3, run_slave
-10700C13 // PC 21F0: addi x24, x0, 263
-1E4001EF // PC 21F4: jal x3, run_slave
-09600C13 // PC 21F8: addi x24, x0, 150
-1E8001EF // PC 21FC: jal x3, run_input_row
-22C000EF // PC 2200: jal x1, load_input
-10600C13 // PC 2204: addi x24, x0, 262
-1D0001EF // PC 2208: jal x3, run_slave
-07800C13 // PC 220C: addi x24, x0, 120
-1C8001EF // PC 2210: jal x3, run_slave
-10700C13 // PC 2214: addi x24, x0, 263
-1C0001EF // PC 2218: jal x3, run_slave
-05000C13 // PC 221C: addi x24, x0, 80
-1B8001EF // PC 2220: jal x3, run_slave
-10700C13 // PC 2224: addi x24, x0, 263
-1B0001EF // PC 2228: jal x3, run_slave
-0AA00C13 // PC 222C: addi x24, x0, 170
-1B4001EF // PC 2230: jal x3, run_input_row
-1F8000EF // PC 2234: jal x1, load_input
-10500C13 // PC 2238: addi x24, x0, 261
-19C001EF // PC 223C: jal x3, run_slave
-05A00C13 // PC 2240: addi x24, x0, 90
-194001EF // PC 2244: jal x3, run_slave
-10700C13 // PC 2248: addi x24, x0, 263
-18C001EF // PC 224C: jal x3, run_slave
-0B400C13 // PC 2250: addi x24, x0, 180
-190001EF // PC 2254: jal x3, run_input_row
-1D4000EF // PC 2258: jal x1, load_input
-10500C13 // PC 225C: addi x24, x0, 261
-178001EF // PC 2260: jal x3, run_slave
-06400C13 // PC 2264: addi x24, x0, 100
-170001EF // PC 2268: jal x3, run_slave
-10700C13 // PC 226C: addi x24, x0, 263
-168001EF // PC 2270: jal x3, run_slave
-03C00C13 // PC 2274: addi x24, x0, 60
-160001EF // PC 2278: jal x3, run_slave
-10700C13 // PC 227C: addi x24, x0, 263
-158001EF // PC 2280: jal x3, run_slave
-08200C13 // PC 2284: addi x24, x0, 130
-014C0C33 // PC 2288: add x24, x24, x20
-158001EF // PC 228C: jal x3, run_input_row
-19C000EF // PC 2290: jal x1, load_input
-10600C13 // PC 2294: addi x24, x0, 262
-140001EF // PC 2298: jal x3, run_slave
-06E00C13 // PC 229C: addi x24, x0, 110
-138001EF // PC 22A0: jal x3, run_slave
-10700C13 // PC 22A4: addi x24, x0, 263
-130001EF // PC 22A8: jal x3, run_slave
-04600C13 // PC 22AC: addi x24, x0, 70
-128001EF // PC 22B0: jal x3, run_slave
-10700C13 // PC 22B4: addi x24, x0, 263
-120001EF // PC 22B8: jal x3, run_slave
-09600C13 // PC 22BC: addi x24, x0, 150
-124001EF // PC 22C0: jal x3, run_input_row
-168000EF // PC 22C4: jal x1, load_input
-10600C13 // PC 22C8: addi x24, x0, 262
-10C001EF // PC 22CC: jal x3, run_slave
-07800C13 // PC 22D0: addi x24, x0, 120
-104001EF // PC 22D4: jal x3, run_slave
-10700C13 // PC 22D8: addi x24, x0, 263
-0FC001EF // PC 22DC: jal x3, run_slave
-05000C13 // PC 22E0: addi x24, x0, 80
-0F4001EF // PC 22E4: jal x3, run_slave
-10700C13 // PC 22E8: addi x24, x0, 263
-0EC001EF // PC 22EC: jal x3, run_slave
-0AA00C13 // PC 22F0: addi x24, x0, 170
-0F0001EF // PC 22F4: jal x3, run_input_row
-134000EF // PC 22F8: jal x1, load_input
-10500C13 // PC 22FC: addi x24, x0, 261
-0D8001EF // PC 2300: jal x3, run_slave
-05A00C13 // PC 2304: addi x24, x0, 90
-0D0001EF // PC 2308: jal x3, run_slave
-10700C13 // PC 230C: addi x24, x0, 263
-0C8001EF // PC 2310: jal x3, run_slave
-0B400C13 // PC 2314: addi x24, x0, 180
-0CC001EF // PC 2318: jal x3, run_input_row
-110000EF // PC 231C: jal x1, load_input
-10500C13 // PC 2320: addi x24, x0, 261
-0B4001EF // PC 2324: jal x3, run_slave
-06400C13 // PC 2328: addi x24, x0, 100
-0AC001EF // PC 232C: jal x3, run_slave
-10700C13 // PC 2330: addi x24, x0, 263
-0A4001EF // PC 2334: jal x3, run_slave
-0BE00C13 // PC 2338: addi x24, x0, 190
-0A8001EF // PC 233C: jal x3, run_input_row
-0EC000EF // PC 2340: jal x1, load_input
-10500C13 // PC 2344: addi x24, x0, 261
-090001EF // PC 2348: jal x3, run_slave
-06E00C13 // PC 234C: addi x24, x0, 110
-088001EF // PC 2350: jal x3, run_slave
-10700C13 // PC 2354: addi x24, x0, 263
-080001EF // PC 2358: jal x3, run_slave
-0C800C13 // PC 235C: addi x24, x0, 200
-084001EF // PC 2360: jal x3, run_input_row
-0C8000EF // PC 2364: jal x1, load_input
-10500C13 // PC 2368: addi x24, x0, 261
-06C001EF // PC 236C: jal x3, run_slave
-07800C13 // PC 2370: addi x24, x0, 120
-064001EF // PC 2374: jal x3, run_slave
-10700C13 // PC 2378: addi x24, x0, 263
-05C001EF // PC 237C: jal x3, run_slave
-0D200C13 // PC 2380: addi x24, x0, 210
-060001EF // PC 2384: jal x3, run_input_row
-0A4000EF // PC 2388: jal x1, load_input
-10400C13 // PC 238C: addi x24, x0, 260
-048001EF // PC 2390: jal x3, run_slave
-0DC00C13 // PC 2394: addi x24, x0, 220
-04C001EF // PC 2398: jal x3, run_input_row
-090000EF // PC 239C: jal x1, load_input
-10400C13 // PC 23A0: addi x24, x0, 260
-034001EF // PC 23A4: jal x3, run_slave
-0E600C13 // PC 23A8: addi x24, x0, 230
-038001EF // PC 23AC: jal x3, run_input_row
-07C000EF // PC 23B0: jal x1, load_input
-10400C13 // PC 23B4: addi x24, x0, 260
-020001EF // PC 23B8: jal x3, run_slave
-0F000C13 // PC 23BC: addi x24, x0, 240
-024001EF // PC 23C0: jal x3, run_input_row
-10400C13 // PC 23C4: addi x24, x0, 260
-010001EF // PC 23C8: jal x3, run_slave
-0FA00C13 // PC 23CC: addi x24, x0, 250
-014001EF // PC 23D0: jal x3, run_input_row
-00020067 // PC 23D4: jalr x0, 0(x4)
+0C0001EF // PC 1AB8: jal x3, run_pass_0_1
+10500C13 // PC 1ABC: addi x24, x0, 261
+090001EF // PC 1AC0: jal x3, run_slave
+06400C13 // PC 1AC4: addi x24, x0, 100
+0CC001EF // PC 1AC8: jal x3, run_pass_1_0
+10700C13 // PC 1ACC: addi x24, x0, 263
+080001EF // PC 1AD0: jal x3, run_slave
+0BE00C13 // PC 1AD4: addi x24, x0, 190
+0A0001EF // PC 1AD8: jal x3, run_pass_0_1
+10500C13 // PC 1ADC: addi x24, x0, 261
+070001EF // PC 1AE0: jal x3, run_slave
+06E00C13 // PC 1AE4: addi x24, x0, 110
+0AC001EF // PC 1AE8: jal x3, run_pass_1_0
+10700C13 // PC 1AEC: addi x24, x0, 263
+060001EF // PC 1AF0: jal x3, run_slave
+0C800C13 // PC 1AF4: addi x24, x0, 200
+080001EF // PC 1AF8: jal x3, run_pass_0_1
+10500C13 // PC 1AFC: addi x24, x0, 261
+050001EF // PC 1B00: jal x3, run_slave
+07800C13 // PC 1B04: addi x24, x0, 120
+08C001EF // PC 1B08: jal x3, run_pass_1_0
+10700C13 // PC 1B0C: addi x24, x0, 263
+040001EF // PC 1B10: jal x3, run_slave
+0D200C13 // PC 1B14: addi x24, x0, 210
+060001EF // PC 1B18: jal x3, run_pass_0_1
+10400C13 // PC 1B1C: addi x24, x0, 260
+030001EF // PC 1B20: jal x3, run_slave
+0DC00C13 // PC 1B24: addi x24, x0, 220
+09C001EF // PC 1B28: jal x3, run_pass_1_1
+10400C13 // PC 1B2C: addi x24, x0, 260
+020001EF // PC 1B30: jal x3, run_slave
+0E600C13 // PC 1B34: addi x24, x0, 230
+08C001EF // PC 1B38: jal x3, run_pass_1_1
+10400C13 // PC 1B3C: addi x24, x0, 260
+010001EF // PC 1B40: jal x3, run_slave
+0F000C13 // PC 1B44: addi x24, x0, 240
+0AC001EF // PC 1B48: jal x3, run_channel_tail
+00020067 // PC 1B4C: jalr x0, 0(x4)
 
 // run_slave:
-000C000B // PC 23D8: SCR x24
-0000102B // PC 23DC: WAIT_DONE
-00018067 // PC 23E0: jalr x0, 0(x3)
+000C000B // PC 1B50: SCR x24
+0000102B // PC 1B54: WAIT_DONE
+00018067 // PC 1B58: jalr x0, 0(x3)
 
-// run_input_row:
-000C000B // PC 23E4: SCR x24
-0000002B // PC 23E8: WAIT_ROW
-00018067 // PC 23EC: jalr x0, 0(x3)
+// run_pass_0_0:
+000C000B // PC 1B5C: SCR x24
+00071663 // PC 1B60: bne x14, x0, run_pass_0_0_prefetch
 
-// run_prefetch_pass:
-000C000B // PC 23F0: SCR x24
-01C007EF // PC 23F4: jal x15, prefetch_weight_pair
-0000102B // PC 23F8: WAIT_DONE
-00018067 // PC 23FC: jalr x0, 0(x3)
+// run_pass_0_0_wait:
+0000102B // PC 1B64: WAIT_DONE
+00018067 // PC 1B68: jalr x0, 0(x3)
 
-// run_prefetch_row:
-000C000B // PC 2400: SCR x24
-00C007EF // PC 2404: jal x15, prefetch_weight_pair
-0000002B // PC 2408: WAIT_ROW
-00018067 // PC 240C: jalr x0, 0(x3)
+// run_pass_0_0_prefetch:
+00400493 // PC 1B6C: addi x9, x0, 4
+0C4007EF // PC 1B70: jal x15, load_weights
+FF1FF06F // PC 1B74: jal x0, run_pass_0_0_wait
 
-// prefetch_weight_pair:
-02600513 // PC 2410: addi x10, x0, 38
+// run_pass_0_1:
+000C000B // PC 1B78: SCR x24
+00071663 // PC 1B7C: bne x14, x0, run_pass_0_1_prefetch
 
-// prefetch_ib_wait:
-00000013 // PC 2414: nop
-FFF50513 // PC 2418: addi x10, x10, -1
-FE051CE3 // PC 241C: bne x10, x0, prefetch_ib_wait
-00200713 // PC 2420: addi x14, x0, 2
-024000EF // PC 2424: jal x1, load_weights
-00078067 // PC 2428: jalr x0, 0(x15)
+// run_pass_0_1_wait:
+0000002B // PC 1B80: WAIT_ROW
+00018067 // PC 1B84: jalr x0, 0(x3)
+
+// run_pass_0_1_prefetch:
+00400493 // PC 1B88: addi x9, x0, 4
+0A8007EF // PC 1B8C: jal x15, load_weights
+FF1FF06F // PC 1B90: jal x0, run_pass_0_1_wait
+
+// run_pass_1_0:
+000C000B // PC 1B94: SCR x24
+080000EF // PC 1B98: jal x1, load_input
+00071663 // PC 1B9C: bne x14, x0, run_pass_1_0_prefetch
+
+// run_pass_1_0_wait:
+0000102B // PC 1BA0: WAIT_DONE
+00018067 // PC 1BA4: jalr x0, 0(x3)
+
+// run_pass_1_0_prefetch:
+02600513 // PC 1BA8: addi x10, x0, 38
+
+// run_pass_1_0_ib_wait:
+00000013 // PC 1BAC: nop
+FFF50513 // PC 1BB0: addi x10, x10, -1
+FE051CE3 // PC 1BB4: bne x10, x0, run_pass_1_0_ib_wait
+00200493 // PC 1BB8: addi x9, x0, 2
+078007EF // PC 1BBC: jal x15, load_weights
+FE1FF06F // PC 1BC0: jal x0, run_pass_1_0_wait
+
+// run_pass_1_1:
+000C000B // PC 1BC4: SCR x24
+050000EF // PC 1BC8: jal x1, load_input
+00071663 // PC 1BCC: bne x14, x0, run_pass_1_1_prefetch
+
+// run_pass_1_1_wait:
+0000002B // PC 1BD0: WAIT_ROW
+00018067 // PC 1BD4: jalr x0, 0(x3)
+
+// run_pass_1_1_prefetch:
+02600513 // PC 1BD8: addi x10, x0, 38
+
+// run_pass_1_1_ib_wait:
+00000013 // PC 1BDC: nop
+FFF50513 // PC 1BE0: addi x10, x10, -1
+FE051CE3 // PC 1BE4: bne x10, x0, run_pass_1_1_ib_wait
+00200493 // PC 1BE8: addi x9, x0, 2
+048007EF // PC 1BEC: jal x15, load_weights
+FE1FF06F // PC 1BF0: jal x0, run_pass_1_1_wait
+
+// run_channel_tail:
+00099463 // PC 1BF4: bne x19, x0, run_channel_tail_refill
+F81FF06F // PC 1BF8: jal x0, run_pass_0_1
+
+// run_channel_tail_refill:
+00098293 // PC 1BFC: addi x5, x19, 0
+FC5FF06F // PC 1C00: jal x0, run_pass_1_1
+
+// finish_prefetch:
+00071463 // PC 1C04: bne x14, x0, load_remaining_weights
+000F8067 // PC 1C08: jalr x0, 0(x31)
+
+// load_remaining_weights:
+00070493 // PC 1C0C: addi x9, x14, 0
+024007EF // PC 1C10: jal x15, load_weights
+000F8067 // PC 1C14: jalr x0, 0(x31)
 
 // load_input:
-00028078 // PC 242C: DMA_CONFIG dma0, 0x00, x5
-00430078 // PC 2430: DMA_CONFIG dma0, 0x04, x6
-00838078 // PC 2434: DMA_CONFIG dma0, 0x08, x7
-00C40078 // PC 2438: DMA_CONFIG dma0, 0x0c, x8
-0E028293 // PC 243C: addi x5, x5, 224
-40034313 // PC 2440: xori x6, x6, 1024
-00008067 // PC 2444: jalr x0, 0(x1)
+00028078 // PC 1C18: DMA_CONFIG dma0, 0x00, x5
+00430078 // PC 1C1C: DMA_CONFIG dma0, 0x04, x6
+00838078 // PC 1C20: DMA_CONFIG dma0, 0x08, x7
+00C40078 // PC 1C24: DMA_CONFIG dma0, 0x0c, x8
+0E028293 // PC 1C28: addi x5, x5, 224
+40034313 // PC 1C2C: xori x6, x6, 1024
+00008067 // PC 1C30: jalr x0, 0(x1)
 
 // load_weights:
-00060078 // PC 2448: DMA_CONFIG dma0, 0x00, x12
-00468078 // PC 244C: DMA_CONFIG dma0, 0x04, x13
-00858078 // PC 2450: DMA_CONFIG dma0, 0x08, x11
-00C40078 // PC 2454: DMA_CONFIG dma0, 0x0c, x8
-01500513 // PC 2458: addi x10, x0, 21
+00060078 // PC 1C34: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 1C38: DMA_CONFIG dma0, 0x04, x13
+00858078 // PC 1C3C: DMA_CONFIG dma0, 0x08, x11
+00C40078 // PC 1C40: DMA_CONFIG dma0, 0x0c, x8
+01500513 // PC 1C44: addi x10, x0, 21
 
 // weight_dma_wait:
-00000013 // PC 245C: nop
-FFF50513 // PC 2460: addi x10, x10, -1
-FE051CE3 // PC 2464: bne x10, x0, weight_dma_wait
-16B60613 // PC 2468: addi x12, x12, 363
-10068693 // PC 246C: addi x13, x13, 256
-FFF70713 // PC 2470: addi x14, x14, -1
-FC071AE3 // PC 2474: bne x14, x0, load_weights
-00008067 // PC 2478: jalr x0, 0(x1)
+00000013 // PC 1C48: nop
+FFF50513 // PC 1C4C: addi x10, x10, -1
+FE051CE3 // PC 1C50: bne x10, x0, weight_dma_wait
+16B60613 // PC 1C54: addi x12, x12, 363
+10068693 // PC 1C58: addi x13, x13, 256
+FFF70713 // PC 1C5C: addi x14, x14, -1
+FFF48493 // PC 1C60: addi x9, x9, -1
+00071463 // PC 1C64: bne x14, x0, weight_burst_budget
+00078067 // PC 1C68: jalr x0, 0(x15)
 
-// load_batch:
-000D0613 // PC 247C: addi x12, x26, 0
-000106B7 // PC 2480: lui x13, 0x10
-000D8713 // PC 2484: addi x14, x27, 0
-FC1FF0EF // PC 2488: jal x1, load_weights
-079D0613 // PC 248C: addi x12, x26, 121
-000146B7 // PC 2490: lui x13, 0x14
-000D8713 // PC 2494: addi x14, x27, 0
-FB1FF0EF // PC 2498: jal x1, load_weights
-0F2D0613 // PC 249C: addi x12, x26, 242
-000106B7 // PC 24A0: lui x13, 0x10
-08068693 // PC 24A4: addi x13, x13, 128
-000D8713 // PC 24A8: addi x14, x27, 0
-F9DFF0EF // PC 24AC: jal x1, load_weights
-000F0067 // PC 24B0: jalr x0, 0(x30)
+// weight_burst_budget:
+FC0494E3 // PC 1C6C: bne x9, x0, load_weights
+00078067 // PC 1C70: jalr x0, 0(x15)
 
 // store_tile:
-000C000B // PC 24B4: SCR x24
-0000102B // PC 24B8: WAIT_DONE
-00081078 // PC 24BC: DMA_CONFIG dma1, 0x00, x16
-00489078 // PC 24C0: DMA_CONFIG dma1, 0x04, x17
-00891078 // PC 24C4: DMA_CONFIG dma1, 0x08, x18
-00C41078 // PC 24C8: DMA_CONFIG dma1, 0x0c, x8
-06088893 // PC 24CC: addi x17, x17, 96
-01280833 // PC 24D0: add x16, x16, x18
-3FF87813 // PC 24D4: andi x16, x16, 1023
-400E4E13 // PC 24D8: xori x28, x28, 1024
-01C80833 // PC 24DC: add x16, x16, x28
-FFFB0B13 // PC 24E0: addi x22, x22, -1
-FC0B18E3 // PC 24E4: bne x22, x0, store_tile
-000E8067 // PC 24E8: jalr x0, 0(x29)
+000C000B // PC 1C74: SCR x24
+0000102B // PC 1C78: WAIT_DONE
+00081078 // PC 1C7C: DMA_CONFIG dma1, 0x00, x16
+00489078 // PC 1C80: DMA_CONFIG dma1, 0x04, x17
+00891078 // PC 1C84: DMA_CONFIG dma1, 0x08, x18
+00C41078 // PC 1C88: DMA_CONFIG dma1, 0x0c, x8
+06088893 // PC 1C8C: addi x17, x17, 96
+01280833 // PC 1C90: add x16, x16, x18
+3FF87813 // PC 1C94: andi x16, x16, 1023
+400E4E13 // PC 1C98: xori x28, x28, 1024
+01C80833 // PC 1C9C: add x16, x16, x28
+FFFB0B13 // PC 1CA0: addi x22, x22, -1
+FC0B18E3 // PC 1CA4: bne x22, x0, store_tile
+000E8067 // PC 1CA8: jalr x0, 0(x29)
 
 // store_pool_rows:
-01B00B13 // PC 24EC: addi x22, x0, 27
-FC5FFEEF // PC 24F0: jal x29, store_tile
-FFF48493 // PC 24F4: addi x9, x9, -1
-00049463 // PC 24F8: bne x9, x0, advance_pool_output
-000F0067 // PC 24FC: jalr x0, 0(x30)
+01B00B13 // PC 1CAC: addi x22, x0, 27
+FC5FFEEF // PC 1CB0: jal x29, store_tile
+FFF48493 // PC 1CB4: addi x9, x9, -1
+00049463 // PC 1CB8: bne x9, x0, advance_pool_output
+000F0067 // PC 1CBC: jalr x0, 0(x30)
 
 // advance_pool_output:
-000C0213 // PC 2500: addi x4, x24, 0
-13A00C13 // PC 2504: addi x24, x0, 314
-ED1FF1EF // PC 2508: jal x3, run_slave
-00020C13 // PC 250C: addi x24, x4, 0
-FDDFF06F // PC 2510: jal x0, store_pool_rows
+000C0213 // PC 1CC0: addi x4, x24, 0
+13600C13 // PC 1CC4: addi x24, x0, 310
+E89FF1EF // PC 1CC8: jal x3, run_slave
+00020C13 // PC 1CCC: addi x24, x4, 0
+FDDFF06F // PC 1CD0: jal x0, store_pool_rows

@@ -45,7 +45,7 @@ module single_system_top #(
     logic [15:0] w_ib_wdata;
     logic [63:0] w_ksp_we;
     logic w_ksp_wbuf_sel;
-    logic [7:0] w_ksp_waddr;
+    logic [6:0] w_ksp_waddr;
     logic [15:0] w_ksp_wdata [0:63];
     logic w_bsp_we;
     logic [5:0] w_bsp_waddr;

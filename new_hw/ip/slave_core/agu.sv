@@ -1,6 +1,6 @@
 // Execution address state and independent sign-and-magnitude offsets.
 // Sign 0 adds the magnitude; sign 1 subtracts it. With clear=0, offset 0 holds.
-// Pointer widths: IB 10, KSP 8, OSP 9, BSP 6 bits.
+// Pointer widths: IB 10, KSP 7, OSP 9, BSP 6 bits.
 // Offset magnitudes: IB 3, KSP 7, OSP 9, BSP 3 bits.
 // Outputs are the calculated addresses used by the current IF instruction.
 // IB clear immediately overrides its output to zero, ignoring sign/offset;
@@ -45,7 +45,7 @@ module agu # (
     input logic [2:0] i_bsp_offset,
 
     output logic [9:0] o_ib_addr,
-    output logic [7:0] o_ksp_addr,
+    output logic [6:0] o_ksp_addr,
     output logic [8:0] o_osp_addr,
     output logic [5:0] o_bsp_addr,
     output logic [9:0] o_ob_addr,
@@ -56,7 +56,7 @@ module agu # (
     logic [5:0] r_iteration_count [1:LOOP_CONTEXTS];
     logic [PC_W-1:0] r_breakpoint [1:LOOP_CONTEXTS];
     logic [9:0] r_ib_addr;
-    logic [7:0] r_ksp_addr;
+    logic [6:0] r_ksp_addr;
     logic [8:0] r_osp_addr;
     logic [5:0] r_bsp_addr;
     logic [9:0] r_ob_addr;
@@ -115,8 +115,7 @@ module agu # (
         o_ib_addr = i_ib_clear ? 10'd0 :
                     (i_ib_sign ? r_ib_addr - {7'd0, i_ib_offset} :
                                  r_ib_addr + {7'd0, i_ib_offset});
-        o_ksp_addr = i_ksp_sign ? r_ksp_addr - {1'b0, i_ksp_offset} :
-                                 r_ksp_addr + {1'b0, i_ksp_offset};
+        o_ksp_addr = i_ksp_sign ? r_ksp_addr - i_ksp_offset : r_ksp_addr + i_ksp_offset;
         o_osp_addr = i_osp_sign ? r_osp_addr - i_osp_offset : r_osp_addr + i_osp_offset;
         o_bsp_addr = i_bsp_sign ? r_bsp_addr - {3'd0, i_bsp_offset} :
                                  r_bsp_addr + {3'd0, i_bsp_offset};

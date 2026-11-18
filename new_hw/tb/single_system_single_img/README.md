@@ -52,12 +52,11 @@ their basenames. The full test instantiates 2 MiB of OM and checks all
 290,400 output words against the BGR image and Caffe weights. The input crop
 is 224 × 224 with implicit padding of 2 in the slave schedule.
 
-The master completes all tiles for filters 0–63, then loads filters 64–95
-and repeats. A tile holds up to nine output rows in OSP, with one row in
-the final tile of each group. All three input-channel weight slices stay
-resident across the tiles. KSP buffer 0 holds offsets 0–120 and 128–248.
-Buffer 1 holds offsets 0–120 for the middle input channel. DMA0 prefetches
-the next input row into the other IB buffer.
+The master completes all tiles for filters 0–63, then repeats for
+filters 64–95. A tile holds up to nine output rows in raw mode or eight
+when pooling reserves space in OSP for the boundary maximum. Each 128-word
+KSP bank holds one 121-word input-channel slice. DMA0 refills the other IB
+buffer before prefetching whole weight slices.
 
 The result contains raw signed Q8.8 dot products. The workload loads zero
 into BSP[0] so the existing output adder passes the OSP value through.
@@ -100,7 +99,7 @@ CONV2 uses 256 filters of shape `48 × 5 × 5`, stride 1, padding 2, and two
 groups. Filter batches 0 and 1 read channels 0–47. Batches 2 and 3 read
 channels 48–95. Each batch uses the full OSP for an 18-row tile and a
 nine-row tile.
-DMA0 loads eight input-channel slices per KSP bank and prefetches image rows
+DMA0 loads four input-channel slices per KSP bank and prefetches image rows
 into alternating IB banks. CONV2 exports raw dot products using the zero
 bias operand.
 
@@ -137,7 +136,7 @@ It emits `13 × 13 × 256` signed Q8.8 samples in CHW order.
 
 CONV3 uses 384 filters of shape `256 × 3 × 3`, stride 1, and padding 1.
 The slave runs six batches of 64 filters. Each batch uses OSP addresses
-0–168 for the full 13-row output and loads 16 input-channel weight slices
+0–168 for the full 13-row output and loads eight input-channel weight slices
 into each KSP bank at a time. CONV3 exports raw dot products using the zero
 bias operand.
 
@@ -172,7 +171,7 @@ The preparation script adds Caffe CONV3 bias, applies ReLU, and writes
 `13 × 13 × 384` Q8.8 samples in CHW order. The CONV4 schedule uses `3 × 3`
 kernels, stride 1, and padding 1. Filters 0–191 read input channels 0–191.
 Filters 192–383 read channels 192–383. Each group runs in three 64-filter
-batches, with 24 input-channel weight slices loaded into each KSP bank at a
+batches, with 12 input-channel weight slices loaded into each KSP bank at a
 time. The OSP and OB packing follow the same schedule as CONV3.
 
 | CONV4 OM data | Word addresses | Words |
@@ -204,7 +203,7 @@ The preparation script adds Caffe CONV4 bias and applies ReLU to produce
 `13 × 13 × 384` Q8.8 samples in CHW order. The CONV5 schedule uses `3 × 3`
 kernels, stride 1, and padding 1. Filters 0–127 read input channels 0–191,
 and filters 128–255 read input channels 192–383. Each group runs in two
-64-filter batches, with 24 input-channel weight slices per KSP load.
+64-filter batches, with 12 input-channel weight slices per KSP load.
 
 Each 64-filter batch computes all 13 output rows before reusing OSP.
 DMA1 writes 64 channels per pixel per burst. The output contains raw

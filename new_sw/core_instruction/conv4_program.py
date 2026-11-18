@@ -4,7 +4,7 @@
 from conv2_program import Layer, main
 
 CONV4 = Layer(number=4, size=13, input_channels=384, filters=384, kernel=3,
-              groups=2, ksp_channels=24, output_base=0x110000, zero_bias_base=0x10D000)
+              groups=2, ksp_channels=12, output_base=0x110000, zero_bias_base=0x10D000)
 
 
 if __name__ == "__main__":

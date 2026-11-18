@@ -9,6 +9,7 @@ from conv1_full_program import (
     LANES, OB_BASE, OSP_WORDS, SCR_X24, SYSTEM, WAIT_DONE, WAIT_ROW,
     MasterProgram, emit_pixel_packer, emit_pixel_store_loop,
 )
+from conv_schedule import KSP_BUFFER_BASES, KSP_LANE_STRIDE, KSP_WORDS, fit_weight_burst, output_tile_rows
 from core_compiler import FIELDS, IMEM_DEPTH, encode_instruction, memory_image, write_image
 from max_pool_program import emit_pool_store_loop, emit_pooling, store_pool_tile
 
@@ -34,14 +35,14 @@ class Layer:
 
     @property
     def tile_rows(self):
-        return min(self.size, OSP_WORDS // self.size)
+        return output_tile_rows(self.size, self.size)
 
     @property
     def ksp_load_words(self):
         return self.ksp_channels*self.kernel**2
 
 CONV2 = Layer(number=2, size=27, input_channels=96, filters=256, kernel=5,
-              groups=2, ksp_channels=8, output_base=0x90000)
+              groups=2, ksp_channels=4, output_base=0x90000)
 INPUT_CHANNELS = CONV2.input_channels
 SIZE = CONV2.size
 
@@ -65,14 +66,15 @@ def input_rows(shape, kernel):
         previous_oy = end_oy - 1
 
 
-def weight_prefetch_plan(row_setups, layer, ib_wait_iterations):
-    """Place sequential KSP slices in the DMA0 time available during each IB row."""
+def weight_prefetch_plan(row_setups, layer, ib_wait_iterations, *, prefetch_next_channel=False):
+    """Prefetch whole filter-channel slices into the inactive KSP buffer."""
     padding = layer.kernel // 2
     # Budget from the MACs and row branch alone. Leave the OSP spacing cycle
     # available as slack in the DMA schedule.
     pass_cycles = layer.size*layer.kernel - padding*(padding + 1) + 1
     lane_words = layer.ksp_load_words
-    filter_words = layer.input_channels // layer.groups * layer.kernel**2
+    slice_words = layer.kernel**2
+    filter_words = layer.input_channels // layer.groups * slice_words
     lane_step_cycles = 4 if filter_words > 2047 else 3
     lane = offset = 0
     channels = []
@@ -84,23 +86,28 @@ def weight_prefetch_plan(row_setups, layer, ib_wait_iterations):
             cycles = passes*pass_cycles - 4
             if index + 1 < len(row_setups):
                 cycles -= 14 + 6*ib_wait_iterations
+            elif prefetch_next_channel:
+                # Reserve the last row's issue slot for the next channel's
+                # first IB load and the branch that skips it at tile end.
+                cycles -= 20 + 6*ib_wait_iterations
             jobs = []
             while lane < LANES:
                 left = lane_words - offset
-                # The transfer helper costs at most 13 cycles in addition to
-                # its six-cycle delay loop, plus the lane step if it finishes.
-                full_cost = 6*((left + 5)//6) + 13 + lane_step_cycles
-                if full_cost <= cycles:
-                    jobs.append((left, True))
+                def burst_cycles(words):
+                    # Include command setup, the delay loop and lane advances.
+                    return 6*((words + 5)//6) + 13 + (lane_step_cycles if words == left else 0)
+
+                words, cost = fit_weight_burst(cycles, left, slice_words, burst_cycles)
+                if not words:
+                    break
+                end_of_lane = words == left
+                jobs.append((words, end_of_lane))
+                cycles -= cost
+                if end_of_lane:
                     lane += 1
                     offset = 0
-                    cycles -= full_cost
                 else:
-                    words = min(left - 1, 6*((cycles - 13)//6))
-                    if words > 0:
-                        jobs.append((words, False))
-                        offset += words
-                    break
+                    offset += words
             rows.append(jobs)
         channels.append(rows)
     return channels, lane_words - offset if offset else 0
@@ -108,6 +115,8 @@ def weight_prefetch_plan(row_setups, layer, ib_wait_iterations):
 
 def slave_program(width, tile_rows, layer=CONV2, *, paired=False, pool=False):
     """Emit one slave run per IB row and a shared output packer."""
+    if not 1 <= layer.ksp_load_words <= KSP_WORDS:
+        raise ValueError("Weight chunk must fit in one KSP bank")
     if paired and (tile_rows != layer.size or 2*width*tile_rows > OSP_WORDS):
         raise ValueError("Paired images require two complete spatial maps in OSP")
     if paired and pool:
@@ -231,7 +240,7 @@ def slave_program(width, tile_rows, layer=CONV2, *, paired=False, pool=False):
     entry("advance_channel")
     finish(**{"KSP delta": kernel**2})
     entry("rewind_ksp")
-    finish(**{"KSP delta": 256 - layer.ksp_load_words})
+    finish(**{"KSP delta": (-layer.ksp_load_words) % KSP_WORDS})
 
     if pool:
         emit_pooling(entry, emit, finish, width, layer.size, tile_rows, OSP_WORDS)
@@ -255,8 +264,11 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
         raise ValueError("Pooling uses the single-image schedule")
     size = layer.size
     channels_per_group = layer.input_channels // layer.groups
+    if channels_per_group % layer.ksp_channels:
+        raise ValueError("The KSP chunk must divide the input channels per group")
     weight_chunks = channels_per_group // layer.ksp_channels
-    overlap_weights = weight_chunks > 1 or layer.batches > 1 or layer.tile_rows < size
+    tile_rows = output_tile_rows(size, size, pool=pool)
+    overlap_weights = weight_chunks > 1 or layer.batches > 1 or tile_rows < size
     ib_wait_iterations = max(1, (size + 2)//6)
     filters_per_group = layer.filters // layer.groups
     filter_words = channels_per_group*layer.kernel**2
@@ -278,12 +290,20 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
                 p.immediate(12, 12, -layer.ksp_load_words)
             else:
                 p.immediate(12, 12, filter_words - layer.ksp_load_words)
-            p.immediate(13, 13, 256 - layer.ksp_load_words)
+            p.immediate(13, 13, KSP_LANE_STRIDE - layer.ksp_load_words)
             p.immediate(14, 14, -1)
 
     def run_input_rows(row_setups, name, weight_jobs=()):
+        if not paired:
+            first_row_ready = f"{name}_first_row_ready"
+            p.branch_nonzero(31, first_row_ready)
+            p.immediate(5, 19, 0)
         p.jump(1, "load_input")
         p.delay((size + 9)//6, f"{name}_first_dma_wait")
+        if not paired:
+            p.load(31, 1)
+            p.label(first_row_ready)
+            p.immediate(29, 29, -1)
         p.load(24, entries[row_setups[0]])
         for row in range(len(row_setups)):
             p.emit(SCR_X24, "SCR x24")
@@ -293,6 +313,19 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
                 p.jump(1, "load_input")
                 if jobs:
                     p.delay(ib_wait_iterations, f"{name}_ib_wait_{row}")
+            elif not paired:
+                # Fill the other IB bank while the slave runs the last row.
+                # load_input leaves x5 at row two of the successor channel.
+                prefetch = f"{name}_prefetch_next_channel"
+                weights = f"{name}_last_row_weights"
+                p.branch_nonzero(29, prefetch)
+                p.jump(0, weights)
+                p.label(prefetch)
+                p.immediate(5, 19, size**2)
+                p.jump(1, "load_input")
+                if jobs:
+                    p.delay(ib_wait_iterations, f"{name}_next_channel_ib_wait")
+                p.label(weights)
             for words, end_of_lane in jobs:
                 prefetch_weight(words, end_of_lane)
             if refill_ib:
@@ -301,10 +334,10 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
             p.emit(WAIT_ROW, "WAIT_ROW")
 
     def select_input_plane():
-        p.immediate(5, 19, 0)
         if paired:
             # Run A with the current KSP slice, then use that slice for B.
             # x29 is free here and leaves the prefetch routine's x4 intact.
+            p.immediate(5, 19, 0)
             p.jump_register(29, 21)
             run_slave("begin_channel_second")
             p.add(5, 19, 31)
@@ -319,15 +352,17 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
     # x19/x21 select the current input plane and row schedule. x22 holds the
     # next tile or group's weight base, then counts pixels during packing.
     # x23/x26 select the KSP bank and current chunk. x28 is the OB bank base.
+    # During single-image compute, x29 counts the tile's remaining channels
+    # and x31 records whether the first channel has primed the IB stream.
     p.load(6, 1024)
     p.load(7, size)
     p.load(8, 1)
     p.load(11, layer.ksp_load_words)
-    p.load(15, 0x4000)
+    p.load(15, KSP_BUFFER_BASES[0] ^ KSP_BUFFER_BASES[1])
     p.load(16, OB_BASE)
     p.load(18, LANES)
     p.load(28, OB_BASE)
-    p.load(23, 0x14000)
+    p.load(23, KSP_BUFFER_BASES[1])
     if paired:
         second_input_base, second_output_base = second_image
         p.load(31, second_input_base - INPUT_BASE)
@@ -344,13 +379,16 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
         first_channel = group*channels_per_group
         p.label(f"filter_group_{batch}")
         p.load(17, layer.output_base + first_filter)
-        for oy in range(0, size, layer.tile_rows):
-            shape, first_y = tile_shape(layer, oy, layer.tile_rows)
+        for oy in range(0, size, tile_rows):
+            shape, first_y = tile_shape(layer, oy, tile_rows)
             rows = shape[0]
             name = shapes.setdefault(shape, f"shape_{len(shapes)}")
             run_slave("clear_tile_osp")
             p.load_label(21, name)
             p.load(19, INPUT_BASE + (first_channel*size + first_y)*size)
+            if not paired:
+                p.load(29, channels_per_group)
+                p.load(31, 0)
             p.load(26, WEIGHT_BASE + first_filter*filter_words)
             if overlap_weights:
                 p.load_label(20, f"{name}_prefetch")
@@ -441,7 +479,9 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
         p.jump_register(0, 29 if paired else 4)
         if overlap_weights:
             p.label(f"{name}_prefetch")
-            channels, unfinished = weight_prefetch_plan(row_setups, layer, ib_wait_iterations)
+            channels, unfinished = weight_prefetch_plan(
+                row_setups, layer, ib_wait_iterations, prefetch_next_channel=not paired,
+            )
             channels = [tuple(tuple(row) for row in jobs) for jobs in channels]
             shared = {}
             for jobs in dict.fromkeys(channels):
@@ -484,7 +524,7 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
         p.add(12, 12, 25)
     else:
         p.immediate(12, 12, filter_words)
-    p.immediate(13, 13, 256)
+    p.immediate(13, 13, KSP_LANE_STRIDE)
     p.immediate(14, 14, -1)
     p.branch_nonzero(14, "load_weights")
     p.jump_register(0, 1)
@@ -519,7 +559,8 @@ def main(layer=CONV2):
     output.add_argument("--raw-output", dest="pool", action="store_false", help="Store the raw convolution map.")
     parser.set_defaults(pool=layer.number in (2, 5))
     args = parser.parse_args()
-    entries, slave = slave_program(layer.size, layer.tile_rows, layer, pool=args.pool)
+    tile_rows = output_tile_rows(layer.size, layer.size, pool=args.pool)
+    entries, slave = slave_program(layer.size, tile_rows, layer, pool=args.pool)
     write_image(args.master, master_program(entries, layer, pool=args.pool))
     write_image(args.slave, slave)
 

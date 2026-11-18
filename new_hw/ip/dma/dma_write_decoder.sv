@@ -4,11 +4,13 @@
 //
 // Valid word-address ranges at PC_W=9:
 //   IB:   0x0000_0000..0x0000_07FF (two buffers x 1024 words)
-//   KSP:  0x0001_0000..0x0001_7FFF (two buffers x 64 banks x 256 words)
+//   KSP:  0x0001_0000..0x0001_7FFF (two buffers x 64 banks x 128 words,
+//         with a 256-word address stride per lane)
 //   BSP:  0x0002_0000..0x0002_003F (64 words)
 //   IMEM: 0x0003_0000..0x0003_07FF (512 records x four words)
 // IB write buffer = address[10]; local IB word = address[9:0].
-// KSP write buffer = address[14]; bank = address[13:8]; word = address[7:0].
+// KSP write buffer = address[14]; bank = address[13:8]; word = address[6:0].
+// KSP addresses with bit 7 set are holes.
 // IMEM record n uses local word addresses 4*n through 4*n+3.
 // Address holes, OB/OSP regions and nonzero upper region bits enable no write.
 // Data/addresses are meaningful only with the corresponding write strobe.
@@ -32,7 +34,7 @@ module dma_write_decoder #(
     output logic [63:0]        o_ksp_en,
     output logic [63:0]        o_ksp_we,
     output logic                o_ksp_wbuf_sel,
-    output logic [7:0]         o_ksp_addr,
+    output logic [6:0]         o_ksp_addr,
     output logic [15:0]        o_ksp_wdata [0:63],
 
     output logic                o_bsp_en,
@@ -49,7 +51,7 @@ module dma_write_decoder #(
     // Each local address starts at zero within its memory region.
     assign o_ib_addr = i_dma_addr[9:0];
     assign o_ib_wbuf_sel = i_dma_addr[10];
-    assign o_ksp_addr = i_dma_addr[7:0];
+    assign o_ksp_addr = i_dma_addr[6:0];
     assign o_ksp_wbuf_sel = i_dma_addr[14];
     assign o_bsp_addr = i_dma_addr[5:0];
     assign o_imem_waddr = i_dma_addr[PC_W+1:0];
@@ -83,7 +85,7 @@ module dma_write_decoder #(
                     end
                 end
                 16'h0001: begin
-                    if (i_dma_addr[15:0] < 16'h8000) begin
+                    if (!i_dma_addr[15] && !i_dma_addr[7]) begin
                         o_ksp_en[i_dma_addr[13:8]] = 1'b1;
                         o_ksp_we[i_dma_addr[13:8]] = 1'b1;
                     end
