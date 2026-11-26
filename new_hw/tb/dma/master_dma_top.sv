@@ -52,7 +52,11 @@ module master_dma_top #(
         .o_wen_dma1(w_wen_dma1),
         // This DMA-only bench does not instantiate a slave for SCR.
         .o_slave_start(),
-        .o_slave_pc()
+        .o_slave_pc(),
+        .i_vsync(1'b1),
+        .i_hsync(1'b1),
+        .o_vsync(),
+        .o_hsync()
     );
 
     dma_write_top #(.DATA_WIDTH(DATA_WIDTH)) u_dma0 (

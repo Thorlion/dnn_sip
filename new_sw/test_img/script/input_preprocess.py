@@ -3,7 +3,7 @@
 
     python input_preprocess.py --input photo.jpg --output input.mem
 
-Resize the shorter edge to 256 and take an unpadded 224x224 center crop.
+Resize the shorter edge to 256 and take an unpadded 227x227 center crop.
 Subtract Caffe's ImageNet channel means and write BGR planes.
 Pillow is the only external dependency.
 Output contains one 16-bit two's-complement hexadecimal word per line.
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 RESIZE_SHORT_EDGE = 256
-CROP_SIZE = 224
+CROP_SIZE = 227
 # Spatially averaged ImageNet BGR means used in Caffe's classification example.
 CAFFE_MEAN_BGR = (104.0069879317889, 116.66876761696767, 122.6789143406786)
 FRACTIONAL_BITS = 8

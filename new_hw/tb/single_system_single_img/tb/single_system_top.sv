@@ -71,7 +71,11 @@ module single_system_top #(
         .o_wen_dma0(w_wen_dma0),
         .o_wen_dma1(w_wen_dma1),
         .o_slave_start(w_slave_start),
-        .o_slave_pc(w_slave_start_pc)
+        .o_slave_pc(w_slave_start_pc),
+        .i_vsync(1'b1),
+        .i_hsync(1'b1),
+        .o_vsync(),
+        .o_hsync()
     );
 
     dma_write_top #(.DATA_WIDTH(16)) u_dma0 (

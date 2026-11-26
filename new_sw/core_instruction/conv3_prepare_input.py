@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare the 13x13x256 Caffe CONV3 input from the raw DSIP CONV2 dump."""
+"""Prepare the 13x13x256 Caffe CONV3 input from the unpooled CONV2 dump."""
 
 from conv2_prepare_input import main
 from conv2_program import CONV2

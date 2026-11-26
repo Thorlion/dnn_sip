@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare CONV4 input by applying CONV3 bias and ReLU to the raw dump."""
+"""Convert the CONV3 output to CHW for CONV4."""
 
 from conv2_prepare_input import main
 from conv3_program import CONV3

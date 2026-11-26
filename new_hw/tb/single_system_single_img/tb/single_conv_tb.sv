@@ -2,7 +2,7 @@
 
 module single_conv_tb # (
     parameter int     LAYER_ID           = 2,
-    parameter bit     POOL_OUTPUT        = LAYER_ID == 1 || LAYER_ID == 2 || LAYER_ID == 5
+    parameter bit     POOL_OUTPUT        = 1'b0
 );
     localparam bit    IS_CONV1           = LAYER_ID == 1;
     localparam bit    IS_CONV2           = LAYER_ID == 2;
@@ -12,12 +12,12 @@ module single_conv_tb # (
     localparam string LAYER              = IS_CONV1 ? "CONV1" : IS_CONV2 ? "CONV2" : IS_CONV3 ? "CONV3" :
                                            IS_CONV4 ? "CONV4" : "CONV5";
 
-    localparam int    INPUT_SIZE         = IS_CONV1 ? 224 : IS_CONV2 ? 27 : 13;
-    localparam int    CONV_OUTPUT_SIZE   = IS_CONV1 ? 55 : INPUT_SIZE;
-    localparam int    OUTPUT_SIZE        = POOL_OUTPUT ? (CONV_OUTPUT_SIZE - 3) / 2 + 1 : CONV_OUTPUT_SIZE;
+    localparam int    INPUT_SIZE         = IS_CONV1 ? 227 : IS_CONV2 ? 27 : 13;
     localparam int    KERNEL_SIZE        = IS_CONV1 ? 11 : IS_CONV2 ? 5 : 3;
     localparam int    STRIDE             = IS_CONV1 ? 4 : 1;
-    localparam int    PADDING            = IS_CONV1 || IS_CONV2 ? 2 : 1;
+    localparam int    PADDING            = IS_CONV1 ? 0 : IS_CONV2 ? 2 : 1;
+    localparam int    CONV_OUTPUT_SIZE   = (INPUT_SIZE + 2 * PADDING - KERNEL_SIZE) / STRIDE + 1;
+    localparam int    OUTPUT_SIZE        = POOL_OUTPUT ? (CONV_OUTPUT_SIZE - 3) / 2 + 1 : CONV_OUTPUT_SIZE;
     localparam int    CHANNELS           = IS_CONV1 ? 3 : IS_CONV2 ? 96 : IS_CONV3 ? 256 : 384;
     localparam int    GROUPS             = IS_CONV2 || IS_CONV4 || IS_CONV5 ? 2 : 1;
     localparam int    CHANNELS_PER_GROUP = CHANNELS / GROUPS;
@@ -25,7 +25,7 @@ module single_conv_tb # (
     localparam int    FILTERS            = IS_CONV1 ? 96 : IS_CONV2 || IS_CONV5 ? 256 : 384;
     localparam int    FILTERS_PER_GROUP  = FILTERS / GROUPS;
     localparam int    BATCHES            = (FILTERS + LANES - 1) / LANES;
-    localparam int    VALID_TAPS         = IS_CONV1 ? 602 : IS_CONV2 ? 129 : 37;
+    localparam int    VALID_TAPS         = IS_CONV1 ? CONV_OUTPUT_SIZE * KERNEL_SIZE : IS_CONV2 ? 129 : 37;
 
     localparam int    OUTPUT_PIXELS      = OUTPUT_SIZE * OUTPUT_SIZE;
     localparam int    OUTPUT_WORDS       = OUTPUT_PIXELS * FILTERS;
@@ -33,6 +33,8 @@ module single_conv_tb # (
     localparam int    OUTPUT_BASE        = IS_CONV1 ? 'h40000 : IS_CONV2 ? 'h90000 : 'h110000;
     localparam int    TIMEOUT            = IS_CONV1 ? 3500000 : IS_CONV2 ? 8500000 : 10000000;
     localparam int    WEIGHT_WORDS       = FILTERS * CHANNELS_PER_GROUP * KERNEL_SIZE * KERNEL_SIZE;
+    localparam int    WEIGHT_BASE        = IS_CONV1 ? 'h36000 : 'h35000;
+    localparam int    BIAS_BASE          = IS_CONV4 || IS_CONV5 ? 'h10D000 : WEIGHT_BASE + WEIGHT_WORDS;
 
     int unsigned r_om_words     = 0;
     int unsigned r_ob_words     = 0;
@@ -54,17 +56,19 @@ module single_conv_tb # (
                            IS_CONV4 ? "conv4_slave_imem.mem" : "conv5_slave_imem.mem"),
         .OM_DEPTH         (IS_CONV1 || IS_CONV2 ? 1048576 : 2097152),
         .MAX_CYCLES       (TIMEOUT + 1),
-        .CONV1_BIAS_FILE  (""),
+        .CONV1_BIAS_FILE  (IS_CONV1 ? "conv1_bias.mem" : IS_CONV2 ? "conv2_bias.mem" :
+                           IS_CONV3 ? "conv3_bias.mem" : IS_CONV4 ? "conv4_bias.mem" : "conv5_bias.mem"),
         .LOG_OM_WRITES    (1'b0),
         .CONV1_FILTERS    (FILTERS),
-        .CONV1_BIAS_BASE  (IS_CONV4 || IS_CONV5 ? 'h10D000 : 'h35000 + WEIGHT_WORDS),
+        .CONV1_BIAS_BASE  (BIAS_BASE),
         .IMAGE_FILE       (IS_CONV1 ? "input_img.mem" : IS_CONV2 ? "conv2_input.mem" :
                            IS_CONV3 ? "conv3_input.mem" : IS_CONV4 ? "conv4_input.mem" : "conv5_input.mem"),
         .WEIGHT_FILE      (IS_CONV1 ? "conv1_weight.mem" : IS_CONV2 ? "conv2_weight.mem" :
                            IS_CONV3 ? "conv3_weight.mem" : IS_CONV4 ? "conv4_weight.mem" : "conv5_weight.mem"),
         .IMAGE_WORDS      (CHANNELS * INPUT_SIZE * INPUT_SIZE),
         .WEIGHT_WORDS     (WEIGHT_WORDS),
-        .BIAS_WORDS       (IS_CONV1 ? FILTERS : 1)
+        .WEIGHT_BASE      (WEIGHT_BASE),
+        .BIAS_WORDS       (FILTERS)
     ) u_system ();
 
     // Reference each convolution result directly from the original OM input and weights.
@@ -80,7 +84,7 @@ module single_conv_tb # (
                     x = STRIDE * ox - PADDING + kx;
                     if (y >= 0 && y < INPUT_SIZE && x >= 0 && x < INPUT_SIZE) begin
                         image_addr = 'h10000 + ((first_channel + channel) * INPUT_SIZE + y) * INPUT_SIZE + x;
-                        weight_addr = 'h35000 +
+                        weight_addr = WEIGHT_BASE +
                                       ((filter * CHANNELS_PER_GROUP + channel) * KERNEL_SIZE + ky) * KERNEL_SIZE + kx;
                         pixel = int'($signed(u_system.r_om[image_addr]));
                         weight = int'($signed(u_system.r_om[weight_addr]));
@@ -94,22 +98,24 @@ module single_conv_tb # (
 
     function automatic logic [15:0] expected_word(input int i_index);
         int filter, oy, ox;
-        logic signed [15:0] peak, candidate;
+        logic signed [15:0] peak, candidate, biased;
         filter = i_index % FILTERS;
         ox = i_index / FILTERS % OUTPUT_SIZE;
         oy = i_index / FILTERS / OUTPUT_SIZE;
-        if (!POOL_OUTPUT)
-            return expected_conv_word(filter, oy, ox);
-
-        peak = 16'sh8000;
-        for (int ky = 0; ky < 3; ky++) begin
-            for (int kx = 0; kx < 3; kx++) begin
-                candidate = expected_conv_word(filter, 2 * oy + ky, 2 * ox + kx);
-                if (candidate > peak)
-                    peak = candidate;
+        if (POOL_OUTPUT) begin
+            peak = 16'sh8000;
+            for (int ky = 0; ky < 3; ky++) begin
+                for (int kx = 0; kx < 3; kx++) begin
+                    candidate = expected_conv_word(filter, 2 * oy + ky, 2 * ox + kx);
+                    if (candidate > peak)
+                        peak = candidate;
+                end
             end
+        end else begin
+            peak = expected_conv_word(filter, oy, ox);
         end
-        return peak;
+        biased = peak + $signed(u_system.r_om[BIAS_BASE + filter]);
+        return (biased < 0) ? 16'd0 : biased;
     endfunction
 
     always @(posedge u_system.r_clk) begin : CheckTransfers

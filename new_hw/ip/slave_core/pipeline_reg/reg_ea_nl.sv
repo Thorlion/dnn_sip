@@ -5,7 +5,7 @@
 // OSP address, OB write-buffer selection and valid flag advance independently of
 // EOA lane enables.
 // Invalid control inputs insert a zero-valued bubble.
-// A single dummy LUT register passes the bias-added word unchanged to NL.
+// The LUT register applies ReLU to the signed bias-added word.
 // It captures on valid EA entries independently of the EOA lane enables.
 module reg_ea_nl #(
     parameter int unsigned DATA_W = 16,
@@ -69,12 +69,12 @@ module reg_ea_nl #(
         .o_data(o_instruction_valid)
     );
 
-    // Placeholder for the LUT: no lookup, activation, or additional latency.
+    // Clamp negative values before registering the result for Store OB.
     register #(.DATA_W(DATA_W), .DEFAULT_VALUE('0)) u_lut (
         .i_clk(i_clk),
         .i_rst_n(i_rst_n),
         .i_en(i_instruction_valid),
-        .i_data(i_lut_data),
+        .i_data(i_lut_data[DATA_W-1] ? '0 : i_lut_data),
         .o_data(o_lut_out)
     );
 

@@ -9,20 +9,20 @@ module single_system_tb # (
     parameter               SLAVE_IMEM_FILE  = "conv1_slave_imem.mem",
     parameter int unsigned  OM_DEPTH         = 1048576,
     parameter int unsigned  MAX_CYCLES       = 3500000,
-    parameter               CONV1_BIAS_FILE  = "",
+    parameter               CONV1_BIAS_FILE  = "conv1_bias.mem",
     parameter bit           LOG_OM_WRITES    = 1'b1,
     parameter int unsigned  CONV1_FILTERS    = 96,
-    parameter int unsigned  CONV1_BIAS_BASE  = 32'h0003_D820,
+    parameter int unsigned  CONV1_BIAS_BASE  = 32'h0003_E820,
     parameter               IMAGE_FILE       = "input_img.mem",
     parameter               WEIGHT_FILE      = "conv1_weight.mem",
-    parameter int unsigned  IMAGE_WORDS      = 3 * 224 * 224,
+    parameter int unsigned  IMAGE_WORDS      = 3 * 227 * 227,
     parameter int unsigned  WEIGHT_WORDS     = CONV1_FILTERS * 3 * 11 * 11,
-    parameter int unsigned  BIAS_WORDS       = CONV1_FILTERS
+    parameter int unsigned  BIAS_WORDS       = CONV1_FILTERS,
+    parameter int unsigned  WEIGHT_BASE      = 32'h0003_6000
 );
     localparam int unsigned PC_W             = 9;
     // OM addresses count 16-bit words, independently of the slave address map.
     localparam int unsigned IMAGE_BASE       = 32'h0001_0000;
-    localparam int unsigned WEIGHT_BASE      = 32'h0003_5000;
 
     logic        r_clk   = 1'b0;
     logic        r_rst_n = 1'b0;

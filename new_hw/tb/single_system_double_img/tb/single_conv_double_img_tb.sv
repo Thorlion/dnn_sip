@@ -45,7 +45,9 @@ module single_conv_double_img_tb # (
         .SLAVE_IMEM_FILE  ({LAYER, "_double_img_slave_imem.mem"}),
         .OM_DEPTH         (2097152),
         .MAX_CYCLES       (TIMEOUT + 1),
+        .CONV1_BIAS_FILE  (""),
         .CONV1_BIAS_BASE  ('h10D000),
+        .WEIGHT_BASE      ('h35000),
         .LOG_OM_WRITES    (1'b0),
         .IMAGE_FILE       (IMAGE_A_FILE),
         .WEIGHT_FILE      ({LAYER, "_weight.mem"}),
@@ -94,7 +96,7 @@ module single_conv_double_img_tb # (
                 end
             end
         end
-        return total[15:0];
+        return total[15] ? 16'd0 : total[15:0];
     endfunction
 
     always @(posedge u_system.r_clk) begin : CheckTransfers

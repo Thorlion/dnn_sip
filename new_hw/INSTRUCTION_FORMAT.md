@@ -138,7 +138,7 @@ Reset and SCR clear that pending event. Multiple events before consumption
 coalesce into one; this is not a row counter or a queue.
 
 The master instruction `WAIT_ROW` uses opcode `7'b0101011` (custom-1)
-with `funct3 = 000`. Its canonical word is `32'h0000_002B`. Both wait
+with `funct3 = 000`. Its canonical word is `32'h0000_002B`. The wait
 instructions leave architectural registers alone. In decode, `WAIT_ROW` holds the
 PC and IF/ID register until a live or pending row event is available. Older
 instructions finish while EX receives bubbles. It then consumes one event
@@ -167,6 +167,27 @@ MAX/MAC, and the store bits from the payload in `reg_em_ea`.
 The instruction's 9-bit OSP address advances with the store fields.
 Every lane captures EOA on a valid EA entry. A separate single-word
 output path adds one selected OSP word to its bias and writes the result to OB.
+
+## Master VSYNC and HSYNC
+
+These operand-free instructions use custom-1 opcode `7'b0101011`.
+
+| Instruction | `funct3` | Word | Master arrival output | Group release input |
+| --- | --- | --- | --- | --- |
+| VSYNC | `010` | `0x0000202B` | `o_vsync` | `i_vsync` |
+| HSYNC | `011` | `0x0000302B` | `o_hsync` | `i_hsync` |
+
+VSYNC synchronizes masters in a column. HSYNC synchronizes masters in a
+row. Each instruction asserts its arrival while it occupies decode and
+holds fetch and decode until its release input is high. Older instructions
+can drain, and a taken older branch suppresses a wrong-path arrival.
+
+Wire each column's VSYNC arrivals through a combinational AND and feed it
+back to every master in that column. Wire HSYNC the same way for each row.
+Each AND includes all group members, which share a clock and reach the
+barriers in program order. Schedule any needed DMA completion before
+reaching the barrier. The single-system and DMA-only harnesses tie both
+release inputs high for standalone operation.
 
 ## Fetch and issue
 
@@ -270,9 +291,8 @@ not require an extra read cycle or change the 64 existing MLO registers.
 
 At EM, a signed 16-bit adder forms `MLB + MLOM`. Both inputs retain the
 existing eight fractional bits. The result wraps modulo 2^16; no rounding,
-rescaling or saturation is performed. LI in `reg_em_ea` delays the sum,
-and the dummy LUT register in `reg_ea_nl` passes it unchanged to NL.
-No activation function or lookup is implemented yet.
+rescaling or saturation is performed by the adder. LI in `reg_em_ea` holds
+the sum. The LUT register in `reg_ea_nl` captures `max(0, LI)` for Store OB.
 
 ## EM and EA decoding
 
@@ -304,7 +324,7 @@ result and NL store controls at N+3. A valid store commits at N+4.
 
 `dec_ms` decodes `o_nl_instruction[1:0]`, qualified by `o_nl_valid`:
 bit 1 requests Store OSP and bit 0 requests Store OB. Invalid entries request
-neither store. Store OB writes the dummy LUT register's result to the selected
+neither store. Store OB writes the ReLU result to the selected
 OB buffer at the sequential OB address and advances that address on the same
 edge. Its write-buffer selection travels with the instruction through
 ML, EM, EA, and NL.
@@ -376,8 +396,9 @@ valid Store OB request. AGU's `i_store_ob` is connected to the slave's decoded
 valid NL Store OB request. It counts NL requests independently of IF issue, so
 already-issued Store OB instructions can advance it while IF is paused.
 The same pre-edge address and NL Store OB request drive the OB memory write.
-For an instruction issued at edge N, MLOM/MLB capture at N+1, the dummy LUT
-register captures the sum at N+2, and OB writes that result at N+3.
+For an instruction issued at edge N, MLOM/MLB capture at N+1 and LI captures
+the sum at N+2. The LUT register captures the ReLU result at N+3, and OB
+writes it at N+4.
 
 OB contains two buffers of 1024 16-bit words, or 4 KiB total. The sequential
 write pointer is shared across the two buffers and is not reset by a buffer

@@ -10,7 +10,7 @@
 // IMEM -> dec_if supplies flow control, address offsets and memory-load fields.
 // AGU outputs drive read addresses; OSP stores use the pipelined IF address.
 // AGU owns the IB/KSP/OSP/BSP feedback registers and the OB store-address counter.
-// A selected OSP word and BSP feed MLOM/MLB, a wrapping adder and a dummy LUT.
+// A selected OSP word and BSP feed MLOM/MLB, a wrapping adder and ReLU.
 // Instruction switch bits toggle the IB/KSP read and OB write buffers on issue.
 // The same instruction uses the new buffer; OB's resolved ID follows its store.
 // Address-counter widths: IB 10, KSP 7, OSP 9, BSP 6 bits.
@@ -369,7 +369,7 @@ module dsip_slave #(
     );
 
     // The registered NL store fields control OSP writes using their matching
-    // pipelined OSP address. Store OB writes the dummy LUT result and advances
+    // pipelined OSP address. Store OB writes the ReLU result and advances
     // AGU's sequential OB address on that same edge.
     dec_ms u_dec_ms (
         .i_valid(o_nl_valid),

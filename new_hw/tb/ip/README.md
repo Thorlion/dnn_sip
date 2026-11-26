@@ -18,7 +18,7 @@ current addresses feed back inside AGU on every issued instruction,
 with respective widths of 10/8/9/6 bits. All pointers reset to zero. The
 10-bit OB counter also lives in AGU, increments on valid NL Store OB requests and is included
 in the trace. OB has two 1024-word buffers; valid Store OB instructions write
-the bias-added, dummy-LUT-registered result to the instruction-selected buffer.
+the registered ReLU of the bias-added word to the instruction-selected buffer.
 Bank enables and the OSP store mask are high, IB/KSP/BSP write enables are low,
 and the four
 operand/EOA lane enable ports are tied high. Memory accesses still depend on
@@ -37,9 +37,8 @@ left for the user's loading schedule.
 The OB read port is connected with reads disabled, read address zero and read
 buffer zero. No DMA reader is instantiated in this scaffold. OB contents and
 read data are uninitialized. The new output path has one MLOM and one MLB
-register at ML-to-EXE and one dummy LUT register at EXE-to-NL; the LUT passes
-the 16-bit wrapping sum unchanged. No output-path stimulus or result checking
-has been added.
+register at ML-to-EXE and one LUT register at EA-to-NL. The register captures
+the ReLU of the 16-bit wrapping sum.
 
 `+IMEM_FILE=<path>` and `+RUN_CYCLES=<count>` are available when launching
 `dsip_core_tb` directly. Relative instruction paths are resolved from the

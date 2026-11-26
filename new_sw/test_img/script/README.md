@@ -19,7 +19,7 @@ conversion. The input image cannot also be the output file.
 ## Preprocessing
 
 The script converts the image to RGB for decoding, resizes the shorter edge
-to 256 with bilinear interpolation, and takes an unpadded 224 × 224 center
+to 256 with bilinear interpolation, and takes an unpadded 227 × 227 center
 crop. It emits BGR planes after subtracting the Caffe example's averaged
 ImageNet means (about 104.007, 116.669, and 122.679 in BGR order) from 0–255
 pixel values. [Caffe classification example](https://github.com/BVLC/caffe/blob/master/examples/00-classification.ipynb)
@@ -41,23 +41,23 @@ Examples before image normalization: `0.0 -> 0000`, `0.5 -> 0080`,
 
 ## Memory layout
 
-The file contains `3 * 224 * 224 = 150528` words in CHW order. Within each
+The file contains `3 * 227 * 227 = 154587` words in CHW order. Within each
 channel, pixels are row-major, left-to-right then top-to-bottom.
 
 | Word address range | Channel |
 | --- | --- |
-| 0..50175 | B |
-| 50176..100351 | G |
-| 100352..150527 | R |
+| 0..51528 | B |
+| 51529..103057 | G |
+| 103058..154586 | R |
 
 For stored plane `c`, row `y`, and column `x`, the word address is
 
 ```text
-address = c * 224 * 224 + y * 224 + x
+address = c * 227 * 227 + y * 227 + x
 ```
 
 This is a dense 16-bit `$readmemh` image with no header or address offset.
-Its payload occupies 301056 bytes (294 KiB). The single-system testbench now
+Its payload occupies 309174 bytes. The single-system testbench
 preloads the Caffe image `om_mem/Conv1/input_img.mem` at word address `0x10000`.
 See the
-[OM memory map](../../../new_hw/tb/single_system/README.md).
+[OM memory map](../../../new_hw/tb/single_system_single_img/README.md).

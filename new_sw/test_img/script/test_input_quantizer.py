@@ -42,14 +42,14 @@ class InputQuantizerTests(unittest.TestCase):
             quantizer.resized_dimensions(0, 10)
 
     def test_center_crop_rounding_and_row_order(self):
-        for height, expected_top in [(259, 18), (257, 16)]:
+        for height, expected_top in [(260, 16), (258, 16)]:
             with self.subTest(height=height):
                 image = Image.new("RGB", (256, height))
                 image.putdata([(x, y % 256, 0) for y in range(height) for x in range(256)])
                 cropped = quantizer.alexnet_preprocess(image)
-                self.assertEqual(cropped.size, (224, 224))
-                self.assertEqual(cropped.getpixel((0, 0)), (16, expected_top, 0))
-                self.assertEqual(cropped.getpixel((223, 223)), (239, expected_top + 223, 0))
+                self.assertEqual(cropped.size, (227, 227))
+                self.assertEqual(cropped.getpixel((0, 0)), (14, expected_top, 0))
+                self.assertEqual(cropped.getpixel((226, 226)), (240, expected_top + 226, 0))
 
     def test_grayscale_and_rgba_are_converted_to_rgb(self):
         for mode, color, expected in [("L", 128, (128, 128, 128)),
@@ -57,7 +57,7 @@ class InputQuantizerTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 image = quantizer.alexnet_preprocess(Image.new(mode, (10, 7), color))
                 self.assertEqual(image.mode, "RGB")
-                self.assertEqual(image.size, (224, 224))
+                self.assertEqual(image.size, (227, 227))
                 self.assertEqual(image.getpixel((0, 0)), expected)
 
     def test_cli_full_mem_image(self):
@@ -66,13 +66,13 @@ class InputQuantizerTests(unittest.TestCase):
             source = root / "red image.png"
             output = root / "nested output" / "custom.mem"
             Image.new("RGB", (10, 7), (255, 0, 0)).save(source)
-            plane = 224 * 224
+            plane = 227 * 227
             command = [sys.executable, str(Path(quantizer.__file__).resolve()),
                        "--input", str(source), "--output", str(output)]
             result = subprocess.run(command, capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(output.read_bytes(), b"97FE\n"*plane + b"8B55\n"*plane + b"7FFF\n"*plane)
-            self.assertIn("150528 signed Q8.8 words", result.stdout)
+            self.assertIn("154587 signed Q8.8 words", result.stdout)
 
     def test_invalid_input_preserves_existing_output(self):
         with tempfile.TemporaryDirectory() as directory:

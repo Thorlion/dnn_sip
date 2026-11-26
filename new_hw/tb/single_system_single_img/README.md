@@ -7,25 +7,23 @@ and both DMA address decoders. OM remains outside the DUT in
 The CONV1–5 filter-group-first schedule and previous XSim baseline are
 recorded in [WEIGHT_PREFETCH.md](WEIGHT_PREFETCH.md).
 
-## On-chip max pooling
+## Caffe bias and pooling
 
-The single-image programs for CONV1, CONV2, and CONV5 use 3 × 3, stride-2
-MAX pooling before packing to OB. DMA1 writes pixel-major maps of
-27 × 27 × 96, 13 × 13 × 256, and 6 × 6 × 256 at the existing output bases.
-The slave uses eight-row CONV1 tiles and keeps one row of partial maxima
-in OSP between tiles. Use `single_conv_tb` with the matching `LAYER_ID`
-and stage the corresponding master and slave images by basename in Vivado.
-`POOL_OUTPUT` defaults to 1 for these three layers.
+DMA0 loads the Caffe Q8.8 bias for each filter batch into BSP. While packing
+each pixel, the slave reads the matching BSP word for each OSP lane. The
+signed 16-bit OSP-plus-bias sum wraps before the LUT register applies ReLU.
+The single-image programs export unpooled ReLU results by default.
 
-CONV3 and CONV4 produce raw maps at their AlexNet output sizes. To run
-standalone pooling on either layer, generate its program with
-`--pool-output` and set `POOL_OUTPUT=1` in the testbench.
+The CONV2 and CONV3 preparation scripts apply LRN and then 3 × 3, stride-2
+max pooling. The CONV4 and CONV5 preparation scripts convert pixel-major
+output to CHW. The scripts assume the hardware has already added bias.
+When using an older signed pre-bias dump, supply `--convN-bias` with that
+layer's corresponding bias binary to add it in software.
 
-Pooling operates on signed Q8.8 dot products. The CONV2 and CONV3 input
-preparation scripts need raw predecessor outputs because they apply bias,
-ReLU, and LRN before software pooling. Use `--raw-output` with the
-generator and `POOL_OUTPUT=0` in the testbench for those reference runs.
-The layer descriptions below give the raw-output layout and addresses.
+On-chip max pooling is available with `--pool-output` and `POOL_OUTPUT=1`.
+It pools signed dot products in OSP before the OB bias adder. Use the
+unpooled programs for the Caffe sequence, which pools after bias and ReLU
+and applies LRN before pooling for CONV1 and CONV2.
 
 ```text
 Master DMA_CONFIG --> DMA0 CSRs / DMA1 CSRs
@@ -40,17 +38,18 @@ OM clocked write <-- DMA1 <-- read decoder + synchronous slave OB read
 Run from `source`:
 
 ```powershell
+python new_sw/test_img/script/input_preprocess.py --input new_sw/test_img/script/photo.jpg --output new_hw/tb/single_system_single_img/om_mem/Conv1/input_img.mem
 python new_sw/core_instruction/conv1_full_program.py --raw-output
-python new_hw/script/run.py test=conv1_full
 ```
 
 This workload uses `master_mem/conv1_master_imem.mem` and
 `slave_mem/conv1_slave_imem.mem`. For manual simulation, use
-`single_conv_tb` with `LAYER_ID=1` and stage both programs alongside the
-Caffe assets `om_mem/Conv1/input_img.mem` and `om_mem/Conv1/conv1_weight.mem`, using
-their basenames. The full test instantiates 2 MiB of OM and checks all
-290,400 output words against the BGR image and Caffe weights. The input crop
-is 224 × 224 with implicit padding of 2 in the slave schedule.
+`single_conv_tb` with `LAYER_ID=1` and `POOL_OUTPUT=0`. Stage both programs
+with `input_img.mem`, `conv1_weight.mem`, and `conv1_bias.mem` from
+`om_mem/Conv1`. The full test instantiates 2 MiB of OM and checks all
+290,400 output words against the BGR image, Caffe weights, and biases. The Caffe
+geometry uses a 227 × 227 input, 96 filters of shape 3 × 11 × 11, stride 4,
+and zero padding. The unpooled output is 55 × 55 × 96.
 
 The master completes all tiles for filters 0–63, then repeats for
 filters 64–95. A tile holds up to nine output rows in raw mode or eight
@@ -58,10 +57,14 @@ when pooling reserves space in OSP for the boundary maximum. Each 128-word
 KSP bank holds one 121-word input-channel slice. DMA0 refills the other IB
 buffer before prefetching whole weight slices.
 
-The result contains raw signed Q8.8 dot products. The workload loads zero
-into BSP[0] so the existing output adder passes the OSP value through.
-For hardware execution, supply zero at OM word `0x3D820`, immediately after
-the last weight at `0x3D81F`. The dummy LUT passes the value through to OB.
+For hardware execution, use these 16-bit OM word addresses.
+
+| CONV1 OM data | Word addresses | Words |
+| --- | --- | ---: |
+| BGR input | `0x10000..0x35BDA` | 154,587 |
+| Caffe weights | `0x36000..0x3E81F` | 34,848 |
+| Caffe biases | `0x3E820..0x3E87F` | 96 |
+| Unpooled pixel-major output | `0x40000..0x86E5F` | 290,400 |
 
 DMA1 alternates OB banks and writes one burst per pixel for each filter
 group. The first group uses 64-word bursts and the second uses 32-word
@@ -73,102 +76,88 @@ OM[0x40000 + (y*55 + x)*96 + filter]
 
 The last word is `0x86E5F`. The checker validates the channel slots for
 each burst and checks that OB reads and writes use different banks.
-The exported `conv1_feature_map.mem` and the result log are in
-`DSIP/tmp/verilator/conv1_full/`.
+The checker exports `conv1_feature_map.mem` and the result log in the
+simulator working directory.
 
 ## Grouped CONV2
 
-Run from `source` in this order. The preparation script uses the raw
-`55 × 55 × 96` CONV1 dump from the first run by default.
+Run from `source` using the unpooled `55 × 55 × 96` CONV1 dump.
 
 ```powershell
-python new_hw/script/run.py test=conv1_full
-python new_sw/core_instruction/conv2_prepare_input.py
-python new_sw/model/script/bin_to_mem.py --input new_sw/model/alexnet_q88/conv2_weight.bin --output new_hw/tb/single_system/om_mem/Conv2/conv2_weight.mem
-python new_sw/core_instruction/conv2_program.py --raw-output
-python new_hw/script/run.py test=conv2_full
+python new_sw/core_instruction/conv2_prepare_input.py --conv1-output path/to/conv1_feature_map.mem
+python new_sw/core_instruction/conv2_program.py
 ```
 
-The preparation script adds the quantized Caffe CONV1 bias, applies ReLU
-and five-channel local response normalization, then pools with a 3 × 3
-window and stride 2. It writes `27 × 27 × 96` signed Q8.8 samples in CHW
-order. The script starts from the DSIP dot products, including the existing
-Q8.8 truncation and wrap, and quantizes again after pooling.
+The preparation script applies five-channel local response normalization,
+then pools with a 3 × 3 window and stride 2. It quantizes the result to
+`27 × 27 × 96` Q8.8 samples in CHW order.
 
 CONV2 uses 256 filters of shape `48 × 5 × 5`, stride 1, padding 2, and two
 groups. Filter batches 0 and 1 read channels 0–47. Batches 2 and 3 read
 channels 48–95. Each batch uses the full OSP for an 18-row tile and a
 nine-row tile.
 DMA0 loads four input-channel slices per KSP bank and prefetches image rows
-into alternating IB banks. CONV2 exports raw dot products using the zero
-bias operand.
+into alternating IB banks.
 
 | CONV2 OM data | Word addresses | Words |
 | --- | --- | ---: |
 | Prepared input | `0x10000..0x2115F` | 69,984 |
 | Caffe weights | `0x35000..0x7FFFF` | 307,200 |
-| Zero-bias operand | `0x80000` | 1 |
+| Caffe biases | `0x80000..0x800FF` | 256 |
 | Pixel-major output | `0x90000..0xBD8FF` | 186,624 |
 
 DMA1 alternates OB banks and writes 64 channels per pixel per burst.
 Output `y, x, filter` is at `0x90000 + (y*27 + x)*256 + filter`.
 The checker compares every output word with a grouped fixed-point reference
-and exports `conv2_feature_map.mem` in `DSIP/tmp/verilator/conv2_full/`.
+and exports `conv2_feature_map.mem`.
 For manual simulation, select `single_conv_tb` with `LAYER_ID=2` and
-stage the two `conv2_*_imem.mem` images, `conv2_input.mem`, and
-`conv2_weight.mem` by basename.
+stage the two `conv2_*_imem.mem` images, `conv2_input.mem`,
+`conv2_weight.mem`, and `conv2_bias.mem` by basename.
 
 ## CONV3
 
-Run these commands from `source` after the CONV2 simulation has produced its
-feature map.
+Run from `source` using the unpooled CONV2 dump.
 
 ```powershell
-python new_sw/core_instruction/conv3_prepare_input.py
-python new_sw/model/script/bin_to_mem.py --input new_sw/model/alexnet_q88/conv3_weight.bin --output new_hw/tb/single_system/om_mem/Conv3/conv3_weight.mem
+python new_sw/core_instruction/conv3_prepare_input.py --conv2-output path/to/conv2_feature_map.mem
 python new_sw/core_instruction/conv3_program.py
-python new_hw/script/run.py test=conv3_full
 ```
 
-The preparation script applies Caffe's CONV2 bias, ReLU, five-channel local
-response normalization, and 3 × 3 stride-2 max pooling to the raw DSIP dump.
+The preparation script applies five-channel local response normalization
+and 3 × 3 stride-2 max pooling to the CONV2 ReLU output.
 It emits `13 × 13 × 256` signed Q8.8 samples in CHW order.
 
 CONV3 uses 384 filters of shape `256 × 3 × 3`, stride 1, and padding 1.
 The slave runs six batches of 64 filters. Each batch uses OSP addresses
 0–168 for the full 13-row output and loads eight input-channel weight slices
-into each KSP bank at a time. CONV3 exports raw dot products using the zero
-bias operand.
+into each KSP bank at a time.
 
 | CONV3 OM data | Word addresses | Words |
 | --- | --- | ---: |
 | Prepared input | `0x10000..0x1A8FF` | 43,264 |
 | Caffe weights | `0x35000..0x10CFFF` | 884,736 |
-| Zero-bias operand | `0x10D000` | 1 |
+| Caffe biases | `0x10D000..0x10D17F` | 384 |
 | Pixel-major output | `0x110000..0x11FD7F` | 64,896 |
 
 The test uses 4 MiB of OM. DMA1 alternates OB banks and writes 64 channels
 per pixel per burst. Output `y, x, filter` is at
 `0x110000 + (y*13 + x)*384 + filter`.
-The checker exports `conv3_feature_map.mem` in `DSIP/tmp/verilator/conv3_full/`.
+The checker exports `conv3_feature_map.mem`.
 For manual simulation, select `single_conv_tb` with `LAYER_ID=3` and
-stage both `conv3_*_imem.mem` images, `conv3_input.mem`, and `conv3_weight.mem`
-by basename.
+stage both `conv3_*_imem.mem` images, `conv3_input.mem`, `conv3_weight.mem`,
+and `conv3_bias.mem` by basename.
 
 ## Grouped CONV4
 
-Run these commands from `source` after the CONV3 simulation produces its
-feature map.
+Run from `source` using the CONV3 dump.
 
 ```powershell
-python new_sw/core_instruction/conv4_prepare_input.py
-python new_sw/model/script/bin_to_mem.py --input new_sw/model/alexnet_q88/conv4_weight.bin --output new_hw/tb/single_system/om_mem/Conv4/conv4_weight.mem
+python new_sw/core_instruction/conv4_prepare_input.py --conv3-output path/to/conv3_feature_map.mem
 python new_sw/core_instruction/conv4_program.py
-python new_hw/script/run.py test=conv4_full
 ```
 
-The preparation script adds Caffe CONV3 bias, applies ReLU, and writes
-`13 × 13 × 384` Q8.8 samples in CHW order. The CONV4 schedule uses `3 × 3`
+The preparation script writes `13 × 13 × 384` Q8.8 samples in CHW order.
+The CONV4 schedule uses `3 × 3`
 kernels, stride 1, and padding 1. Filters 0–191 read input channels 0–191.
 Filters 192–383 read channels 192–383. Each group runs in three 64-filter
 batches, with 12 input-channel weight slices loaded into each KSP bank at a
@@ -178,67 +167,64 @@ time. The OSP and OB packing follow the same schedule as CONV3.
 | --- | --- | ---: |
 | Prepared input | `0x10000..0x1FD7F` | 64,896 |
 | Caffe weights | `0x35000..0xD6FFF` | 663,552 |
-| Zero-bias operand | `0x10D000` | 1 |
+| Caffe biases | `0x10D000..0x10D17F` | 384 |
 | Pixel-major output | `0x110000..0x11FD7F` | 64,896 |
 
 The separate test reuses the CONV3 address bases and 4 MiB OM. The checker
-exports raw CONV4 dot products to `conv4_feature_map.mem` in
-`DSIP/tmp/verilator/conv4_full/`. For manual simulation, select `single_conv_tb`
+exports the CONV4 ReLU results to `conv4_feature_map.mem`. For manual simulation, select `single_conv_tb`
 with `LAYER_ID=4` and stage both `conv4_*_imem.mem` images,
-`conv4_input.mem`, and `conv4_weight.mem` by basename.
+`conv4_input.mem`, `conv4_weight.mem`, and `conv4_bias.mem` by basename.
 
 ## Grouped CONV5
 
-Run these commands from `source` after the CONV4 simulation produces its
-feature map.
+Run from `source` using the CONV4 dump.
 
 ```powershell
-python new_sw/core_instruction/conv5_prepare_input.py
-python new_sw/model/script/bin_to_mem.py --input new_sw/model/alexnet_q88/conv5_weight.bin --output new_hw/tb/single_system/om_mem/Conv5/conv5_weight.mem
-python new_sw/core_instruction/conv5_program.py --raw-output
-python new_hw/script/run.py test=conv5_full
+python new_sw/core_instruction/conv5_prepare_input.py --conv4-output path/to/conv4_feature_map.mem
+python new_sw/core_instruction/conv5_program.py
 ```
 
-The preparation script adds Caffe CONV4 bias and applies ReLU to produce
-`13 × 13 × 384` Q8.8 samples in CHW order. The CONV5 schedule uses `3 × 3`
+The preparation script writes `13 × 13 × 384` Q8.8 samples in CHW order.
+The CONV5 schedule uses `3 × 3`
 kernels, stride 1, and padding 1. Filters 0–127 read input channels 0–191,
 and filters 128–255 read input channels 192–383. Each group runs in two
 64-filter batches, with 12 input-channel weight slices per KSP load.
 
 Each 64-filter batch computes all 13 output rows before reusing OSP.
-DMA1 writes 64 channels per pixel per burst. The output contains raw
-CONV5 dot products.
+DMA1 writes 64 channels per pixel per burst. The output contains the
+CONV5 ReLU results.
 
 | CONV5 OM data | Word addresses | Words |
 | --- | --- | ---: |
 | Prepared input | `0x10000..0x1FD7F` | 64,896 |
 | Caffe weights | `0x35000..0xA0FFF` | 442,368 |
-| Zero-bias operand | `0x10D000` | 1 |
+| Caffe biases | `0x10D000..0x10D0FF` | 256 |
 | Pixel-major output | `0x110000..0x11A8FF` | 43,264 |
 
 The separate simulation uses the same 4 MiB OM and address bases as CONV4.
-The checker exports `conv5_feature_map.mem` in `DSIP/tmp/verilator/conv5_full/`.
+The checker exports `conv5_feature_map.mem`.
 For manual simulation, select `single_conv_tb` with `LAYER_ID=5` and
-stage both `conv5_*_imem.mem` images, `conv5_input.mem`, and `conv5_weight.mem`
-by basename.
+stage both `conv5_*_imem.mem` images, `conv5_input.mem`, `conv5_weight.mem`,
+and `conv5_bias.mem` by basename.
+
+Pool the CONV5 dump to produce the `256 × 6 × 6` CHW input for FC6.
+
+```powershell
+python new_sw/core_instruction/conv5_prepare_output.py --conv5-output path/to/conv5_feature_map.mem --output pool5_output.mem
+```
 
 ## File-driven testbench
 
-`test=single_system` is an alias for `test=conv1_full`. Both run the full
-96-filter Caffe workload and check the OM output against the Q8.8 reference.
-The runner stages the program images, `om_mem/Conv1/input_img.mem`, and
-`om_mem/Conv1/conv1_weight.mem` by basename.
-
 The bare `single_system_tb` used by the Vivado project defaults to CONV1.
 It expects `conv1_master_imem.mem`, `conv1_slave_imem.mem`, `input_img.mem`,
-and `conv1_weight.mem` in the simulator working directory. Set `LAYER_ID` on
+`conv1_weight.mem`, and `conv1_bias.mem` in the simulator working directory. Set `LAYER_ID` on
 `single_conv_tb` to select the layer's harness parameters and output checks.
 
 The testbench supplies clock, reset, OM preloads, address checks, and logging.
 Its OM has independent read and write ports. Reads are combinational when
 enabled, and writes occur on the rising edge. Addresses and transfer counts
 use 16-bit words. DMA CSR offsets use bytes. The CONV1 image starts at
-`0x10000` and the weight tensor starts at `0x35000`.
+`0x10000` and the weight tensor starts at `0x36000`.
 
 `MASTER_IMEM_FILE` and `SLAVE_IMEM_FILE` select the program images. Master
 records are 32-bit words and slave records are 64-bit words. The testbench
@@ -247,7 +233,7 @@ passes the filenames to the DUT memory wrappers for preload.
 To regenerate the Caffe input image from `source`, run
 
 ```powershell
-python new_sw/test_img/script/input_preprocess.py --input path/to/image.jpg --output new_hw/tb/single_system/om_mem/Conv1/input_img.mem
+python new_sw/test_img/script/input_preprocess.py --input path/to/image.jpg --output new_hw/tb/single_system_single_img/om_mem/Conv1/input_img.mem
 ```
 
 ## Execution and logs

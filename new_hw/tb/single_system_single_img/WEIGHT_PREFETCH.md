@@ -24,7 +24,9 @@ per batch, this schedules 104,544 weight words per image.
 DMA1 writes one burst per pixel for the current filter group and advances
 the OM destination by the full channel count. The packer alternates OB
 banks after every burst. The resulting feature map uses pixel-major
-addresses. `ROW_DONE` marks completion of a loaded input row, and packing
+addresses. DMA0 loads the current filter group's biases into BSP once
+per batch. The packer reads the matching bias for each lane and resets
+the BSP pointer after each pixel. `ROW_DONE` marks completion of a loaded input row, and packing
 uses `WAIT_DONE`.
 
 ## Previous 256-word KSP baseline

@@ -9,885 +9,962 @@
 04000913 // PC 0018: addi x18, x0, 64
 00040E37 // PC 001C: lui x28, 0x40
 00014BB7 // PC 0020: lui x23, 0x14
-0010D637 // PC 0024: lui x12, 0x10D
-000206B7 // PC 0028: lui x13, 0x20
-00060078 // PC 002C: DMA_CONFIG dma0, 0x00, x12
-00468078 // PC 0030: DMA_CONFIG dma0, 0x04, x13
-00840078 // PC 0034: DMA_CONFIG dma0, 0x08, x8
-00C40078 // PC 0038: DMA_CONFIG dma0, 0x0c, x8
 
 // filter_group_0:
-001108B7 // PC 003C: lui x17, 0x110
-02A00C13 // PC 0040: addi x24, x0, 42
-2D5001EF // PC 0044: jal x3, run_slave
-00000AB7 // PC 0048: lui x21, %hi(shape_0)
-2B4A8A93 // PC 004C: addi x21, x21, %lo(shape_0)
-000109B7 // PC 0050: lui x19, 0x10
-0C000E93 // PC 0054: addi x29, x0, 192
-00000F93 // PC 0058: addi x31, x0, 0
-00035D37 // PC 005C: lui x26, 0x35
-00000A37 // PC 0060: lui x20, %hi(shape_0_prefetch)
-3B8A0A13 // PC 0064: addi x20, x20, %lo(shape_0_prefetch)
-00050B37 // PC 0068: lui x22, 0x50
-1AC0016F // PC 006C: jal x2, compute_batch
-03300C13 // PC 0070: addi x24, x0, 51
-2A5001EF // PC 0074: jal x3, run_slave
-03400C13 // PC 0078: addi x24, x0, 52
-0A900B13 // PC 007C: addi x22, x0, 169
-31D00EEF // PC 0080: jal x29, store_tile
+0010D637 // PC 0024: lui x12, 0x10D
+000206B7 // PC 0028: lui x13, 0x20
+04000493 // PC 002C: addi x9, x0, 64
+00060078 // PC 0030: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 0034: DMA_CONFIG dma0, 0x04, x13
+00848078 // PC 0038: DMA_CONFIG dma0, 0x08, x9
+00C40078 // PC 003C: DMA_CONFIG dma0, 0x0c, x8
+00B00513 // PC 0040: addi x10, x0, 11
+
+// bias_dma_wait_0:
+00000013 // PC 0044: nop
+FFF50513 // PC 0048: addi x10, x10, -1
+FE051CE3 // PC 004C: bne x10, x0, bias_dma_wait_0
+001108B7 // PC 0050: lui x17, 0x110
+02A00C13 // PC 0054: addi x24, x0, 42
+3C5001EF // PC 0058: jal x3, run_slave
+00000AB7 // PC 005C: lui x21, %hi(shape_0)
+3B8A8A93 // PC 0060: addi x21, x21, %lo(shape_0)
+000109B7 // PC 0064: lui x19, 0x10
+0C000E93 // PC 0068: addi x29, x0, 192
+00000F93 // PC 006C: addi x31, x0, 0
+00035D37 // PC 0070: lui x26, 0x35
+00000A37 // PC 0074: lui x20, %hi(shape_0_prefetch)
+4BCA0A13 // PC 0078: addi x20, x20, %lo(shape_0_prefetch)
+00050B37 // PC 007C: lui x22, 0x50
+29C0016F // PC 0080: jal x2, compute_batch
+03300C13 // PC 0084: addi x24, x0, 51
+395001EF // PC 0088: jal x3, run_slave
+03400C13 // PC 008C: addi x24, x0, 52
+0A900B13 // PC 0090: addi x22, x0, 169
+40D00EEF // PC 0094: jal x29, store_tile
 
 // filter_group_1:
-001108B7 // PC 0084: lui x17, 0x110
-04088893 // PC 0088: addi x17, x17, 64
-02A00C13 // PC 008C: addi x24, x0, 42
-289001EF // PC 0090: jal x3, run_slave
-00000AB7 // PC 0094: lui x21, %hi(shape_0)
-2B4A8A93 // PC 0098: addi x21, x21, %lo(shape_0)
-000109B7 // PC 009C: lui x19, 0x10
-0C000E93 // PC 00A0: addi x29, x0, 192
-00000F93 // PC 00A4: addi x31, x0, 0
-00050D37 // PC 00A8: lui x26, 0x50
-00000A37 // PC 00AC: lui x20, %hi(shape_0_prefetch)
-3B8A0A13 // PC 00B0: addi x20, x20, %lo(shape_0_prefetch)
-0006BB37 // PC 00B4: lui x22, 0x6B
-1780016F // PC 00B8: jal x2, compute_prefetched_batch
-03300C13 // PC 00BC: addi x24, x0, 51
-259001EF // PC 00C0: jal x3, run_slave
-03400C13 // PC 00C4: addi x24, x0, 52
-0A900B13 // PC 00C8: addi x22, x0, 169
-2D100EEF // PC 00CC: jal x29, store_tile
+0010D637 // PC 0098: lui x12, 0x10D
+04060613 // PC 009C: addi x12, x12, 64
+000206B7 // PC 00A0: lui x13, 0x20
+04000493 // PC 00A4: addi x9, x0, 64
+00060078 // PC 00A8: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 00AC: DMA_CONFIG dma0, 0x04, x13
+00848078 // PC 00B0: DMA_CONFIG dma0, 0x08, x9
+00C40078 // PC 00B4: DMA_CONFIG dma0, 0x0c, x8
+00B00513 // PC 00B8: addi x10, x0, 11
+
+// bias_dma_wait_1:
+00000013 // PC 00BC: nop
+FFF50513 // PC 00C0: addi x10, x10, -1
+FE051CE3 // PC 00C4: bne x10, x0, bias_dma_wait_1
+001108B7 // PC 00C8: lui x17, 0x110
+04088893 // PC 00CC: addi x17, x17, 64
+02A00C13 // PC 00D0: addi x24, x0, 42
+349001EF // PC 00D4: jal x3, run_slave
+00000AB7 // PC 00D8: lui x21, %hi(shape_0)
+3B8A8A93 // PC 00DC: addi x21, x21, %lo(shape_0)
+000109B7 // PC 00E0: lui x19, 0x10
+0C000E93 // PC 00E4: addi x29, x0, 192
+00000F93 // PC 00E8: addi x31, x0, 0
+00050D37 // PC 00EC: lui x26, 0x50
+00000A37 // PC 00F0: lui x20, %hi(shape_0_prefetch)
+4BCA0A13 // PC 00F4: addi x20, x20, %lo(shape_0_prefetch)
+0006BB37 // PC 00F8: lui x22, 0x6B
+2380016F // PC 00FC: jal x2, compute_prefetched_batch
+03300C13 // PC 0100: addi x24, x0, 51
+319001EF // PC 0104: jal x3, run_slave
+03400C13 // PC 0108: addi x24, x0, 52
+0A900B13 // PC 010C: addi x22, x0, 169
+39100EEF // PC 0110: jal x29, store_tile
 
 // filter_group_2:
-001108B7 // PC 00D0: lui x17, 0x110
-08088893 // PC 00D4: addi x17, x17, 128
-02A00C13 // PC 00D8: addi x24, x0, 42
-23D001EF // PC 00DC: jal x3, run_slave
-00000AB7 // PC 00E0: lui x21, %hi(shape_0)
-2B4A8A93 // PC 00E4: addi x21, x21, %lo(shape_0)
-000109B7 // PC 00E8: lui x19, 0x10
-0C000E93 // PC 00EC: addi x29, x0, 192
-00000F93 // PC 00F0: addi x31, x0, 0
-0006BD37 // PC 00F4: lui x26, 0x6B
-00000A37 // PC 00F8: lui x20, %hi(shape_0_prefetch)
-3B8A0A13 // PC 00FC: addi x20, x20, %lo(shape_0_prefetch)
-00086B37 // PC 0100: lui x22, 0x86
-12C0016F // PC 0104: jal x2, compute_prefetched_batch
-03300C13 // PC 0108: addi x24, x0, 51
-20D001EF // PC 010C: jal x3, run_slave
-03400C13 // PC 0110: addi x24, x0, 52
-0A900B13 // PC 0114: addi x22, x0, 169
-28500EEF // PC 0118: jal x29, store_tile
+0010D637 // PC 0114: lui x12, 0x10D
+08060613 // PC 0118: addi x12, x12, 128
+000206B7 // PC 011C: lui x13, 0x20
+04000493 // PC 0120: addi x9, x0, 64
+00060078 // PC 0124: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 0128: DMA_CONFIG dma0, 0x04, x13
+00848078 // PC 012C: DMA_CONFIG dma0, 0x08, x9
+00C40078 // PC 0130: DMA_CONFIG dma0, 0x0c, x8
+00B00513 // PC 0134: addi x10, x0, 11
+
+// bias_dma_wait_2:
+00000013 // PC 0138: nop
+FFF50513 // PC 013C: addi x10, x10, -1
+FE051CE3 // PC 0140: bne x10, x0, bias_dma_wait_2
+001108B7 // PC 0144: lui x17, 0x110
+08088893 // PC 0148: addi x17, x17, 128
+02A00C13 // PC 014C: addi x24, x0, 42
+2CD001EF // PC 0150: jal x3, run_slave
+00000AB7 // PC 0154: lui x21, %hi(shape_0)
+3B8A8A93 // PC 0158: addi x21, x21, %lo(shape_0)
+000109B7 // PC 015C: lui x19, 0x10
+0C000E93 // PC 0160: addi x29, x0, 192
+00000F93 // PC 0164: addi x31, x0, 0
+0006BD37 // PC 0168: lui x26, 0x6B
+00000A37 // PC 016C: lui x20, %hi(shape_0_prefetch)
+4BCA0A13 // PC 0170: addi x20, x20, %lo(shape_0_prefetch)
+00086B37 // PC 0174: lui x22, 0x86
+1BC0016F // PC 0178: jal x2, compute_prefetched_batch
+03300C13 // PC 017C: addi x24, x0, 51
+29D001EF // PC 0180: jal x3, run_slave
+03400C13 // PC 0184: addi x24, x0, 52
+0A900B13 // PC 0188: addi x22, x0, 169
+31500EEF // PC 018C: jal x29, store_tile
 
 // filter_group_3:
-001108B7 // PC 011C: lui x17, 0x110
-0C088893 // PC 0120: addi x17, x17, 192
-02A00C13 // PC 0124: addi x24, x0, 42
-1F1001EF // PC 0128: jal x3, run_slave
-00000AB7 // PC 012C: lui x21, %hi(shape_0)
-2B4A8A93 // PC 0130: addi x21, x21, %lo(shape_0)
-000189B7 // PC 0134: lui x19, 0x18
-EC098993 // PC 0138: addi x19, x19, -320
-0C000E93 // PC 013C: addi x29, x0, 192
-00000F93 // PC 0140: addi x31, x0, 0
-00086D37 // PC 0144: lui x26, 0x86
-00000A37 // PC 0148: lui x20, %hi(shape_0_prefetch)
-3B8A0A13 // PC 014C: addi x20, x20, %lo(shape_0_prefetch)
-000A1B37 // PC 0150: lui x22, 0xA1
-0DC0016F // PC 0154: jal x2, compute_prefetched_batch
-03300C13 // PC 0158: addi x24, x0, 51
-1BD001EF // PC 015C: jal x3, run_slave
-03400C13 // PC 0160: addi x24, x0, 52
-0A900B13 // PC 0164: addi x22, x0, 169
-23500EEF // PC 0168: jal x29, store_tile
+0010D637 // PC 0190: lui x12, 0x10D
+0C060613 // PC 0194: addi x12, x12, 192
+000206B7 // PC 0198: lui x13, 0x20
+04000493 // PC 019C: addi x9, x0, 64
+00060078 // PC 01A0: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 01A4: DMA_CONFIG dma0, 0x04, x13
+00848078 // PC 01A8: DMA_CONFIG dma0, 0x08, x9
+00C40078 // PC 01AC: DMA_CONFIG dma0, 0x0c, x8
+00B00513 // PC 01B0: addi x10, x0, 11
+
+// bias_dma_wait_3:
+00000013 // PC 01B4: nop
+FFF50513 // PC 01B8: addi x10, x10, -1
+FE051CE3 // PC 01BC: bne x10, x0, bias_dma_wait_3
+001108B7 // PC 01C0: lui x17, 0x110
+0C088893 // PC 01C4: addi x17, x17, 192
+02A00C13 // PC 01C8: addi x24, x0, 42
+251001EF // PC 01CC: jal x3, run_slave
+00000AB7 // PC 01D0: lui x21, %hi(shape_0)
+3B8A8A93 // PC 01D4: addi x21, x21, %lo(shape_0)
+000189B7 // PC 01D8: lui x19, 0x18
+EC098993 // PC 01DC: addi x19, x19, -320
+0C000E93 // PC 01E0: addi x29, x0, 192
+00000F93 // PC 01E4: addi x31, x0, 0
+00086D37 // PC 01E8: lui x26, 0x86
+00000A37 // PC 01EC: lui x20, %hi(shape_0_prefetch)
+4BCA0A13 // PC 01F0: addi x20, x20, %lo(shape_0_prefetch)
+000A1B37 // PC 01F4: lui x22, 0xA1
+13C0016F // PC 01F8: jal x2, compute_prefetched_batch
+03300C13 // PC 01FC: addi x24, x0, 51
+21D001EF // PC 0200: jal x3, run_slave
+03400C13 // PC 0204: addi x24, x0, 52
+0A900B13 // PC 0208: addi x22, x0, 169
+29500EEF // PC 020C: jal x29, store_tile
 
 // filter_group_4:
-001108B7 // PC 016C: lui x17, 0x110
-10088893 // PC 0170: addi x17, x17, 256
-02A00C13 // PC 0174: addi x24, x0, 42
-1A1001EF // PC 0178: jal x3, run_slave
-00000AB7 // PC 017C: lui x21, %hi(shape_0)
-2B4A8A93 // PC 0180: addi x21, x21, %lo(shape_0)
-000189B7 // PC 0184: lui x19, 0x18
-EC098993 // PC 0188: addi x19, x19, -320
-0C000E93 // PC 018C: addi x29, x0, 192
-00000F93 // PC 0190: addi x31, x0, 0
-000A1D37 // PC 0194: lui x26, 0xA1
-00000A37 // PC 0198: lui x20, %hi(shape_0_prefetch)
-3B8A0A13 // PC 019C: addi x20, x20, %lo(shape_0_prefetch)
-000BCB37 // PC 01A0: lui x22, 0xBC
-08C0016F // PC 01A4: jal x2, compute_prefetched_batch
-03300C13 // PC 01A8: addi x24, x0, 51
-16D001EF // PC 01AC: jal x3, run_slave
-03400C13 // PC 01B0: addi x24, x0, 52
-0A900B13 // PC 01B4: addi x22, x0, 169
-1E500EEF // PC 01B8: jal x29, store_tile
+0010D637 // PC 0210: lui x12, 0x10D
+10060613 // PC 0214: addi x12, x12, 256
+000206B7 // PC 0218: lui x13, 0x20
+04000493 // PC 021C: addi x9, x0, 64
+00060078 // PC 0220: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 0224: DMA_CONFIG dma0, 0x04, x13
+00848078 // PC 0228: DMA_CONFIG dma0, 0x08, x9
+00C40078 // PC 022C: DMA_CONFIG dma0, 0x0c, x8
+00B00513 // PC 0230: addi x10, x0, 11
+
+// bias_dma_wait_4:
+00000013 // PC 0234: nop
+FFF50513 // PC 0238: addi x10, x10, -1
+FE051CE3 // PC 023C: bne x10, x0, bias_dma_wait_4
+001108B7 // PC 0240: lui x17, 0x110
+10088893 // PC 0244: addi x17, x17, 256
+02A00C13 // PC 0248: addi x24, x0, 42
+1D1001EF // PC 024C: jal x3, run_slave
+00000AB7 // PC 0250: lui x21, %hi(shape_0)
+3B8A8A93 // PC 0254: addi x21, x21, %lo(shape_0)
+000189B7 // PC 0258: lui x19, 0x18
+EC098993 // PC 025C: addi x19, x19, -320
+0C000E93 // PC 0260: addi x29, x0, 192
+00000F93 // PC 0264: addi x31, x0, 0
+000A1D37 // PC 0268: lui x26, 0xA1
+00000A37 // PC 026C: lui x20, %hi(shape_0_prefetch)
+4BCA0A13 // PC 0270: addi x20, x20, %lo(shape_0_prefetch)
+000BCB37 // PC 0274: lui x22, 0xBC
+0BC0016F // PC 0278: jal x2, compute_prefetched_batch
+03300C13 // PC 027C: addi x24, x0, 51
+19D001EF // PC 0280: jal x3, run_slave
+03400C13 // PC 0284: addi x24, x0, 52
+0A900B13 // PC 0288: addi x22, x0, 169
+21500EEF // PC 028C: jal x29, store_tile
 
 // filter_group_5:
-001108B7 // PC 01BC: lui x17, 0x110
-14088893 // PC 01C0: addi x17, x17, 320
-02A00C13 // PC 01C4: addi x24, x0, 42
-151001EF // PC 01C8: jal x3, run_slave
-00000AB7 // PC 01CC: lui x21, %hi(shape_0)
-2B4A8A93 // PC 01D0: addi x21, x21, %lo(shape_0)
-000189B7 // PC 01D4: lui x19, 0x18
-EC098993 // PC 01D8: addi x19, x19, -320
-0C000E93 // PC 01DC: addi x29, x0, 192
-00000F93 // PC 01E0: addi x31, x0, 0
-000BCD37 // PC 01E4: lui x26, 0xBC
-00000A37 // PC 01E8: lui x20, %hi(shape_0_prefetch)
-3B8A0A13 // PC 01EC: addi x20, x20, %lo(shape_0_prefetch)
-00000B13 // PC 01F0: addi x22, x0, 0
-03C0016F // PC 01F4: jal x2, compute_prefetched_batch
-03300C13 // PC 01F8: addi x24, x0, 51
-11D001EF // PC 01FC: jal x3, run_slave
-03400C13 // PC 0200: addi x24, x0, 52
-0A900B13 // PC 0204: addi x22, x0, 169
-19500EEF // PC 0208: jal x29, store_tile
+0010D637 // PC 0290: lui x12, 0x10D
+14060613 // PC 0294: addi x12, x12, 320
+000206B7 // PC 0298: lui x13, 0x20
+04000493 // PC 029C: addi x9, x0, 64
+00060078 // PC 02A0: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 02A4: DMA_CONFIG dma0, 0x04, x13
+00848078 // PC 02A8: DMA_CONFIG dma0, 0x08, x9
+00C40078 // PC 02AC: DMA_CONFIG dma0, 0x0c, x8
+00B00513 // PC 02B0: addi x10, x0, 11
+
+// bias_dma_wait_5:
+00000013 // PC 02B4: nop
+FFF50513 // PC 02B8: addi x10, x10, -1
+FE051CE3 // PC 02BC: bne x10, x0, bias_dma_wait_5
+001108B7 // PC 02C0: lui x17, 0x110
+14088893 // PC 02C4: addi x17, x17, 320
+02A00C13 // PC 02C8: addi x24, x0, 42
+151001EF // PC 02CC: jal x3, run_slave
+00000AB7 // PC 02D0: lui x21, %hi(shape_0)
+3B8A8A93 // PC 02D4: addi x21, x21, %lo(shape_0)
+000189B7 // PC 02D8: lui x19, 0x18
+EC098993 // PC 02DC: addi x19, x19, -320
+0C000E93 // PC 02E0: addi x29, x0, 192
+00000F93 // PC 02E4: addi x31, x0, 0
+000BCD37 // PC 02E8: lui x26, 0xBC
+00000A37 // PC 02EC: lui x20, %hi(shape_0_prefetch)
+4BCA0A13 // PC 02F0: addi x20, x20, %lo(shape_0_prefetch)
+00000B13 // PC 02F4: addi x22, x0, 0
+03C0016F // PC 02F8: jal x2, compute_prefetched_batch
+03300C13 // PC 02FC: addi x24, x0, 51
+11D001EF // PC 0300: jal x3, run_slave
+03400C13 // PC 0304: addi x24, x0, 52
+0A900B13 // PC 0308: addi x22, x0, 169
+19500EEF // PC 030C: jal x29, store_tile
 
 // park:
-0000006F // PC 020C: jal x0, park
-00000013 // PC 0210: nop
-00000013 // PC 0214: nop
+0000006F // PC 0310: jal x0, park
+00000013 // PC 0314: nop
+00000013 // PC 0318: nop
 
 // compute_batch:
-01000D93 // PC 0218: addi x27, x0, 16
+01000D93 // PC 031C: addi x27, x0, 16
 
 // weight_chunk:
-000D0613 // PC 021C: addi x12, x26, 0
-000B8693 // PC 0220: addi x13, x23, 0
-04000713 // PC 0224: addi x14, x0, 64
-119000EF // PC 0228: jal x1, load_weights
-0080006F // PC 022C: jal x0, weight_chunk_ready
+000D0613 // PC 0320: addi x12, x26, 0
+000B8693 // PC 0324: addi x13, x23, 0
+04000713 // PC 0328: addi x14, x0, 64
+119000EF // PC 032C: jal x1, load_weights
+0080006F // PC 0330: jal x0, weight_chunk_ready
 
 // compute_prefetched_batch:
-01000D93 // PC 0230: addi x27, x0, 16
+01000D93 // PC 0334: addi x27, x0, 16
 
 // weight_chunk_ready:
-03000C13 // PC 0234: addi x24, x0, 48
-0E1001EF // PC 0238: jal x3, run_slave
-00FBCBB3 // PC 023C: xor x23, x23, x15
-FFFD8D93 // PC 0240: addi x27, x27, -1
-020D9E63 // PC 0244: bne x27, x0, compute_with_weight_prefetch
-040B1063 // PC 0248: bne x22, x0, compute_with_batch_prefetch
-00C00F13 // PC 024C: addi x30, x0, 12
-00C0006F // PC 0250: jal x0, compute_channel
+03000C13 // PC 0338: addi x24, x0, 48
+0E1001EF // PC 033C: jal x3, run_slave
+00FBCBB3 // PC 0340: xor x23, x23, x15
+FFFD8D93 // PC 0344: addi x27, x27, -1
+020D9E63 // PC 0348: bne x27, x0, compute_with_weight_prefetch
+040B1063 // PC 034C: bne x22, x0, compute_with_batch_prefetch
+00C00F13 // PC 0350: addi x30, x0, 12
+00C0006F // PC 0354: jal x0, compute_channel
 
 // input_channel:
-02F00C13 // PC 0254: addi x24, x0, 47
-0C1001EF // PC 0258: jal x3, run_slave
+02F00C13 // PC 0358: addi x24, x0, 47
+0C1001EF // PC 035C: jal x3, run_slave
 
 // compute_channel:
-000A8267 // PC 025C: jalr x4, 0(x21)
-03100C13 // PC 0260: addi x24, x0, 49
-0B5001EF // PC 0264: jal x3, run_slave
-0A998993 // PC 0268: addi x19, x19, 169
-FFFF0F13 // PC 026C: addi x30, x30, -1
-FE0F12E3 // PC 0270: bne x30, x0, input_channel
-03200C13 // PC 0274: addi x24, x0, 50
-0A1001EF // PC 0278: jal x3, run_slave
-00010067 // PC 027C: jalr x0, 0(x2)
+000A8267 // PC 0360: jalr x4, 0(x21)
+03100C13 // PC 0364: addi x24, x0, 49
+0B5001EF // PC 0368: jal x3, run_slave
+0A998993 // PC 036C: addi x19, x19, 169
+FFFF0F13 // PC 0370: addi x30, x30, -1
+FE0F12E3 // PC 0374: bne x30, x0, input_channel
+03200C13 // PC 0378: addi x24, x0, 50
+0A1001EF // PC 037C: jal x3, run_slave
+00010067 // PC 0380: jalr x0, 0(x2)
 
 // compute_with_weight_prefetch:
-06CD0613 // PC 0280: addi x12, x26, 108
-0080006F // PC 0284: jal x0, prefetch_inactive_ksp
+06CD0613 // PC 0384: addi x12, x26, 108
+0080006F // PC 0388: jal x0, prefetch_inactive_ksp
 
 // compute_with_batch_prefetch:
-000B0613 // PC 0288: addi x12, x22, 0
+000B0613 // PC 038C: addi x12, x22, 0
 
 // prefetch_inactive_ksp:
-000B8693 // PC 028C: addi x13, x23, 0
-04000713 // PC 0290: addi x14, x0, 64
-000A0267 // PC 0294: jalr x4, 0(x20)
-00071463 // PC 0298: bne x14, x0, load_remaining_weights
-0080006F // PC 029C: jal x0, weight_prefetch_done
+000B8693 // PC 0390: addi x13, x23, 0
+04000713 // PC 0394: addi x14, x0, 64
+000A0267 // PC 0398: jalr x4, 0(x20)
+00071463 // PC 039C: bne x14, x0, load_remaining_weights
+0080006F // PC 03A0: jal x0, weight_prefetch_done
 
 // load_remaining_weights:
-0A1000EF // PC 02A0: jal x1, load_weights
+0A1000EF // PC 03A4: jal x1, load_weights
 
 // weight_prefetch_done:
-000D9463 // PC 02A4: bne x27, x0, advance_weight_chunk
-00010067 // PC 02A8: jalr x0, 0(x2)
+000D9463 // PC 03A8: bne x27, x0, advance_weight_chunk
+00010067 // PC 03AC: jalr x0, 0(x2)
 
 // advance_weight_chunk:
-06CD0D13 // PC 02AC: addi x26, x26, 108
-F85FF06F // PC 02B0: jal x0, weight_chunk_ready
+06CD0D13 // PC 03B0: addi x26, x26, 108
+F85FF06F // PC 03B4: jal x0, weight_chunk_ready
 
 // shape_0:
-020F9063 // PC 02B4: bne x31, x0, shape_0_first_row_ready
-00098293 // PC 02B8: addi x5, x19, 0
-069000EF // PC 02BC: jal x1, load_input
-00300513 // PC 02C0: addi x10, x0, 3
+020F9063 // PC 03B8: bne x31, x0, shape_0_first_row_ready
+00098293 // PC 03BC: addi x5, x19, 0
+069000EF // PC 03C0: jal x1, load_input
+00300513 // PC 03C4: addi x10, x0, 3
 
 // shape_0_first_dma_wait:
-00000013 // PC 02C4: nop
-FFF50513 // PC 02C8: addi x10, x10, -1
-FE051CE3 // PC 02CC: bne x10, x0, shape_0_first_dma_wait
-00100F93 // PC 02D0: addi x31, x0, 1
+00000013 // PC 03C8: nop
+FFF50513 // PC 03CC: addi x10, x10, -1
+FE051CE3 // PC 03D0: bne x10, x0, shape_0_first_dma_wait
+00100F93 // PC 03D4: addi x31, x0, 1
 
 // shape_0_first_row_ready:
-FFFE8E93 // PC 02D4: addi x29, x29, -1
-00000C13 // PC 02D8: addi x24, x0, 0
-000C000B // PC 02DC: SCR x24
-045000EF // PC 02E0: jal x1, load_input
-01C00C13 // PC 02E4: addi x24, x0, 28
-0000002B // PC 02E8: WAIT_ROW
-000C000B // PC 02EC: SCR x24
-035000EF // PC 02F0: jal x1, load_input
-01C00C13 // PC 02F4: addi x24, x0, 28
-0000002B // PC 02F8: WAIT_ROW
-000C000B // PC 02FC: SCR x24
-025000EF // PC 0300: jal x1, load_input
-01C00C13 // PC 0304: addi x24, x0, 28
-0000002B // PC 0308: WAIT_ROW
-000C000B // PC 030C: SCR x24
-015000EF // PC 0310: jal x1, load_input
-01C00C13 // PC 0314: addi x24, x0, 28
-0000002B // PC 0318: WAIT_ROW
-000C000B // PC 031C: SCR x24
-005000EF // PC 0320: jal x1, load_input
-01C00C13 // PC 0324: addi x24, x0, 28
-0000002B // PC 0328: WAIT_ROW
-000C000B // PC 032C: SCR x24
-7F4000EF // PC 0330: jal x1, load_input
-01C00C13 // PC 0334: addi x24, x0, 28
-0000002B // PC 0338: WAIT_ROW
-000C000B // PC 033C: SCR x24
-7E4000EF // PC 0340: jal x1, load_input
-01C00C13 // PC 0344: addi x24, x0, 28
-0000002B // PC 0348: WAIT_ROW
-000C000B // PC 034C: SCR x24
-7D4000EF // PC 0350: jal x1, load_input
-01C00C13 // PC 0354: addi x24, x0, 28
-0000002B // PC 0358: WAIT_ROW
-000C000B // PC 035C: SCR x24
-7C4000EF // PC 0360: jal x1, load_input
-01C00C13 // PC 0364: addi x24, x0, 28
-0000002B // PC 0368: WAIT_ROW
-000C000B // PC 036C: SCR x24
-7B4000EF // PC 0370: jal x1, load_input
-01C00C13 // PC 0374: addi x24, x0, 28
-0000002B // PC 0378: WAIT_ROW
-000C000B // PC 037C: SCR x24
-7A4000EF // PC 0380: jal x1, load_input
-01C00C13 // PC 0384: addi x24, x0, 28
-0000002B // PC 0388: WAIT_ROW
-000C000B // PC 038C: SCR x24
-794000EF // PC 0390: jal x1, load_input
-00E00C13 // PC 0394: addi x24, x0, 14
-0000002B // PC 0398: WAIT_ROW
-000C000B // PC 039C: SCR x24
-000E9463 // PC 03A0: bne x29, x0, shape_0_prefetch_next_channel
-00C0006F // PC 03A4: jal x0, shape_0_last_row_weights
+FFFE8E93 // PC 03D8: addi x29, x29, -1
+00000C13 // PC 03DC: addi x24, x0, 0
+000C000B // PC 03E0: SCR x24
+045000EF // PC 03E4: jal x1, load_input
+01C00C13 // PC 03E8: addi x24, x0, 28
+0000002B // PC 03EC: WAIT_ROW
+000C000B // PC 03F0: SCR x24
+035000EF // PC 03F4: jal x1, load_input
+01C00C13 // PC 03F8: addi x24, x0, 28
+0000002B // PC 03FC: WAIT_ROW
+000C000B // PC 0400: SCR x24
+025000EF // PC 0404: jal x1, load_input
+01C00C13 // PC 0408: addi x24, x0, 28
+0000002B // PC 040C: WAIT_ROW
+000C000B // PC 0410: SCR x24
+015000EF // PC 0414: jal x1, load_input
+01C00C13 // PC 0418: addi x24, x0, 28
+0000002B // PC 041C: WAIT_ROW
+000C000B // PC 0420: SCR x24
+005000EF // PC 0424: jal x1, load_input
+01C00C13 // PC 0428: addi x24, x0, 28
+0000002B // PC 042C: WAIT_ROW
+000C000B // PC 0430: SCR x24
+7F4000EF // PC 0434: jal x1, load_input
+01C00C13 // PC 0438: addi x24, x0, 28
+0000002B // PC 043C: WAIT_ROW
+000C000B // PC 0440: SCR x24
+7E4000EF // PC 0444: jal x1, load_input
+01C00C13 // PC 0448: addi x24, x0, 28
+0000002B // PC 044C: WAIT_ROW
+000C000B // PC 0450: SCR x24
+7D4000EF // PC 0454: jal x1, load_input
+01C00C13 // PC 0458: addi x24, x0, 28
+0000002B // PC 045C: WAIT_ROW
+000C000B // PC 0460: SCR x24
+7C4000EF // PC 0464: jal x1, load_input
+01C00C13 // PC 0468: addi x24, x0, 28
+0000002B // PC 046C: WAIT_ROW
+000C000B // PC 0470: SCR x24
+7B4000EF // PC 0474: jal x1, load_input
+01C00C13 // PC 0478: addi x24, x0, 28
+0000002B // PC 047C: WAIT_ROW
+000C000B // PC 0480: SCR x24
+7A4000EF // PC 0484: jal x1, load_input
+01C00C13 // PC 0488: addi x24, x0, 28
+0000002B // PC 048C: WAIT_ROW
+000C000B // PC 0490: SCR x24
+794000EF // PC 0494: jal x1, load_input
+00E00C13 // PC 0498: addi x24, x0, 14
+0000002B // PC 049C: WAIT_ROW
+000C000B // PC 04A0: SCR x24
+000E9463 // PC 04A4: bne x29, x0, shape_0_prefetch_next_channel
+00C0006F // PC 04A8: jal x0, shape_0_last_row_weights
 
 // shape_0_prefetch_next_channel:
-0A998293 // PC 03A8: addi x5, x19, 169
-778000EF // PC 03AC: jal x1, load_input
+0A998293 // PC 04AC: addi x5, x19, 169
+778000EF // PC 04B0: jal x1, load_input
 
 // shape_0_last_row_weights:
-0000002B // PC 03B0: WAIT_ROW
-00020067 // PC 03B4: jalr x0, 0(x4)
+0000002B // PC 04B4: WAIT_ROW
+00020067 // PC 04B8: jalr x0, 0(x4)
 
 // shape_0_prefetch:
-46C00F6F // PC 03B8: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 03BC: addi x24, x0, 49
-758001EF // PC 03C0: jal x3, run_slave
-0A998993 // PC 03C4: addi x19, x19, 169
-02F00C13 // PC 03C8: addi x24, x0, 47
-74C001EF // PC 03CC: jal x3, run_slave
-45400F6F // PC 03D0: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 03D4: addi x24, x0, 49
-740001EF // PC 03D8: jal x3, run_slave
-0A998993 // PC 03DC: addi x19, x19, 169
-02F00C13 // PC 03E0: addi x24, x0, 47
-734001EF // PC 03E4: jal x3, run_slave
-43C00F6F // PC 03E8: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 03EC: addi x24, x0, 49
-728001EF // PC 03F0: jal x3, run_slave
-0A998993 // PC 03F4: addi x19, x19, 169
-02F00C13 // PC 03F8: addi x24, x0, 47
-71C001EF // PC 03FC: jal x3, run_slave
-42400F6F // PC 0400: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 0404: addi x24, x0, 49
-710001EF // PC 0408: jal x3, run_slave
-0A998993 // PC 040C: addi x19, x19, 169
-02F00C13 // PC 0410: addi x24, x0, 47
-704001EF // PC 0414: jal x3, run_slave
-40C00F6F // PC 0418: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 041C: addi x24, x0, 49
-6F8001EF // PC 0420: jal x3, run_slave
-0A998993 // PC 0424: addi x19, x19, 169
-02F00C13 // PC 0428: addi x24, x0, 47
-6EC001EF // PC 042C: jal x3, run_slave
-3F400F6F // PC 0430: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 0434: addi x24, x0, 49
-6E0001EF // PC 0438: jal x3, run_slave
-0A998993 // PC 043C: addi x19, x19, 169
-02F00C13 // PC 0440: addi x24, x0, 47
-6D4001EF // PC 0444: jal x3, run_slave
-3DC00F6F // PC 0448: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 044C: addi x24, x0, 49
-6C8001EF // PC 0450: jal x3, run_slave
-0A998993 // PC 0454: addi x19, x19, 169
-02F00C13 // PC 0458: addi x24, x0, 47
-6BC001EF // PC 045C: jal x3, run_slave
-3C400F6F // PC 0460: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 0464: addi x24, x0, 49
-6B0001EF // PC 0468: jal x3, run_slave
-0A998993 // PC 046C: addi x19, x19, 169
-02F00C13 // PC 0470: addi x24, x0, 47
-6A4001EF // PC 0474: jal x3, run_slave
-3AC00F6F // PC 0478: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 047C: addi x24, x0, 49
-698001EF // PC 0480: jal x3, run_slave
-0A998993 // PC 0484: addi x19, x19, 169
-02F00C13 // PC 0488: addi x24, x0, 47
-68C001EF // PC 048C: jal x3, run_slave
-39400F6F // PC 0490: jal x30, shape_0_prefetch_rows_0
-03100C13 // PC 0494: addi x24, x0, 49
-680001EF // PC 0498: jal x3, run_slave
-0A998993 // PC 049C: addi x19, x19, 169
-02F00C13 // PC 04A0: addi x24, x0, 47
-674001EF // PC 04A4: jal x3, run_slave
-020F9063 // PC 04A8: bne x31, x0, shape_0_prefetch_10_first_row_ready
-00098293 // PC 04AC: addi x5, x19, 0
-674000EF // PC 04B0: jal x1, load_input
-00300513 // PC 04B4: addi x10, x0, 3
+46C00F6F // PC 04BC: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 04C0: addi x24, x0, 49
+758001EF // PC 04C4: jal x3, run_slave
+0A998993 // PC 04C8: addi x19, x19, 169
+02F00C13 // PC 04CC: addi x24, x0, 47
+74C001EF // PC 04D0: jal x3, run_slave
+45400F6F // PC 04D4: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 04D8: addi x24, x0, 49
+740001EF // PC 04DC: jal x3, run_slave
+0A998993 // PC 04E0: addi x19, x19, 169
+02F00C13 // PC 04E4: addi x24, x0, 47
+734001EF // PC 04E8: jal x3, run_slave
+43C00F6F // PC 04EC: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 04F0: addi x24, x0, 49
+728001EF // PC 04F4: jal x3, run_slave
+0A998993 // PC 04F8: addi x19, x19, 169
+02F00C13 // PC 04FC: addi x24, x0, 47
+71C001EF // PC 0500: jal x3, run_slave
+42400F6F // PC 0504: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 0508: addi x24, x0, 49
+710001EF // PC 050C: jal x3, run_slave
+0A998993 // PC 0510: addi x19, x19, 169
+02F00C13 // PC 0514: addi x24, x0, 47
+704001EF // PC 0518: jal x3, run_slave
+40C00F6F // PC 051C: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 0520: addi x24, x0, 49
+6F8001EF // PC 0524: jal x3, run_slave
+0A998993 // PC 0528: addi x19, x19, 169
+02F00C13 // PC 052C: addi x24, x0, 47
+6EC001EF // PC 0530: jal x3, run_slave
+3F400F6F // PC 0534: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 0538: addi x24, x0, 49
+6E0001EF // PC 053C: jal x3, run_slave
+0A998993 // PC 0540: addi x19, x19, 169
+02F00C13 // PC 0544: addi x24, x0, 47
+6D4001EF // PC 0548: jal x3, run_slave
+3DC00F6F // PC 054C: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 0550: addi x24, x0, 49
+6C8001EF // PC 0554: jal x3, run_slave
+0A998993 // PC 0558: addi x19, x19, 169
+02F00C13 // PC 055C: addi x24, x0, 47
+6BC001EF // PC 0560: jal x3, run_slave
+3C400F6F // PC 0564: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 0568: addi x24, x0, 49
+6B0001EF // PC 056C: jal x3, run_slave
+0A998993 // PC 0570: addi x19, x19, 169
+02F00C13 // PC 0574: addi x24, x0, 47
+6A4001EF // PC 0578: jal x3, run_slave
+3AC00F6F // PC 057C: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 0580: addi x24, x0, 49
+698001EF // PC 0584: jal x3, run_slave
+0A998993 // PC 0588: addi x19, x19, 169
+02F00C13 // PC 058C: addi x24, x0, 47
+68C001EF // PC 0590: jal x3, run_slave
+39400F6F // PC 0594: jal x30, shape_0_prefetch_rows_0
+03100C13 // PC 0598: addi x24, x0, 49
+680001EF // PC 059C: jal x3, run_slave
+0A998993 // PC 05A0: addi x19, x19, 169
+02F00C13 // PC 05A4: addi x24, x0, 47
+674001EF // PC 05A8: jal x3, run_slave
+020F9063 // PC 05AC: bne x31, x0, shape_0_prefetch_10_first_row_ready
+00098293 // PC 05B0: addi x5, x19, 0
+674000EF // PC 05B4: jal x1, load_input
+00300513 // PC 05B8: addi x10, x0, 3
 
 // shape_0_prefetch_10_first_dma_wait:
-00000013 // PC 04B8: nop
-FFF50513 // PC 04BC: addi x10, x10, -1
-FE051CE3 // PC 04C0: bne x10, x0, shape_0_prefetch_10_first_dma_wait
-00100F93 // PC 04C4: addi x31, x0, 1
+00000013 // PC 05BC: nop
+FFF50513 // PC 05C0: addi x10, x10, -1
+FE051CE3 // PC 05C4: bne x10, x0, shape_0_prefetch_10_first_dma_wait
+00100F93 // PC 05C8: addi x31, x0, 1
 
 // shape_0_prefetch_10_first_row_ready:
-FFFE8E93 // PC 04C8: addi x29, x29, -1
-00000C13 // PC 04CC: addi x24, x0, 0
-000C000B // PC 04D0: SCR x24
-650000EF // PC 04D4: jal x1, load_input
-00200513 // PC 04D8: addi x10, x0, 2
+FFFE8E93 // PC 05CC: addi x29, x29, -1
+00000C13 // PC 05D0: addi x24, x0, 0
+000C000B // PC 05D4: SCR x24
+650000EF // PC 05D8: jal x1, load_input
+00200513 // PC 05DC: addi x10, x0, 2
 
 // shape_0_prefetch_10_ib_wait_0:
-00000013 // PC 04DC: nop
-FFF50513 // PC 04E0: addi x10, x10, -1
-FE051CE3 // PC 04E4: bne x10, x0, shape_0_prefetch_10_ib_wait_0
-01B00493 // PC 04E8: addi x9, x0, 27
-00500513 // PC 04EC: addi x10, x0, 5
-684000EF // PC 04F0: jal x1, prefetch_weight_slice
-01C00C13 // PC 04F4: addi x24, x0, 28
-0000002B // PC 04F8: WAIT_ROW
-000C000B // PC 04FC: SCR x24
-624000EF // PC 0500: jal x1, load_input
-00200513 // PC 0504: addi x10, x0, 2
+00000013 // PC 05E0: nop
+FFF50513 // PC 05E4: addi x10, x10, -1
+FE051CE3 // PC 05E8: bne x10, x0, shape_0_prefetch_10_ib_wait_0
+01B00493 // PC 05EC: addi x9, x0, 27
+00500513 // PC 05F0: addi x10, x0, 5
+684000EF // PC 05F4: jal x1, prefetch_weight_slice
+01C00C13 // PC 05F8: addi x24, x0, 28
+0000002B // PC 05FC: WAIT_ROW
+000C000B // PC 0600: SCR x24
+624000EF // PC 0604: jal x1, load_input
+00200513 // PC 0608: addi x10, x0, 2
 
 // shape_0_prefetch_10_ib_wait_1:
-00000013 // PC 0508: nop
-FFF50513 // PC 050C: addi x10, x10, -1
-FE051CE3 // PC 0510: bne x10, x0, shape_0_prefetch_10_ib_wait_1
-03F00493 // PC 0514: addi x9, x0, 63
-00B00513 // PC 0518: addi x10, x0, 11
-658000EF // PC 051C: jal x1, prefetch_weight_slice
-01C00C13 // PC 0520: addi x24, x0, 28
-0000002B // PC 0524: WAIT_ROW
-000C000B // PC 0528: SCR x24
-5F8000EF // PC 052C: jal x1, load_input
-00200513 // PC 0530: addi x10, x0, 2
+00000013 // PC 060C: nop
+FFF50513 // PC 0610: addi x10, x10, -1
+FE051CE3 // PC 0614: bne x10, x0, shape_0_prefetch_10_ib_wait_1
+03F00493 // PC 0618: addi x9, x0, 63
+00B00513 // PC 061C: addi x10, x0, 11
+658000EF // PC 0620: jal x1, prefetch_weight_slice
+01C00C13 // PC 0624: addi x24, x0, 28
+0000002B // PC 0628: WAIT_ROW
+000C000B // PC 062C: SCR x24
+5F8000EF // PC 0630: jal x1, load_input
+00200513 // PC 0634: addi x10, x0, 2
 
 // shape_0_prefetch_10_ib_wait_2:
-00000013 // PC 0534: nop
-FFF50513 // PC 0538: addi x10, x10, -1
-FE051CE3 // PC 053C: bne x10, x0, shape_0_prefetch_10_ib_wait_2
-01200493 // PC 0540: addi x9, x0, 18
-00300513 // PC 0544: addi x10, x0, 3
-62C000EF // PC 0548: jal x1, prefetch_weight_slice
-65460613 // PC 054C: addi x12, x12, 1620
-09468693 // PC 0550: addi x13, x13, 148
-FFF70713 // PC 0554: addi x14, x14, -1
-02400493 // PC 0558: addi x9, x0, 36
-00600513 // PC 055C: addi x10, x0, 6
-614000EF // PC 0560: jal x1, prefetch_weight_slice
-01C00C13 // PC 0564: addi x24, x0, 28
-0000002B // PC 0568: WAIT_ROW
-000C000B // PC 056C: SCR x24
-5B4000EF // PC 0570: jal x1, load_input
-00200513 // PC 0574: addi x10, x0, 2
+00000013 // PC 0638: nop
+FFF50513 // PC 063C: addi x10, x10, -1
+FE051CE3 // PC 0640: bne x10, x0, shape_0_prefetch_10_ib_wait_2
+01200493 // PC 0644: addi x9, x0, 18
+00300513 // PC 0648: addi x10, x0, 3
+62C000EF // PC 064C: jal x1, prefetch_weight_slice
+65460613 // PC 0650: addi x12, x12, 1620
+09468693 // PC 0654: addi x13, x13, 148
+FFF70713 // PC 0658: addi x14, x14, -1
+02400493 // PC 065C: addi x9, x0, 36
+00600513 // PC 0660: addi x10, x0, 6
+614000EF // PC 0664: jal x1, prefetch_weight_slice
+01C00C13 // PC 0668: addi x24, x0, 28
+0000002B // PC 066C: WAIT_ROW
+000C000B // PC 0670: SCR x24
+5B4000EF // PC 0674: jal x1, load_input
+00200513 // PC 0678: addi x10, x0, 2
 
 // shape_0_prefetch_10_ib_wait_3:
-00000013 // PC 0578: nop
-FFF50513 // PC 057C: addi x10, x10, -1
-FE051CE3 // PC 0580: bne x10, x0, shape_0_prefetch_10_ib_wait_3
-03F00493 // PC 0584: addi x9, x0, 63
-00B00513 // PC 0588: addi x10, x0, 11
-5E8000EF // PC 058C: jal x1, prefetch_weight_slice
-01C00C13 // PC 0590: addi x24, x0, 28
-0000002B // PC 0594: WAIT_ROW
-000C000B // PC 0598: SCR x24
-588000EF // PC 059C: jal x1, load_input
-00200513 // PC 05A0: addi x10, x0, 2
+00000013 // PC 067C: nop
+FFF50513 // PC 0680: addi x10, x10, -1
+FE051CE3 // PC 0684: bne x10, x0, shape_0_prefetch_10_ib_wait_3
+03F00493 // PC 0688: addi x9, x0, 63
+00B00513 // PC 068C: addi x10, x0, 11
+5E8000EF // PC 0690: jal x1, prefetch_weight_slice
+01C00C13 // PC 0694: addi x24, x0, 28
+0000002B // PC 0698: WAIT_ROW
+000C000B // PC 069C: SCR x24
+588000EF // PC 06A0: jal x1, load_input
+00200513 // PC 06A4: addi x10, x0, 2
 
 // shape_0_prefetch_10_ib_wait_4:
-00000013 // PC 05A4: nop
-FFF50513 // PC 05A8: addi x10, x10, -1
-FE051CE3 // PC 05AC: bne x10, x0, shape_0_prefetch_10_ib_wait_4
-00900493 // PC 05B0: addi x9, x0, 9
-00200513 // PC 05B4: addi x10, x0, 2
-5BC000EF // PC 05B8: jal x1, prefetch_weight_slice
-65460613 // PC 05BC: addi x12, x12, 1620
-09468693 // PC 05C0: addi x13, x13, 148
-FFF70713 // PC 05C4: addi x14, x14, -1
-02400493 // PC 05C8: addi x9, x0, 36
-00600513 // PC 05CC: addi x10, x0, 6
-5A4000EF // PC 05D0: jal x1, prefetch_weight_slice
-01C00C13 // PC 05D4: addi x24, x0, 28
-0000002B // PC 05D8: WAIT_ROW
-000C000B // PC 05DC: SCR x24
-544000EF // PC 05E0: jal x1, load_input
-00200513 // PC 05E4: addi x10, x0, 2
-
-// shape_0_prefetch_10_ib_wait_5:
-00000013 // PC 05E8: nop
-FFF50513 // PC 05EC: addi x10, x10, -1
-FE051CE3 // PC 05F0: bne x10, x0, shape_0_prefetch_10_ib_wait_5
-03F00493 // PC 05F4: addi x9, x0, 63
-00B00513 // PC 05F8: addi x10, x0, 11
-578000EF // PC 05FC: jal x1, prefetch_weight_slice
-01C00C13 // PC 0600: addi x24, x0, 28
-0000002B // PC 0604: WAIT_ROW
-000C000B // PC 0608: SCR x24
-518000EF // PC 060C: jal x1, load_input
-00200513 // PC 0610: addi x10, x0, 2
-
-// shape_0_prefetch_10_ib_wait_6:
-00000013 // PC 0614: nop
-FFF50513 // PC 0618: addi x10, x10, -1
-FE051CE3 // PC 061C: bne x10, x0, shape_0_prefetch_10_ib_wait_6
-00900493 // PC 0620: addi x9, x0, 9
-00200513 // PC 0624: addi x10, x0, 2
-54C000EF // PC 0628: jal x1, prefetch_weight_slice
-65460613 // PC 062C: addi x12, x12, 1620
-09468693 // PC 0630: addi x13, x13, 148
-FFF70713 // PC 0634: addi x14, x14, -1
-02400493 // PC 0638: addi x9, x0, 36
-00600513 // PC 063C: addi x10, x0, 6
-534000EF // PC 0640: jal x1, prefetch_weight_slice
-01C00C13 // PC 0644: addi x24, x0, 28
-0000002B // PC 0648: WAIT_ROW
-000C000B // PC 064C: SCR x24
-4D4000EF // PC 0650: jal x1, load_input
-00200513 // PC 0654: addi x10, x0, 2
-
-// shape_0_prefetch_10_ib_wait_7:
-00000013 // PC 0658: nop
-FFF50513 // PC 065C: addi x10, x10, -1
-FE051CE3 // PC 0660: bne x10, x0, shape_0_prefetch_10_ib_wait_7
-03F00493 // PC 0664: addi x9, x0, 63
-00B00513 // PC 0668: addi x10, x0, 11
-508000EF // PC 066C: jal x1, prefetch_weight_slice
-01C00C13 // PC 0670: addi x24, x0, 28
-0000002B // PC 0674: WAIT_ROW
-000C000B // PC 0678: SCR x24
-4A8000EF // PC 067C: jal x1, load_input
-00200513 // PC 0680: addi x10, x0, 2
-
-// shape_0_prefetch_10_ib_wait_8:
-00000013 // PC 0684: nop
-FFF50513 // PC 0688: addi x10, x10, -1
-FE051CE3 // PC 068C: bne x10, x0, shape_0_prefetch_10_ib_wait_8
-00900493 // PC 0690: addi x9, x0, 9
-00200513 // PC 0694: addi x10, x0, 2
-4DC000EF // PC 0698: jal x1, prefetch_weight_slice
-65460613 // PC 069C: addi x12, x12, 1620
-09468693 // PC 06A0: addi x13, x13, 148
-FFF70713 // PC 06A4: addi x14, x14, -1
-01C00C13 // PC 06A8: addi x24, x0, 28
-0000002B // PC 06AC: WAIT_ROW
-000C000B // PC 06B0: SCR x24
-470000EF // PC 06B4: jal x1, load_input
-01C00C13 // PC 06B8: addi x24, x0, 28
-0000002B // PC 06BC: WAIT_ROW
-000C000B // PC 06C0: SCR x24
-460000EF // PC 06C4: jal x1, load_input
-01C00C13 // PC 06C8: addi x24, x0, 28
-0000002B // PC 06CC: WAIT_ROW
-000C000B // PC 06D0: SCR x24
-450000EF // PC 06D4: jal x1, load_input
-00E00C13 // PC 06D8: addi x24, x0, 14
+00000013 // PC 06A8: nop
+FFF50513 // PC 06AC: addi x10, x10, -1
+FE051CE3 // PC 06B0: bne x10, x0, shape_0_prefetch_10_ib_wait_4
+00900493 // PC 06B4: addi x9, x0, 9
+00200513 // PC 06B8: addi x10, x0, 2
+5BC000EF // PC 06BC: jal x1, prefetch_weight_slice
+65460613 // PC 06C0: addi x12, x12, 1620
+09468693 // PC 06C4: addi x13, x13, 148
+FFF70713 // PC 06C8: addi x14, x14, -1
+02400493 // PC 06CC: addi x9, x0, 36
+00600513 // PC 06D0: addi x10, x0, 6
+5A4000EF // PC 06D4: jal x1, prefetch_weight_slice
+01C00C13 // PC 06D8: addi x24, x0, 28
 0000002B // PC 06DC: WAIT_ROW
 000C000B // PC 06E0: SCR x24
-000E9463 // PC 06E4: bne x29, x0, shape_0_prefetch_10_prefetch_next_channel
-00C0006F // PC 06E8: jal x0, shape_0_prefetch_10_last_row_weights
+544000EF // PC 06E4: jal x1, load_input
+00200513 // PC 06E8: addi x10, x0, 2
 
-// shape_0_prefetch_10_prefetch_next_channel:
-0A998293 // PC 06EC: addi x5, x19, 169
-434000EF // PC 06F0: jal x1, load_input
+// shape_0_prefetch_10_ib_wait_5:
+00000013 // PC 06EC: nop
+FFF50513 // PC 06F0: addi x10, x10, -1
+FE051CE3 // PC 06F4: bne x10, x0, shape_0_prefetch_10_ib_wait_5
+03F00493 // PC 06F8: addi x9, x0, 63
+00B00513 // PC 06FC: addi x10, x0, 11
+578000EF // PC 0700: jal x1, prefetch_weight_slice
+01C00C13 // PC 0704: addi x24, x0, 28
+0000002B // PC 0708: WAIT_ROW
+000C000B // PC 070C: SCR x24
+518000EF // PC 0710: jal x1, load_input
+00200513 // PC 0714: addi x10, x0, 2
 
-// shape_0_prefetch_10_last_row_weights:
-0000002B // PC 06F4: WAIT_ROW
-03100C13 // PC 06F8: addi x24, x0, 49
-41C001EF // PC 06FC: jal x3, run_slave
-0A998993 // PC 0700: addi x19, x19, 169
-02F00C13 // PC 0704: addi x24, x0, 47
-410001EF // PC 0708: jal x3, run_slave
-020F9063 // PC 070C: bne x31, x0, shape_0_prefetch_11_first_row_ready
-00098293 // PC 0710: addi x5, x19, 0
-410000EF // PC 0714: jal x1, load_input
-00300513 // PC 0718: addi x10, x0, 3
+// shape_0_prefetch_10_ib_wait_6:
+00000013 // PC 0718: nop
+FFF50513 // PC 071C: addi x10, x10, -1
+FE051CE3 // PC 0720: bne x10, x0, shape_0_prefetch_10_ib_wait_6
+00900493 // PC 0724: addi x9, x0, 9
+00200513 // PC 0728: addi x10, x0, 2
+54C000EF // PC 072C: jal x1, prefetch_weight_slice
+65460613 // PC 0730: addi x12, x12, 1620
+09468693 // PC 0734: addi x13, x13, 148
+FFF70713 // PC 0738: addi x14, x14, -1
+02400493 // PC 073C: addi x9, x0, 36
+00600513 // PC 0740: addi x10, x0, 6
+534000EF // PC 0744: jal x1, prefetch_weight_slice
+01C00C13 // PC 0748: addi x24, x0, 28
+0000002B // PC 074C: WAIT_ROW
+000C000B // PC 0750: SCR x24
+4D4000EF // PC 0754: jal x1, load_input
+00200513 // PC 0758: addi x10, x0, 2
 
-// shape_0_prefetch_11_first_dma_wait:
-00000013 // PC 071C: nop
-FFF50513 // PC 0720: addi x10, x10, -1
-FE051CE3 // PC 0724: bne x10, x0, shape_0_prefetch_11_first_dma_wait
-00100F93 // PC 0728: addi x31, x0, 1
+// shape_0_prefetch_10_ib_wait_7:
+00000013 // PC 075C: nop
+FFF50513 // PC 0760: addi x10, x10, -1
+FE051CE3 // PC 0764: bne x10, x0, shape_0_prefetch_10_ib_wait_7
+03F00493 // PC 0768: addi x9, x0, 63
+00B00513 // PC 076C: addi x10, x0, 11
+508000EF // PC 0770: jal x1, prefetch_weight_slice
+01C00C13 // PC 0774: addi x24, x0, 28
+0000002B // PC 0778: WAIT_ROW
+000C000B // PC 077C: SCR x24
+4A8000EF // PC 0780: jal x1, load_input
+00200513 // PC 0784: addi x10, x0, 2
 
-// shape_0_prefetch_11_first_row_ready:
-FFFE8E93 // PC 072C: addi x29, x29, -1
-00000C13 // PC 0730: addi x24, x0, 0
-000C000B // PC 0734: SCR x24
-3EC000EF // PC 0738: jal x1, load_input
-01C00C13 // PC 073C: addi x24, x0, 28
-0000002B // PC 0740: WAIT_ROW
-000C000B // PC 0744: SCR x24
-3DC000EF // PC 0748: jal x1, load_input
-01C00C13 // PC 074C: addi x24, x0, 28
-0000002B // PC 0750: WAIT_ROW
-000C000B // PC 0754: SCR x24
-3CC000EF // PC 0758: jal x1, load_input
-01C00C13 // PC 075C: addi x24, x0, 28
-0000002B // PC 0760: WAIT_ROW
-000C000B // PC 0764: SCR x24
-3BC000EF // PC 0768: jal x1, load_input
-01C00C13 // PC 076C: addi x24, x0, 28
-0000002B // PC 0770: WAIT_ROW
-000C000B // PC 0774: SCR x24
-3AC000EF // PC 0778: jal x1, load_input
-01C00C13 // PC 077C: addi x24, x0, 28
-0000002B // PC 0780: WAIT_ROW
-000C000B // PC 0784: SCR x24
-39C000EF // PC 0788: jal x1, load_input
-01C00C13 // PC 078C: addi x24, x0, 28
-0000002B // PC 0790: WAIT_ROW
-000C000B // PC 0794: SCR x24
-38C000EF // PC 0798: jal x1, load_input
-01C00C13 // PC 079C: addi x24, x0, 28
-0000002B // PC 07A0: WAIT_ROW
-000C000B // PC 07A4: SCR x24
-37C000EF // PC 07A8: jal x1, load_input
+// shape_0_prefetch_10_ib_wait_8:
+00000013 // PC 0788: nop
+FFF50513 // PC 078C: addi x10, x10, -1
+FE051CE3 // PC 0790: bne x10, x0, shape_0_prefetch_10_ib_wait_8
+00900493 // PC 0794: addi x9, x0, 9
+00200513 // PC 0798: addi x10, x0, 2
+4DC000EF // PC 079C: jal x1, prefetch_weight_slice
+65460613 // PC 07A0: addi x12, x12, 1620
+09468693 // PC 07A4: addi x13, x13, 148
+FFF70713 // PC 07A8: addi x14, x14, -1
 01C00C13 // PC 07AC: addi x24, x0, 28
 0000002B // PC 07B0: WAIT_ROW
 000C000B // PC 07B4: SCR x24
-36C000EF // PC 07B8: jal x1, load_input
+470000EF // PC 07B8: jal x1, load_input
 01C00C13 // PC 07BC: addi x24, x0, 28
 0000002B // PC 07C0: WAIT_ROW
 000C000B // PC 07C4: SCR x24
-35C000EF // PC 07C8: jal x1, load_input
+460000EF // PC 07C8: jal x1, load_input
 01C00C13 // PC 07CC: addi x24, x0, 28
 0000002B // PC 07D0: WAIT_ROW
 000C000B // PC 07D4: SCR x24
-34C000EF // PC 07D8: jal x1, load_input
-01C00C13 // PC 07DC: addi x24, x0, 28
+450000EF // PC 07D8: jal x1, load_input
+00E00C13 // PC 07DC: addi x24, x0, 14
 0000002B // PC 07E0: WAIT_ROW
 000C000B // PC 07E4: SCR x24
-33C000EF // PC 07E8: jal x1, load_input
-00E00C13 // PC 07EC: addi x24, x0, 14
-0000002B // PC 07F0: WAIT_ROW
-000C000B // PC 07F4: SCR x24
-000E9463 // PC 07F8: bne x29, x0, shape_0_prefetch_11_prefetch_next_channel
-00C0006F // PC 07FC: jal x0, shape_0_prefetch_11_last_row_weights
+000E9463 // PC 07E8: bne x29, x0, shape_0_prefetch_10_prefetch_next_channel
+00C0006F // PC 07EC: jal x0, shape_0_prefetch_10_last_row_weights
 
-// shape_0_prefetch_11_prefetch_next_channel:
-0A998293 // PC 0800: addi x5, x19, 169
-320000EF // PC 0804: jal x1, load_input
+// shape_0_prefetch_10_prefetch_next_channel:
+0A998293 // PC 07F0: addi x5, x19, 169
+434000EF // PC 07F4: jal x1, load_input
 
-// shape_0_prefetch_11_last_row_weights:
-0000002B // PC 0808: WAIT_ROW
-03100C13 // PC 080C: addi x24, x0, 49
-308001EF // PC 0810: jal x3, run_slave
-0A998993 // PC 0814: addi x19, x19, 169
-03200C13 // PC 0818: addi x24, x0, 50
-2FC001EF // PC 081C: jal x3, run_slave
-00020067 // PC 0820: jalr x0, 0(x4)
+// shape_0_prefetch_10_last_row_weights:
+0000002B // PC 07F8: WAIT_ROW
+03100C13 // PC 07FC: addi x24, x0, 49
+41C001EF // PC 0800: jal x3, run_slave
+0A998993 // PC 0804: addi x19, x19, 169
+02F00C13 // PC 0808: addi x24, x0, 47
+410001EF // PC 080C: jal x3, run_slave
+020F9063 // PC 0810: bne x31, x0, shape_0_prefetch_11_first_row_ready
+00098293 // PC 0814: addi x5, x19, 0
+410000EF // PC 0818: jal x1, load_input
+00300513 // PC 081C: addi x10, x0, 3
 
-// shape_0_prefetch_rows_0:
-020F9063 // PC 0824: bne x31, x0, shape_0_prefetch_rows_0_first_row_ready
-00098293 // PC 0828: addi x5, x19, 0
-2F8000EF // PC 082C: jal x1, load_input
-00300513 // PC 0830: addi x10, x0, 3
+// shape_0_prefetch_11_first_dma_wait:
+00000013 // PC 0820: nop
+FFF50513 // PC 0824: addi x10, x10, -1
+FE051CE3 // PC 0828: bne x10, x0, shape_0_prefetch_11_first_dma_wait
+00100F93 // PC 082C: addi x31, x0, 1
 
-// shape_0_prefetch_rows_0_first_dma_wait:
-00000013 // PC 0834: nop
-FFF50513 // PC 0838: addi x10, x10, -1
-FE051CE3 // PC 083C: bne x10, x0, shape_0_prefetch_rows_0_first_dma_wait
-00100F93 // PC 0840: addi x31, x0, 1
-
-// shape_0_prefetch_rows_0_first_row_ready:
-FFFE8E93 // PC 0844: addi x29, x29, -1
-00000C13 // PC 0848: addi x24, x0, 0
-000C000B // PC 084C: SCR x24
-2D4000EF // PC 0850: jal x1, load_input
-00200513 // PC 0854: addi x10, x0, 2
-
-// shape_0_prefetch_rows_0_ib_wait_0:
-00000013 // PC 0858: nop
-FFF50513 // PC 085C: addi x10, x10, -1
-FE051CE3 // PC 0860: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_0
-01B00493 // PC 0864: addi x9, x0, 27
-00500513 // PC 0868: addi x10, x0, 5
-308000EF // PC 086C: jal x1, prefetch_weight_slice
+// shape_0_prefetch_11_first_row_ready:
+FFFE8E93 // PC 0830: addi x29, x29, -1
+00000C13 // PC 0834: addi x24, x0, 0
+000C000B // PC 0838: SCR x24
+3EC000EF // PC 083C: jal x1, load_input
+01C00C13 // PC 0840: addi x24, x0, 28
+0000002B // PC 0844: WAIT_ROW
+000C000B // PC 0848: SCR x24
+3DC000EF // PC 084C: jal x1, load_input
+01C00C13 // PC 0850: addi x24, x0, 28
+0000002B // PC 0854: WAIT_ROW
+000C000B // PC 0858: SCR x24
+3CC000EF // PC 085C: jal x1, load_input
+01C00C13 // PC 0860: addi x24, x0, 28
+0000002B // PC 0864: WAIT_ROW
+000C000B // PC 0868: SCR x24
+3BC000EF // PC 086C: jal x1, load_input
 01C00C13 // PC 0870: addi x24, x0, 28
 0000002B // PC 0874: WAIT_ROW
 000C000B // PC 0878: SCR x24
-2A8000EF // PC 087C: jal x1, load_input
-00200513 // PC 0880: addi x10, x0, 2
-
-// shape_0_prefetch_rows_0_ib_wait_1:
-00000013 // PC 0884: nop
-FFF50513 // PC 0888: addi x10, x10, -1
-FE051CE3 // PC 088C: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_1
-03F00493 // PC 0890: addi x9, x0, 63
-00B00513 // PC 0894: addi x10, x0, 11
-2DC000EF // PC 0898: jal x1, prefetch_weight_slice
-01C00C13 // PC 089C: addi x24, x0, 28
-0000002B // PC 08A0: WAIT_ROW
-000C000B // PC 08A4: SCR x24
-27C000EF // PC 08A8: jal x1, load_input
-00200513 // PC 08AC: addi x10, x0, 2
-
-// shape_0_prefetch_rows_0_ib_wait_2:
-00000013 // PC 08B0: nop
-FFF50513 // PC 08B4: addi x10, x10, -1
-FE051CE3 // PC 08B8: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_2
-01200493 // PC 08BC: addi x9, x0, 18
-00300513 // PC 08C0: addi x10, x0, 3
-2B0000EF // PC 08C4: jal x1, prefetch_weight_slice
-65460613 // PC 08C8: addi x12, x12, 1620
-09468693 // PC 08CC: addi x13, x13, 148
-FFF70713 // PC 08D0: addi x14, x14, -1
-02400493 // PC 08D4: addi x9, x0, 36
-00600513 // PC 08D8: addi x10, x0, 6
-298000EF // PC 08DC: jal x1, prefetch_weight_slice
+3AC000EF // PC 087C: jal x1, load_input
+01C00C13 // PC 0880: addi x24, x0, 28
+0000002B // PC 0884: WAIT_ROW
+000C000B // PC 0888: SCR x24
+39C000EF // PC 088C: jal x1, load_input
+01C00C13 // PC 0890: addi x24, x0, 28
+0000002B // PC 0894: WAIT_ROW
+000C000B // PC 0898: SCR x24
+38C000EF // PC 089C: jal x1, load_input
+01C00C13 // PC 08A0: addi x24, x0, 28
+0000002B // PC 08A4: WAIT_ROW
+000C000B // PC 08A8: SCR x24
+37C000EF // PC 08AC: jal x1, load_input
+01C00C13 // PC 08B0: addi x24, x0, 28
+0000002B // PC 08B4: WAIT_ROW
+000C000B // PC 08B8: SCR x24
+36C000EF // PC 08BC: jal x1, load_input
+01C00C13 // PC 08C0: addi x24, x0, 28
+0000002B // PC 08C4: WAIT_ROW
+000C000B // PC 08C8: SCR x24
+35C000EF // PC 08CC: jal x1, load_input
+01C00C13 // PC 08D0: addi x24, x0, 28
+0000002B // PC 08D4: WAIT_ROW
+000C000B // PC 08D8: SCR x24
+34C000EF // PC 08DC: jal x1, load_input
 01C00C13 // PC 08E0: addi x24, x0, 28
 0000002B // PC 08E4: WAIT_ROW
 000C000B // PC 08E8: SCR x24
-238000EF // PC 08EC: jal x1, load_input
-00200513 // PC 08F0: addi x10, x0, 2
+33C000EF // PC 08EC: jal x1, load_input
+00E00C13 // PC 08F0: addi x24, x0, 14
+0000002B // PC 08F4: WAIT_ROW
+000C000B // PC 08F8: SCR x24
+000E9463 // PC 08FC: bne x29, x0, shape_0_prefetch_11_prefetch_next_channel
+00C0006F // PC 0900: jal x0, shape_0_prefetch_11_last_row_weights
+
+// shape_0_prefetch_11_prefetch_next_channel:
+0A998293 // PC 0904: addi x5, x19, 169
+320000EF // PC 0908: jal x1, load_input
+
+// shape_0_prefetch_11_last_row_weights:
+0000002B // PC 090C: WAIT_ROW
+03100C13 // PC 0910: addi x24, x0, 49
+308001EF // PC 0914: jal x3, run_slave
+0A998993 // PC 0918: addi x19, x19, 169
+03200C13 // PC 091C: addi x24, x0, 50
+2FC001EF // PC 0920: jal x3, run_slave
+00020067 // PC 0924: jalr x0, 0(x4)
+
+// shape_0_prefetch_rows_0:
+020F9063 // PC 0928: bne x31, x0, shape_0_prefetch_rows_0_first_row_ready
+00098293 // PC 092C: addi x5, x19, 0
+2F8000EF // PC 0930: jal x1, load_input
+00300513 // PC 0934: addi x10, x0, 3
+
+// shape_0_prefetch_rows_0_first_dma_wait:
+00000013 // PC 0938: nop
+FFF50513 // PC 093C: addi x10, x10, -1
+FE051CE3 // PC 0940: bne x10, x0, shape_0_prefetch_rows_0_first_dma_wait
+00100F93 // PC 0944: addi x31, x0, 1
+
+// shape_0_prefetch_rows_0_first_row_ready:
+FFFE8E93 // PC 0948: addi x29, x29, -1
+00000C13 // PC 094C: addi x24, x0, 0
+000C000B // PC 0950: SCR x24
+2D4000EF // PC 0954: jal x1, load_input
+00200513 // PC 0958: addi x10, x0, 2
+
+// shape_0_prefetch_rows_0_ib_wait_0:
+00000013 // PC 095C: nop
+FFF50513 // PC 0960: addi x10, x10, -1
+FE051CE3 // PC 0964: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_0
+01B00493 // PC 0968: addi x9, x0, 27
+00500513 // PC 096C: addi x10, x0, 5
+308000EF // PC 0970: jal x1, prefetch_weight_slice
+01C00C13 // PC 0974: addi x24, x0, 28
+0000002B // PC 0978: WAIT_ROW
+000C000B // PC 097C: SCR x24
+2A8000EF // PC 0980: jal x1, load_input
+00200513 // PC 0984: addi x10, x0, 2
+
+// shape_0_prefetch_rows_0_ib_wait_1:
+00000013 // PC 0988: nop
+FFF50513 // PC 098C: addi x10, x10, -1
+FE051CE3 // PC 0990: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_1
+03F00493 // PC 0994: addi x9, x0, 63
+00B00513 // PC 0998: addi x10, x0, 11
+2DC000EF // PC 099C: jal x1, prefetch_weight_slice
+01C00C13 // PC 09A0: addi x24, x0, 28
+0000002B // PC 09A4: WAIT_ROW
+000C000B // PC 09A8: SCR x24
+27C000EF // PC 09AC: jal x1, load_input
+00200513 // PC 09B0: addi x10, x0, 2
+
+// shape_0_prefetch_rows_0_ib_wait_2:
+00000013 // PC 09B4: nop
+FFF50513 // PC 09B8: addi x10, x10, -1
+FE051CE3 // PC 09BC: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_2
+01200493 // PC 09C0: addi x9, x0, 18
+00300513 // PC 09C4: addi x10, x0, 3
+2B0000EF // PC 09C8: jal x1, prefetch_weight_slice
+65460613 // PC 09CC: addi x12, x12, 1620
+09468693 // PC 09D0: addi x13, x13, 148
+FFF70713 // PC 09D4: addi x14, x14, -1
+02400493 // PC 09D8: addi x9, x0, 36
+00600513 // PC 09DC: addi x10, x0, 6
+298000EF // PC 09E0: jal x1, prefetch_weight_slice
+01C00C13 // PC 09E4: addi x24, x0, 28
+0000002B // PC 09E8: WAIT_ROW
+000C000B // PC 09EC: SCR x24
+238000EF // PC 09F0: jal x1, load_input
+00200513 // PC 09F4: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_3:
-00000013 // PC 08F4: nop
-FFF50513 // PC 08F8: addi x10, x10, -1
-FE051CE3 // PC 08FC: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_3
-03F00493 // PC 0900: addi x9, x0, 63
-00B00513 // PC 0904: addi x10, x0, 11
-26C000EF // PC 0908: jal x1, prefetch_weight_slice
-01C00C13 // PC 090C: addi x24, x0, 28
-0000002B // PC 0910: WAIT_ROW
-000C000B // PC 0914: SCR x24
-20C000EF // PC 0918: jal x1, load_input
-00200513 // PC 091C: addi x10, x0, 2
+00000013 // PC 09F8: nop
+FFF50513 // PC 09FC: addi x10, x10, -1
+FE051CE3 // PC 0A00: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_3
+03F00493 // PC 0A04: addi x9, x0, 63
+00B00513 // PC 0A08: addi x10, x0, 11
+26C000EF // PC 0A0C: jal x1, prefetch_weight_slice
+01C00C13 // PC 0A10: addi x24, x0, 28
+0000002B // PC 0A14: WAIT_ROW
+000C000B // PC 0A18: SCR x24
+20C000EF // PC 0A1C: jal x1, load_input
+00200513 // PC 0A20: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_4:
-00000013 // PC 0920: nop
-FFF50513 // PC 0924: addi x10, x10, -1
-FE051CE3 // PC 0928: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_4
-00900493 // PC 092C: addi x9, x0, 9
-00200513 // PC 0930: addi x10, x0, 2
-240000EF // PC 0934: jal x1, prefetch_weight_slice
-65460613 // PC 0938: addi x12, x12, 1620
-09468693 // PC 093C: addi x13, x13, 148
-FFF70713 // PC 0940: addi x14, x14, -1
-02400493 // PC 0944: addi x9, x0, 36
-00600513 // PC 0948: addi x10, x0, 6
-228000EF // PC 094C: jal x1, prefetch_weight_slice
-01C00C13 // PC 0950: addi x24, x0, 28
-0000002B // PC 0954: WAIT_ROW
-000C000B // PC 0958: SCR x24
-1C8000EF // PC 095C: jal x1, load_input
-00200513 // PC 0960: addi x10, x0, 2
+00000013 // PC 0A24: nop
+FFF50513 // PC 0A28: addi x10, x10, -1
+FE051CE3 // PC 0A2C: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_4
+00900493 // PC 0A30: addi x9, x0, 9
+00200513 // PC 0A34: addi x10, x0, 2
+240000EF // PC 0A38: jal x1, prefetch_weight_slice
+65460613 // PC 0A3C: addi x12, x12, 1620
+09468693 // PC 0A40: addi x13, x13, 148
+FFF70713 // PC 0A44: addi x14, x14, -1
+02400493 // PC 0A48: addi x9, x0, 36
+00600513 // PC 0A4C: addi x10, x0, 6
+228000EF // PC 0A50: jal x1, prefetch_weight_slice
+01C00C13 // PC 0A54: addi x24, x0, 28
+0000002B // PC 0A58: WAIT_ROW
+000C000B // PC 0A5C: SCR x24
+1C8000EF // PC 0A60: jal x1, load_input
+00200513 // PC 0A64: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_5:
-00000013 // PC 0964: nop
-FFF50513 // PC 0968: addi x10, x10, -1
-FE051CE3 // PC 096C: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_5
-03F00493 // PC 0970: addi x9, x0, 63
-00B00513 // PC 0974: addi x10, x0, 11
-1FC000EF // PC 0978: jal x1, prefetch_weight_slice
-01C00C13 // PC 097C: addi x24, x0, 28
-0000002B // PC 0980: WAIT_ROW
-000C000B // PC 0984: SCR x24
-19C000EF // PC 0988: jal x1, load_input
-00200513 // PC 098C: addi x10, x0, 2
+00000013 // PC 0A68: nop
+FFF50513 // PC 0A6C: addi x10, x10, -1
+FE051CE3 // PC 0A70: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_5
+03F00493 // PC 0A74: addi x9, x0, 63
+00B00513 // PC 0A78: addi x10, x0, 11
+1FC000EF // PC 0A7C: jal x1, prefetch_weight_slice
+01C00C13 // PC 0A80: addi x24, x0, 28
+0000002B // PC 0A84: WAIT_ROW
+000C000B // PC 0A88: SCR x24
+19C000EF // PC 0A8C: jal x1, load_input
+00200513 // PC 0A90: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_6:
-00000013 // PC 0990: nop
-FFF50513 // PC 0994: addi x10, x10, -1
-FE051CE3 // PC 0998: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_6
-00900493 // PC 099C: addi x9, x0, 9
-00200513 // PC 09A0: addi x10, x0, 2
-1D0000EF // PC 09A4: jal x1, prefetch_weight_slice
-65460613 // PC 09A8: addi x12, x12, 1620
-09468693 // PC 09AC: addi x13, x13, 148
-FFF70713 // PC 09B0: addi x14, x14, -1
-02400493 // PC 09B4: addi x9, x0, 36
-00600513 // PC 09B8: addi x10, x0, 6
-1B8000EF // PC 09BC: jal x1, prefetch_weight_slice
-01C00C13 // PC 09C0: addi x24, x0, 28
-0000002B // PC 09C4: WAIT_ROW
-000C000B // PC 09C8: SCR x24
-158000EF // PC 09CC: jal x1, load_input
-00200513 // PC 09D0: addi x10, x0, 2
+00000013 // PC 0A94: nop
+FFF50513 // PC 0A98: addi x10, x10, -1
+FE051CE3 // PC 0A9C: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_6
+00900493 // PC 0AA0: addi x9, x0, 9
+00200513 // PC 0AA4: addi x10, x0, 2
+1D0000EF // PC 0AA8: jal x1, prefetch_weight_slice
+65460613 // PC 0AAC: addi x12, x12, 1620
+09468693 // PC 0AB0: addi x13, x13, 148
+FFF70713 // PC 0AB4: addi x14, x14, -1
+02400493 // PC 0AB8: addi x9, x0, 36
+00600513 // PC 0ABC: addi x10, x0, 6
+1B8000EF // PC 0AC0: jal x1, prefetch_weight_slice
+01C00C13 // PC 0AC4: addi x24, x0, 28
+0000002B // PC 0AC8: WAIT_ROW
+000C000B // PC 0ACC: SCR x24
+158000EF // PC 0AD0: jal x1, load_input
+00200513 // PC 0AD4: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_7:
-00000013 // PC 09D4: nop
-FFF50513 // PC 09D8: addi x10, x10, -1
-FE051CE3 // PC 09DC: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_7
-03F00493 // PC 09E0: addi x9, x0, 63
-00B00513 // PC 09E4: addi x10, x0, 11
-18C000EF // PC 09E8: jal x1, prefetch_weight_slice
-01C00C13 // PC 09EC: addi x24, x0, 28
-0000002B // PC 09F0: WAIT_ROW
-000C000B // PC 09F4: SCR x24
-12C000EF // PC 09F8: jal x1, load_input
-00200513 // PC 09FC: addi x10, x0, 2
+00000013 // PC 0AD8: nop
+FFF50513 // PC 0ADC: addi x10, x10, -1
+FE051CE3 // PC 0AE0: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_7
+03F00493 // PC 0AE4: addi x9, x0, 63
+00B00513 // PC 0AE8: addi x10, x0, 11
+18C000EF // PC 0AEC: jal x1, prefetch_weight_slice
+01C00C13 // PC 0AF0: addi x24, x0, 28
+0000002B // PC 0AF4: WAIT_ROW
+000C000B // PC 0AF8: SCR x24
+12C000EF // PC 0AFC: jal x1, load_input
+00200513 // PC 0B00: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_8:
-00000013 // PC 0A00: nop
-FFF50513 // PC 0A04: addi x10, x10, -1
-FE051CE3 // PC 0A08: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_8
-00900493 // PC 0A0C: addi x9, x0, 9
-00200513 // PC 0A10: addi x10, x0, 2
-160000EF // PC 0A14: jal x1, prefetch_weight_slice
-65460613 // PC 0A18: addi x12, x12, 1620
-09468693 // PC 0A1C: addi x13, x13, 148
-FFF70713 // PC 0A20: addi x14, x14, -1
-02400493 // PC 0A24: addi x9, x0, 36
-00600513 // PC 0A28: addi x10, x0, 6
-148000EF // PC 0A2C: jal x1, prefetch_weight_slice
-01C00C13 // PC 0A30: addi x24, x0, 28
-0000002B // PC 0A34: WAIT_ROW
-000C000B // PC 0A38: SCR x24
-0E8000EF // PC 0A3C: jal x1, load_input
-00200513 // PC 0A40: addi x10, x0, 2
+00000013 // PC 0B04: nop
+FFF50513 // PC 0B08: addi x10, x10, -1
+FE051CE3 // PC 0B0C: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_8
+00900493 // PC 0B10: addi x9, x0, 9
+00200513 // PC 0B14: addi x10, x0, 2
+160000EF // PC 0B18: jal x1, prefetch_weight_slice
+65460613 // PC 0B1C: addi x12, x12, 1620
+09468693 // PC 0B20: addi x13, x13, 148
+FFF70713 // PC 0B24: addi x14, x14, -1
+02400493 // PC 0B28: addi x9, x0, 36
+00600513 // PC 0B2C: addi x10, x0, 6
+148000EF // PC 0B30: jal x1, prefetch_weight_slice
+01C00C13 // PC 0B34: addi x24, x0, 28
+0000002B // PC 0B38: WAIT_ROW
+000C000B // PC 0B3C: SCR x24
+0E8000EF // PC 0B40: jal x1, load_input
+00200513 // PC 0B44: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_9:
-00000013 // PC 0A44: nop
-FFF50513 // PC 0A48: addi x10, x10, -1
-FE051CE3 // PC 0A4C: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_9
-03F00493 // PC 0A50: addi x9, x0, 63
-00B00513 // PC 0A54: addi x10, x0, 11
-11C000EF // PC 0A58: jal x1, prefetch_weight_slice
-01C00C13 // PC 0A5C: addi x24, x0, 28
-0000002B // PC 0A60: WAIT_ROW
-000C000B // PC 0A64: SCR x24
-0BC000EF // PC 0A68: jal x1, load_input
-00200513 // PC 0A6C: addi x10, x0, 2
+00000013 // PC 0B48: nop
+FFF50513 // PC 0B4C: addi x10, x10, -1
+FE051CE3 // PC 0B50: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_9
+03F00493 // PC 0B54: addi x9, x0, 63
+00B00513 // PC 0B58: addi x10, x0, 11
+11C000EF // PC 0B5C: jal x1, prefetch_weight_slice
+01C00C13 // PC 0B60: addi x24, x0, 28
+0000002B // PC 0B64: WAIT_ROW
+000C000B // PC 0B68: SCR x24
+0BC000EF // PC 0B6C: jal x1, load_input
+00200513 // PC 0B70: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_10:
-00000013 // PC 0A70: nop
-FFF50513 // PC 0A74: addi x10, x10, -1
-FE051CE3 // PC 0A78: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_10
-00900493 // PC 0A7C: addi x9, x0, 9
-00200513 // PC 0A80: addi x10, x0, 2
-0F0000EF // PC 0A84: jal x1, prefetch_weight_slice
-65460613 // PC 0A88: addi x12, x12, 1620
-09468693 // PC 0A8C: addi x13, x13, 148
-FFF70713 // PC 0A90: addi x14, x14, -1
-02400493 // PC 0A94: addi x9, x0, 36
-00600513 // PC 0A98: addi x10, x0, 6
-0D8000EF // PC 0A9C: jal x1, prefetch_weight_slice
-01C00C13 // PC 0AA0: addi x24, x0, 28
-0000002B // PC 0AA4: WAIT_ROW
-000C000B // PC 0AA8: SCR x24
-078000EF // PC 0AAC: jal x1, load_input
-00200513 // PC 0AB0: addi x10, x0, 2
+00000013 // PC 0B74: nop
+FFF50513 // PC 0B78: addi x10, x10, -1
+FE051CE3 // PC 0B7C: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_10
+00900493 // PC 0B80: addi x9, x0, 9
+00200513 // PC 0B84: addi x10, x0, 2
+0F0000EF // PC 0B88: jal x1, prefetch_weight_slice
+65460613 // PC 0B8C: addi x12, x12, 1620
+09468693 // PC 0B90: addi x13, x13, 148
+FFF70713 // PC 0B94: addi x14, x14, -1
+02400493 // PC 0B98: addi x9, x0, 36
+00600513 // PC 0B9C: addi x10, x0, 6
+0D8000EF // PC 0BA0: jal x1, prefetch_weight_slice
+01C00C13 // PC 0BA4: addi x24, x0, 28
+0000002B // PC 0BA8: WAIT_ROW
+000C000B // PC 0BAC: SCR x24
+078000EF // PC 0BB0: jal x1, load_input
+00200513 // PC 0BB4: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_ib_wait_11:
-00000013 // PC 0AB4: nop
-FFF50513 // PC 0AB8: addi x10, x10, -1
-FE051CE3 // PC 0ABC: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_11
-03F00493 // PC 0AC0: addi x9, x0, 63
-00B00513 // PC 0AC4: addi x10, x0, 11
-0AC000EF // PC 0AC8: jal x1, prefetch_weight_slice
-00E00C13 // PC 0ACC: addi x24, x0, 14
-0000002B // PC 0AD0: WAIT_ROW
-000C000B // PC 0AD4: SCR x24
-000E9463 // PC 0AD8: bne x29, x0, shape_0_prefetch_rows_0_prefetch_next_channel
-01C0006F // PC 0ADC: jal x0, shape_0_prefetch_rows_0_last_row_weights
+00000013 // PC 0BB8: nop
+FFF50513 // PC 0BBC: addi x10, x10, -1
+FE051CE3 // PC 0BC0: bne x10, x0, shape_0_prefetch_rows_0_ib_wait_11
+03F00493 // PC 0BC4: addi x9, x0, 63
+00B00513 // PC 0BC8: addi x10, x0, 11
+0AC000EF // PC 0BCC: jal x1, prefetch_weight_slice
+00E00C13 // PC 0BD0: addi x24, x0, 14
+0000002B // PC 0BD4: WAIT_ROW
+000C000B // PC 0BD8: SCR x24
+000E9463 // PC 0BDC: bne x29, x0, shape_0_prefetch_rows_0_prefetch_next_channel
+01C0006F // PC 0BE0: jal x0, shape_0_prefetch_rows_0_last_row_weights
 
 // shape_0_prefetch_rows_0_prefetch_next_channel:
-0A998293 // PC 0AE0: addi x5, x19, 169
-040000EF // PC 0AE4: jal x1, load_input
-00200513 // PC 0AE8: addi x10, x0, 2
+0A998293 // PC 0BE4: addi x5, x19, 169
+040000EF // PC 0BE8: jal x1, load_input
+00200513 // PC 0BEC: addi x10, x0, 2
 
 // shape_0_prefetch_rows_0_next_channel_ib_wait:
-00000013 // PC 0AEC: nop
-FFF50513 // PC 0AF0: addi x10, x10, -1
-FE051CE3 // PC 0AF4: bne x10, x0, shape_0_prefetch_rows_0_next_channel_ib_wait
+00000013 // PC 0BF0: nop
+FFF50513 // PC 0BF4: addi x10, x10, -1
+FE051CE3 // PC 0BF8: bne x10, x0, shape_0_prefetch_rows_0_next_channel_ib_wait
 
 // shape_0_prefetch_rows_0_last_row_weights:
-00900493 // PC 0AF8: addi x9, x0, 9
-00200513 // PC 0AFC: addi x10, x0, 2
-074000EF // PC 0B00: jal x1, prefetch_weight_slice
-65460613 // PC 0B04: addi x12, x12, 1620
-09468693 // PC 0B08: addi x13, x13, 148
-FFF70713 // PC 0B0C: addi x14, x14, -1
-0000002B // PC 0B10: WAIT_ROW
-000F0067 // PC 0B14: jalr x0, 0(x30)
+00900493 // PC 0BFC: addi x9, x0, 9
+00200513 // PC 0C00: addi x10, x0, 2
+074000EF // PC 0C04: jal x1, prefetch_weight_slice
+65460613 // PC 0C08: addi x12, x12, 1620
+09468693 // PC 0C0C: addi x13, x13, 148
+FFF70713 // PC 0C10: addi x14, x14, -1
+0000002B // PC 0C14: WAIT_ROW
+000F0067 // PC 0C18: jalr x0, 0(x30)
 
 // run_slave:
-000C000B // PC 0B18: SCR x24
-0000102B // PC 0B1C: WAIT_DONE
-00018067 // PC 0B20: jalr x0, 0(x3)
+000C000B // PC 0C1C: SCR x24
+0000102B // PC 0C20: WAIT_DONE
+00018067 // PC 0C24: jalr x0, 0(x3)
 
 // load_input:
-00028078 // PC 0B24: DMA_CONFIG dma0, 0x00, x5
-00430078 // PC 0B28: DMA_CONFIG dma0, 0x04, x6
-00838078 // PC 0B2C: DMA_CONFIG dma0, 0x08, x7
-00C40078 // PC 0B30: DMA_CONFIG dma0, 0x0c, x8
-00D28293 // PC 0B34: addi x5, x5, 13
-40034313 // PC 0B38: xori x6, x6, 1024
-00008067 // PC 0B3C: jalr x0, 0(x1)
+00028078 // PC 0C28: DMA_CONFIG dma0, 0x00, x5
+00430078 // PC 0C2C: DMA_CONFIG dma0, 0x04, x6
+00838078 // PC 0C30: DMA_CONFIG dma0, 0x08, x7
+00C40078 // PC 0C34: DMA_CONFIG dma0, 0x0c, x8
+00D28293 // PC 0C38: addi x5, x5, 13
+40034313 // PC 0C3C: xori x6, x6, 1024
+00008067 // PC 0C40: jalr x0, 0(x1)
 
 // load_weights:
-00060078 // PC 0B40: DMA_CONFIG dma0, 0x00, x12
-00468078 // PC 0B44: DMA_CONFIG dma0, 0x04, x13
-00858078 // PC 0B48: DMA_CONFIG dma0, 0x08, x11
-00C40078 // PC 0B4C: DMA_CONFIG dma0, 0x0c, x8
-01300513 // PC 0B50: addi x10, x0, 19
+00060078 // PC 0C44: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 0C48: DMA_CONFIG dma0, 0x04, x13
+00858078 // PC 0C4C: DMA_CONFIG dma0, 0x08, x11
+00C40078 // PC 0C50: DMA_CONFIG dma0, 0x0c, x8
+01300513 // PC 0C54: addi x10, x0, 19
 
 // weight_dma_wait:
-00000013 // PC 0B54: nop
-FFF50513 // PC 0B58: addi x10, x10, -1
-FE051CE3 // PC 0B5C: bne x10, x0, weight_dma_wait
-6C060613 // PC 0B60: addi x12, x12, 1728
-10068693 // PC 0B64: addi x13, x13, 256
-FFF70713 // PC 0B68: addi x14, x14, -1
-FC071AE3 // PC 0B6C: bne x14, x0, load_weights
-00008067 // PC 0B70: jalr x0, 0(x1)
+00000013 // PC 0C58: nop
+FFF50513 // PC 0C5C: addi x10, x10, -1
+FE051CE3 // PC 0C60: bne x10, x0, weight_dma_wait
+6C060613 // PC 0C64: addi x12, x12, 1728
+10068693 // PC 0C68: addi x13, x13, 256
+FFF70713 // PC 0C6C: addi x14, x14, -1
+FC071AE3 // PC 0C70: bne x14, x0, load_weights
+00008067 // PC 0C74: jalr x0, 0(x1)
 
 // prefetch_weight_slice:
-00060078 // PC 0B74: DMA_CONFIG dma0, 0x00, x12
-00468078 // PC 0B78: DMA_CONFIG dma0, 0x04, x13
-00848078 // PC 0B7C: DMA_CONFIG dma0, 0x08, x9
-00C40078 // PC 0B80: DMA_CONFIG dma0, 0x0c, x8
+00060078 // PC 0C78: DMA_CONFIG dma0, 0x00, x12
+00468078 // PC 0C7C: DMA_CONFIG dma0, 0x04, x13
+00848078 // PC 0C80: DMA_CONFIG dma0, 0x08, x9
+00C40078 // PC 0C84: DMA_CONFIG dma0, 0x0c, x8
 
 // prefetch_weight_wait:
-00000013 // PC 0B84: nop
-FFF50513 // PC 0B88: addi x10, x10, -1
-FE051CE3 // PC 0B8C: bne x10, x0, prefetch_weight_wait
-00960633 // PC 0B90: add x12, x12, x9
-009686B3 // PC 0B94: add x13, x13, x9
-00008067 // PC 0B98: jalr x0, 0(x1)
+00000013 // PC 0C88: nop
+FFF50513 // PC 0C8C: addi x10, x10, -1
+FE051CE3 // PC 0C90: bne x10, x0, prefetch_weight_wait
+00960633 // PC 0C94: add x12, x12, x9
+009686B3 // PC 0C98: add x13, x13, x9
+00008067 // PC 0C9C: jalr x0, 0(x1)
 
 // store_tile:
-000C000B // PC 0B9C: SCR x24
-0000102B // PC 0BA0: WAIT_DONE
-00081078 // PC 0BA4: DMA_CONFIG dma1, 0x00, x16
-00489078 // PC 0BA8: DMA_CONFIG dma1, 0x04, x17
-00891078 // PC 0BAC: DMA_CONFIG dma1, 0x08, x18
-00C41078 // PC 0BB0: DMA_CONFIG dma1, 0x0c, x8
-18088893 // PC 0BB4: addi x17, x17, 384
-01280833 // PC 0BB8: add x16, x16, x18
-3FF87813 // PC 0BBC: andi x16, x16, 1023
-400E4E13 // PC 0BC0: xori x28, x28, 1024
-01C80833 // PC 0BC4: add x16, x16, x28
-FFFB0B13 // PC 0BC8: addi x22, x22, -1
-FC0B18E3 // PC 0BCC: bne x22, x0, store_tile
-000E8067 // PC 0BD0: jalr x0, 0(x29)
+000C000B // PC 0CA0: SCR x24
+0000102B // PC 0CA4: WAIT_DONE
+00081078 // PC 0CA8: DMA_CONFIG dma1, 0x00, x16
+00489078 // PC 0CAC: DMA_CONFIG dma1, 0x04, x17
+00891078 // PC 0CB0: DMA_CONFIG dma1, 0x08, x18
+00C41078 // PC 0CB4: DMA_CONFIG dma1, 0x0c, x8
+18088893 // PC 0CB8: addi x17, x17, 384
+01280833 // PC 0CBC: add x16, x16, x18
+3FF87813 // PC 0CC0: andi x16, x16, 1023
+400E4E13 // PC 0CC4: xori x28, x28, 1024
+01C80833 // PC 0CC8: add x16, x16, x28
+FFFB0B13 // PC 0CCC: addi x22, x22, -1
+FC0B18E3 // PC 0CD0: bne x22, x0, store_tile
+000E8067 // PC 0CD4: jalr x0, 0(x29)

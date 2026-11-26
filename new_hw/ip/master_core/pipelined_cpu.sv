@@ -34,6 +34,10 @@ import riscv_pkg::*;
  * @param o_slave_pc       Forwarded rs1 slave PC, valid with o_slave_start
  * @param i_slave_row_done One-cycle row-completion event in the same clock domain
  * @param i_slave_done     Sticky slave completion for WAIT_DONE
+ * @param i_vsync          Column barrier release
+ * @param i_hsync          Row barrier release
+ * @param o_vsync          This master has arrived at the column barrier
+ * @param o_hsync          This master has arrived at the row barrier
  */
 module PipelinedCPU (
     input  logic             clk,
@@ -54,7 +58,11 @@ module PipelinedCPU (
     output logic             o_wen_dma0,
     output logic             o_wen_dma1,
     output logic             o_slave_start,
-    output logic [XLEN-1:0]  o_slave_pc
+    output logic [XLEN-1:0]  o_slave_pc,
+    input  logic             i_vsync,
+    input  logic             i_hsync,
+    output logic             o_vsync,
+    output logic             o_hsync
 );
     // ------------------------------------------- //
     // -------- Pipeline Register Widths --------- //
@@ -110,6 +118,8 @@ module PipelinedCPU (
     logic            w_id_slave_start;
     logic            w_id_wait_row;
     logic            w_id_wait_done;
+    logic            w_id_vsync;
+    logic            w_id_hsync;
 
     // ID/EX Register Signals
     logic [XLEN-1:0] id_ex_pc, id_ex_pc_plus_4;
@@ -169,12 +179,12 @@ module PipelinedCPU (
     logic            w_row_done_available;
     logic            w_wait_row_stall;
     logic            w_wait_done_stall;
-    logic            w_slave_wait_stall;
+    logic            w_wait_stall;
     logic            w_consume_row_done;
 
     assign branch_taken_ex = branch_taken | id_ex_jalr;
 
-    // Slave waits stay in ID while older EX/MEM/WB instructions drain. Insert
+    // Waits stay in ID while older EX/MEM/WB instructions drain. Insert
     // EX bubbles rather than holding an instruction that could repeat a DMA
     // write, SCR pulse, store, or register write. A taken older branch kills
     // a wrong-path wait without consuming its event.
@@ -188,10 +198,16 @@ module PipelinedCPU (
                                !branch_taken_ex && !rst;
     assign w_consume_row_done = w_id_wait_row && w_row_done_available &&
                                 !w_hazard_stall_id && !branch_taken_ex && !rst;
-    assign w_slave_wait_stall = w_wait_row_stall || w_wait_done_stall;
-    assign stall_if = w_hazard_stall_if || w_slave_wait_stall;
-    assign stall_id = w_hazard_stall_id || w_slave_wait_stall;
-    assign flush_ex = w_hazard_flush_ex || w_slave_wait_stall;
+
+    // The group release is the AND of its members' arrival outputs. Each
+    // arrival depends on this core's decode and is qualified against a flush.
+    assign o_vsync = w_id_vsync && !branch_taken_ex && !rst;
+    assign o_hsync = w_id_hsync && !branch_taken_ex && !rst;
+    assign w_wait_stall = w_wait_row_stall || w_wait_done_stall ||
+                          (o_vsync && !i_vsync) || (o_hsync && !i_hsync);
+    assign stall_if = w_hazard_stall_if || w_wait_stall;
+    assign stall_id = w_hazard_stall_id || w_wait_stall;
+    assign flush_ex = w_hazard_flush_ex || w_wait_stall;
 
     // One pending event, cleared by reset or a new SCR. A live event can be
     // consumed directly. If an older pending event is consumed as a new event
@@ -286,7 +302,9 @@ module PipelinedCPU (
         .o_wen_dma1(w_id_wen_dma1),
         .o_slave_start(w_id_slave_start),
         .o_wait_row(w_id_wait_row),
-        .o_wait_done(w_id_wait_done)
+        .o_wait_done(w_id_wait_done),
+        .o_vsync(w_id_vsync),
+        .o_hsync(w_id_hsync)
     );
 
     HazardUnit hazard_unit_inst (

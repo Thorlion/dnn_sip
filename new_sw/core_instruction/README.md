@@ -39,7 +39,8 @@ With both images, preload signed Q8.8 input and weights at the configured
 OM bases, plus `0000` at the zero base. Load the images into the master and
 slave IMEMs and start from reset. The example input and weight bases match
 `single_system_tb`. Set `IMAGE_WORDS`, `WEIGHT_WORDS`, `OM_DEPTH`, and the
-run limit for the workload. The master writes raw dot products to OM at
+run limit for the workload. Set `CONV1_BIAS_FILE=""` to use the generic
+compiler's zero bias operand. The master writes the ReLU of each dot product to OM at
 `output + (y*output_width + x)*filters + filter`.
 
 The general schedule holds one output row per filter batch in OSP. It

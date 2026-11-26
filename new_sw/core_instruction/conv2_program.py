@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from conv1_full_program import (
-    LANES, OB_BASE, OSP_WORDS, SCR_X24, SYSTEM, WAIT_DONE, WAIT_ROW,
-    MasterProgram, emit_pixel_packer, emit_pixel_store_loop,
+    BSP_BASE, LANES, OB_BASE, OSP_WORDS, SCR_X24, SYSTEM, WAIT_DONE, WAIT_ROW,
+    MasterProgram, emit_bias_load, emit_pixel_packer, emit_pixel_store_loop,
 )
 from conv_schedule import KSP_BUFFER_BASES, KSP_LANE_STRIDE, KSP_WORDS, fit_weight_burst, output_tile_rows
 from core_compiler import FIELDS, IMEM_DEPTH, encode_instruction, memory_image, write_image
@@ -27,7 +27,7 @@ class Layer:
     groups: int
     ksp_channels: int
     output_base: int
-    zero_bias_base: int | None = None
+    bias_base: int | None = None
 
     @property
     def batches(self):
@@ -250,7 +250,7 @@ def slave_program(width, tile_rows, layer=CONV2, *, paired=False, pool=False):
     if paired:
         entry("prepare_output_second")
         finish(**{"OSP clear": 1, "OSP delta": width*tile_rows - 1, "Load BSP": 1})
-    emit_pixel_packer(entry, emit, finish, LANES, step=pack_step)
+    emit_pixel_packer(entry, emit, finish, LANES, step=pack_step, load_bias=not paired)
 
     if len(instructions) > IMEM_DEPTH:
         raise ValueError("Slave program exceeds IMEM depth")
@@ -272,9 +272,9 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
     ib_wait_iterations = max(1, (size + 2)//6)
     filters_per_group = layer.filters // layer.groups
     filter_words = channels_per_group*layer.kernel**2
-    zero_bias_base = layer.zero_bias_base
-    if zero_bias_base is None:
-        zero_bias_base = WEIGHT_BASE + layer.filters*filter_words
+    bias_base = layer.bias_base
+    if bias_base is None:
+        bias_base = WEIGHT_BASE + layer.filters*filter_words
 
     def run_slave(name):
         p.load(24, entries[name])
@@ -368,9 +368,10 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
         p.load(31, second_input_base - INPUT_BASE)
     if filter_words > 2047:
         p.load(25, filter_words)
-    p.load(12, zero_bias_base)
-    p.load(13, 0x20000)
-    p.dma(0, 12, 13, 8)
+    if paired:
+        p.load(12, bias_base)
+        p.load(13, BSP_BASE)
+        p.dma(0, 12, 13, 8)
 
     shapes = {}
     for batch in range(layer.batches):
@@ -378,6 +379,8 @@ def master_program(entries, layer=CONV2, *, second_image=None, pool=False):
         group = first_filter // filters_per_group
         first_channel = group*channels_per_group
         p.label(f"filter_group_{batch}")
+        if not paired:
+            emit_bias_load(p, bias_base + first_filter, LANES, batch)
         p.load(17, layer.output_base + first_filter)
         for oy in range(0, size, tile_rows):
             shape, first_y = tile_shape(layer, oy, tile_rows)
@@ -556,8 +559,8 @@ def main(layer=CONV2):
     parser.add_argument("--slave", type=Path, default=SYSTEM / f"slave_mem/{stem}_slave_imem.mem")
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--pool-output", dest="pool", action="store_true", help="Store the max-pooled map.")
-    output.add_argument("--raw-output", dest="pool", action="store_false", help="Store the raw convolution map.")
-    parser.set_defaults(pool=layer.number in (2, 5))
+    output.add_argument("--raw-output", dest="pool", action="store_false", help="Store the unpooled ReLU map.")
+    parser.set_defaults(pool=False)
     args = parser.parse_args()
     tile_rows = output_tile_rows(layer.size, layer.size, pool=args.pool)
     entries, slave = slave_program(layer.size, tile_rows, layer, pool=args.pool)
