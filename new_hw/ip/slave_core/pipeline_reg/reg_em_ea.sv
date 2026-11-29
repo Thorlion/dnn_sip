@@ -1,6 +1,6 @@
 // Execute - Multiply to Execute - Accumulation pipeline registers.
 // Each lane carries a multiply result (EOM) and its MLO operand (EOO).
-// LI carries the shared LUT input.
+// LI captures the wide EM bias sum for saturation in EA.
 module reg_em_ea #(
     parameter int unsigned DATA_W = 16,
     parameter int unsigned LANES = 64,

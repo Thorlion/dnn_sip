@@ -46,9 +46,9 @@ module dsip_slave #(
     output logic [8:0]           o_exe_instruction,
     output logic                 o_exe_valid,
 
-    // Remaining store fields forwarded to the nonlinear-stage input.
-    output logic [1:0]           o_nl_instruction,
-    output logic                 o_nl_valid,
+    // Registered store fields and valid for Memory Store (MS).
+    output logic [1:0]           o_ms_instruction,
+    output logic                 o_ms_valid,
 
     // AGU branch outputs are also exposed for observation.
     output logic                 o_pc_load,
@@ -143,7 +143,7 @@ module dsip_slave #(
     logic w_ml_ob_wbuf_sel;
     logic w_em_ob_wbuf_sel;
     logic w_ea_ob_wbuf_sel;
-    logic w_nl_ob_wbuf_sel;
+    logic w_ms_ob_wbuf_sel;
     logic w_ob_read_en;
     logic r_ob_read_buf_sel;
     logic [DATA_W-1:0] w_ob_buffer_rdata [0:1];
@@ -157,14 +157,14 @@ module dsip_slave #(
     logic w_ea_max_or_mac;
     logic w_ea_max_sel_1;
     logic w_ea_max_sel_2;
-    logic [1:0] w_ea_nl_instruction;
+    logic [1:0] w_ea_ms_instruction;
     logic w_store_osp;
     logic w_store_ob;
     logic [LANES-1:0] w_osp_we;
     logic [OSP_ADDR_W-1:0] w_ml_osp_addr;
     logic [OSP_ADDR_W-1:0] w_em_osp_addr;
     logic [OSP_ADDR_W-1:0] w_ea_osp_addr;
-    logic [OSP_ADDR_W-1:0] w_nl_osp_addr;
+    logic [OSP_ADDR_W-1:0] w_ms_osp_addr;
 
     logic [63:0] w_instruction;
     logic [63:0] w_decode_instruction;
@@ -235,7 +235,7 @@ module dsip_slave #(
     end
 
     // A DONE instruction issued at edge N can store its result at edge N+4:
-    // IF read -> EM operands -> EA operands -> NL result -> store.
+    // IF read -> EM operands -> EA operands -> MS result -> store.
     // Assert sticky completion on that final accepting edge, after the drain.
     always_ff @(posedge i_clk or negedge i_rst_n) begin
         if (!i_rst_n) begin
@@ -346,7 +346,7 @@ module dsip_slave #(
     );
 
     // AGU owns all execution address state. IF issue advances the four
-    // offset-based pointers; valid NL Store OB requests advance OB separately.
+    // offset-based pointers; valid MS Store OB requests advance OB separately.
     agu #(.PC_W(PC_W)) u_agu (
         .i_clk(i_clk),
         .i_rst_n(i_rst_n),
@@ -376,12 +376,12 @@ module dsip_slave #(
         .o_pc_target(o_pc_target)
     );
 
-    // The registered NL store fields control OSP writes using their matching
+    // The registered MS store fields control OSP writes using their matching
     // pipelined OSP address. Store OB writes the ReLU result and advances
     // AGU's sequential OB address on that same edge.
     dec_ms u_dec_ms (
-        .i_valid(o_nl_valid),
-        .i_instruction(o_nl_instruction),
+        .i_valid(o_ms_valid),
+        .i_instruction(o_ms_instruction),
         .o_store_osp(w_store_osp),
         .o_store_ob(w_store_ob)
     );
@@ -444,7 +444,7 @@ module dsip_slave #(
                 .i_clk(i_clk),
                 .i_en(i_osp_en[w_lane] && (w_osp_we[w_lane] || w_load_osp)),
                 .i_we(w_osp_we[w_lane]),
-                .i_addr(w_osp_we[w_lane] ? w_nl_osp_addr : o_osp_addr),
+                .i_addr(w_osp_we[w_lane] ? w_ms_osp_addr : o_osp_addr),
                 .i_wdata(o_eoa_out[w_lane]),
                 .o_rdata(o_osp_rdata[w_lane])
             );
@@ -454,7 +454,7 @@ module dsip_slave #(
     // OB uses two independent 1RW memories. Capture the buffer ID only for
     // completed reads so the output holds across disabled/conflicting reads.
     assign w_ob_read_en = i_rst_n && i_ob_ren &&
-                          !(w_store_ob && (i_ob_rbuf_sel == w_nl_ob_wbuf_sel));
+                          !(w_store_ob && (i_ob_rbuf_sel == w_ms_ob_wbuf_sel));
     assign o_ob_rdata = r_ob_read_buf_sel ? w_ob_buffer_rdata[1] :
                                           w_ob_buffer_rdata[0];
 
@@ -472,7 +472,7 @@ module dsip_slave #(
 
             assign w_read_en = w_ob_read_en && (i_ob_rbuf_sel == 1'(w_buffer));
             assign w_write_en = i_rst_n && w_store_ob &&
-                                (w_nl_ob_wbuf_sel == 1'(w_buffer));
+                                (w_ms_ob_wbuf_sel == 1'(w_buffer));
 
             mem #(.DATA_W(DATA_W), .ADDR_W(OB_ADDR_W), .DEPTH(1024)) u_ob (
                 .i_clk(i_clk),
@@ -534,12 +534,6 @@ module dsip_slave #(
     // The IF-to-ML select belongs to the same instruction as the synchronous
     // OSP outputs. Select one of the 64 words before the MLOM register.
     assign w_osp_mux_data = o_osp_rdata[w_ml_osp_mux_sel];
-    // Sign-extend both operands before adding the aligned Q8.8 bias.
-    assign w_bias_sum = BIAS_SUM_W'(w_mlom_out) + (BIAS_SUM_W'(w_mlb_out) <<< OB_SHIFT);
-    // Restore eight fractional bits, then clamp before narrowing and ReLU.
-    assign w_ob_scaled = w_li >>> OB_SHIFT;
-    assign w_ob_saturated = (w_ob_scaled > OB_MAX) ? OB_MAX :
-                            (w_ob_scaled < OB_MIN) ? OB_MIN : w_ob_scaled[DATA_W-1:0];
 
     // ML -> EM operands and matching instruction. Temporarily capture all
     // DALU operand lanes every edge. MLOM/MLB capture on valid ML instructions.
@@ -579,6 +573,10 @@ module dsip_slave #(
         .o_ea_instruction(w_em_ea_instruction)
     );
 
+    // EM bias addition runs alongside multiplication. EM/EA captures the
+    // 25-bit aligned bias sum in LI and the lane products in EOM.
+    assign w_bias_sum = BIAS_SUM_W'(w_mlom_out) + (BIAS_SUM_W'(w_mlb_out) <<< OB_SHIFT);
+
     reg_em_ea #(
         .DATA_W(OSP_DATA_W), .LANES(LANES), .INSTR_W(5),
         .OSP_ADDR_W(OSP_ADDR_W), .LI_W(BIAS_SUM_W)
@@ -607,7 +605,7 @@ module dsip_slave #(
         .o_max_or_mac(w_ea_max_or_mac),
         .o_max_sel_1(w_ea_max_sel_1),
         .o_max_sel_2(w_ea_max_sel_2),
-        .o_nl_instruction(w_ea_nl_instruction)
+        .o_ms_instruction(w_ea_ms_instruction)
     );
 
     generate
@@ -650,21 +648,27 @@ module dsip_slave #(
         end
     endgenerate
 
+    // EA converts the registered LI sum to Q8.8 with saturation. The EA/MS
+    // LUT register then applies ReLU and captures the word for Store OB.
+    assign w_ob_scaled = w_li >>> OB_SHIFT;
+    assign w_ob_saturated = (w_ob_scaled > OB_MAX) ? OB_MAX :
+                            (w_ob_scaled < OB_MIN) ? OB_MIN : w_ob_scaled[DATA_W-1:0];
+
     // EOA captures the selected result and feeds the next MAX or accumulation.
-    reg_ea_nl #(
+    reg_ea_ms #(
         .DATA_W(DATA_W), .LANES(LANES), .INSTR_W(2),
         .OSP_ADDR_W(OSP_ADDR_W), .ACC_W(OSP_DATA_W)
-    ) u_reg_ea_nl (
+    ) u_reg_ea_ms (
         .i_clk(i_clk),
         .i_rst_n(i_rst_n),
         .i_instruction_valid(w_ea_valid),
-        .i_instruction(w_ea_nl_instruction),
+        .i_instruction(w_ea_ms_instruction),
         .i_osp_addr(w_ea_osp_addr),
         .i_ob_wbuf_sel(w_ea_ob_wbuf_sel),
-        .o_instruction_valid(o_nl_valid),
-        .o_instruction(o_nl_instruction),
-        .o_osp_addr(w_nl_osp_addr),
-        .o_ob_wbuf_sel(w_nl_ob_wbuf_sel),
+        .o_instruction_valid(o_ms_valid),
+        .o_instruction(o_ms_instruction),
+        .o_osp_addr(w_ms_osp_addr),
+        .o_ob_wbuf_sel(w_ms_ob_wbuf_sel),
         .i_eoa_en({LANES{w_ea_valid}}),
         .i_dalu_result(w_dalu_result),
         .i_lut_data(w_ob_saturated),

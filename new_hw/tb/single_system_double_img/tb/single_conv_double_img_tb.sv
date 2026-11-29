@@ -147,7 +147,7 @@ module single_conv_double_img_tb # (
                 r_ob_stores <= r_ob_stores + 1;
             if (u_system.dut.w_ob_ren) begin
                 if (u_system.dut.u_slave.w_store_ob &&
-                    u_system.dut.u_slave.w_nl_ob_wbuf_sel == u_system.dut.w_ob_rbuf_sel)
+                    u_system.dut.u_slave.w_ms_ob_wbuf_sel == u_system.dut.w_ob_rbuf_sel)
                     $fatal(1, "DMA1 reads the active OB write bank");
                 if (r_ob_reads >= (r_bursts + 1)*LANES ||
                     u_system.dut.w_ob_raddr != 10'(r_ob_reads) || u_system.dut.w_ob_rbuf_sel != 1'(r_bursts))

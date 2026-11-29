@@ -61,7 +61,7 @@ memory conflict suppresses the access. Bubbles, programming pauses and SCR
 do not switch buffers; SCR retains the active selections.
 
 OB's resolved physical buffer ID travels with its store through ML, EM,
-EA, and NL. A later switch cannot redirect an earlier store.
+EA, and MS. A later switch cannot redirect an earlier store.
 The six-bit OSP mux remains an absolute lane selection. DMA write-buffer
 and OB read-buffer selectors remain absolute address-decoder outputs.
 Switching does not clear an address counter or check buffer ownership.
@@ -163,7 +163,7 @@ At the EM input, they are exposed on the existing debug ports
 `o_exe_instruction[8:0]` and `o_exe_valid`. `dec_em` splits the multiplier
 operand selectors. `dec_ea` splits the accumulation and MAX operand selects,
 MAX/MAC, and the store bits from the payload in `reg_em_ea`.
-`reg_ea_nl` passes the store bits to `dec_ms`, which requests writes from NL.
+`reg_ea_ms` passes the store bits to `dec_ms`, which requests writes from MS.
 The instruction's 9-bit OSP address advances with the store fields.
 Every lane captures EOA on a valid EA entry. A separate single-word
 output path adds one selected OSP word to its bias and writes the result to OB.
@@ -251,7 +251,7 @@ After the initial fetch, fetch and IF issue overlap with one instruction per
 clock and no branch delay slot. Each new start pulse restarts fetch at its
 supplied entry index, even while running or with `i_pc_en` low. Start has
 priority over AGU branching and normal advancement in both the PC and IMEM
-read-address selection. Starting redirects IF only: existing ML/EM/EA/NL work
+read-address selection. Starting redirects IF only: existing ML/EM/EA/MS work
 can finish, and AGU loop state is retained.
 
 `i_pc_en` controls normal PC advancement. AGU branch loading retains priority
@@ -290,9 +290,10 @@ They use the memories' held read outputs when no new load occurs; they do
 not require an extra read cycle or change the 64 existing MLO registers.
 
 At EM, the datapath sign-extends MLB and shifts it left by two bits to align
-its Q8.8 bias with the Q14.10 OSP value in MLOM. LI in `reg_em_ea` holds
-their signed 25-bit sum. Before the LUT register applies ReLU for Store OB,
-the output path shifts LI right by two bits and saturates it to signed Q8.8.
+its Q8.8 bias with the Q14.10 OSP value in MLOM. The EM/EA register captures
+their signed 25-bit sum in LI. In EA, the output path shifts LI right by
+two bits and saturates it to signed Q8.8. The LUT register in `reg_ea_ms`
+applies ReLU and captures the word that MS stores to OB.
 
 ## EM and EA decoding
 
@@ -320,16 +321,16 @@ The accumulator and MAX can both read the preceding operation's registered
 EOA. EOA holds its value across bubbles.
 
 An instruction issued at edge N enters EA at N+2 and captures its EOA
-result and NL store controls at N+3. A valid store commits at N+4.
+result and MS store controls at N+3. A valid store commits at N+4.
 
-## Memory-store decoding and OSP write address
+## Memory Store (MS) and OSP write address
 
-`dec_ms` decodes `o_nl_instruction[1:0]`, qualified by `o_nl_valid`:
+`dec_ms` decodes `o_ms_instruction[1:0]`, qualified by `o_ms_valid`:
 bit 1 requests Store OSP and bit 0 requests Store OB. Invalid entries request
 neither store. Store OB writes the ReLU result to the selected
 OB buffer at the sequential OB address and advances that address on the same
 edge. Its write-buffer selection travels with the instruction through
-ML, EM, EA, and NL.
+ML, EM, EA, and MS.
 The former external `i_store_osp` and `i_store_ob` inputs are replaced by this
 decoder.
 
@@ -341,7 +342,7 @@ its data from that bank's EOA register. Otherwise, an OSP read uses the live
 AGU address exposed as `o_osp_addr`.
 
 For instruction I issued at edge N, its address enters ML at N, EM at N+1,
-EA at N+2, and NL at N+3 alongside its store bits and enabled EOA result.
+EA at N+2, and MS at N+3 alongside its store bits and enabled EOA result.
 The OSP write occurs at N+4 using I's registered address and the pre-edge EOA
 data. A later IF instruction's address does not redirect that store.
 
@@ -371,7 +372,7 @@ clear/sign/offset inputs. `agu.sv` owns all five execution address registers;
 | KSP | 7 bits | `0..127` | Capture AGU output on IF issue; no clear control |
 | OSP | 9 bits | `0..511` | Load offset magnitude or capture AGU output on IF issue |
 | BSP | 6 bits | `0..63` | Load offset magnitude or capture AGU output on IF issue |
-| OB | 10 bits | `0..1023` | Increment by one on each valid NL Store OB request |
+| OB | 10 bits | `0..1023` | Increment by one on each valid MS Store OB request |
 
 AGU calculates IB/KSP/OSP/BSP outputs from its internal registered current
 addresses. These outputs are used for the current instruction and captured
@@ -395,9 +396,9 @@ OB uses `o_ob_addr` as its current sequential store address. The first valid
 Store OB request after reset uses address 0; the counter increments on that
 request's rising edge, wraps from 1023 to 0 and holds on cycles without a
 valid Store OB request. AGU's `i_store_ob` is connected to the slave's decoded
-valid NL Store OB request. It counts NL requests independently of IF issue, so
+valid MS Store OB request. It counts MS requests independently of IF issue, so
 already-issued Store OB instructions can advance it while IF is paused.
-The same pre-edge address and NL Store OB request drive the OB memory write.
+The same pre-edge address and MS Store OB request drive the OB memory write.
 For an instruction issued at edge N, MLOM/MLB capture at N+1 and LI captures
 the sum at N+2. The LUT register captures the ReLU result at N+3, and OB
 writes it at N+4.

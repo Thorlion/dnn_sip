@@ -1,13 +1,13 @@
-// Execute - Accumulation to nonlinear-stage pipeline registers.
+// Execute - Accumulation to Memory Store pipeline registers.
 // Each EOA also provides the stored partial sum for the next DALU operation.
 // Reset is asynchronous and active low; disabled lanes retain their results.
 // Remaining instruction bits are store OSP [1] and store OB [0]. The payload,
 // OSP address, OB write-buffer selection and valid flag advance independently of
 // EOA lane enables.
 // Invalid control inputs insert a zero-valued bubble.
-// The LUT register applies ReLU to the signed word converted to OB width.
+// The LUT register applies ReLU to the saturated Q8.8 word from EA.
 // It captures on valid EA entries independently of the EOA lane enables.
-module reg_ea_nl #(
+module reg_ea_ms #(
     parameter int unsigned DATA_W = 16,
     parameter int unsigned LANES = 64,
     parameter int unsigned INSTR_W = 2,

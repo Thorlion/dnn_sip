@@ -1,4 +1,4 @@
-// Memory-store decoder for the two remaining instruction bits at NL output.
+// Memory-store decoder for the registered EA/MS store bits.
 // [1] = Store OSP, [0] = Store OB. Invalid entries request neither store.
 module dec_ms (
     input  logic       i_valid,

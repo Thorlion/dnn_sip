@@ -61,7 +61,7 @@ module agu # (
     logic [5:0] r_bsp_addr;
     logic [9:0] r_ob_addr;
 
-    // IF address feedback and the later NL Store OB event are independent.
+    // IF address feedback and the later MS Store OB event are independent.
     // OB presents the current store address before incrementing on the edge.
     assign o_ob_addr = r_ob_addr;
     always_ff @(posedge i_clk or negedge i_rst_n) begin

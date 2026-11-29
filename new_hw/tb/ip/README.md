@@ -16,7 +16,7 @@ The `load_ib` and `load_ksp` tasks are placeholders for the user's loading
 sequences. No IB, KSP, OSP or BSP contents are initialized. IB/KSP/OSP/BSP
 current addresses feed back inside AGU on every issued instruction,
 with respective widths of 10/8/9/6 bits. All pointers reset to zero. The
-10-bit OB counter also lives in AGU, increments on valid NL Store OB requests and is included
+10-bit OB counter also lives in AGU, increments on valid MS Store OB requests and is included
 in the trace. OB has two 1024-word buffers; valid Store OB instructions write
 the registered ReLU of the bias-added word to the instruction-selected buffer.
 Bank enables and the OSP store mask are high, IB/KSP/BSP write enables are low,
@@ -35,10 +35,10 @@ across start pulses and buffer changes. Buffer-loading stimulus is still
 left for the user's loading schedule.
 
 The OB read port is connected with reads disabled, read address zero and read
-buffer zero. No DMA reader is instantiated in this scaffold. OB contents and
-read data are uninitialized. The new output path has one MLOM and one MLB
-register at ML-to-EXE and one LUT register at EA-to-NL. The register captures
-the ReLU of the 16-bit wrapping sum.
+buffer zero. OB contents and read data are uninitialized. ML/EM captures
+MLOM and MLB. EM adds the aligned bias and EM/EA captures the 25-bit sum in
+LI. EA saturates it to Q8.8, and the EA/MS LUT register applies ReLU before
+the OB store.
 
 `+IMEM_FILE=<path>` and `+RUN_CYCLES=<count>` are available when launching
 `dsip_core_tb` directly. Relative instruction paths are resolved from the
@@ -54,7 +54,7 @@ scaffold connects it as `w_done` without changing its fixed run duration.
 
 The testbench writes `core_output.log` in the simulator's working directory.
 The text trace records pre-edge
-PC, IF/EXE/NL controls, branch target, AGU addresses, the current OB address,
+PC, IF/EXE/MS controls, branch target, AGU addresses, the current OB address,
 OSP write mask/address and EOA lane 0. The completion marker
 means only that the testbench reached its time limit; no arithmetic comparison
 or convolution correctness check is performed by this scaffold.

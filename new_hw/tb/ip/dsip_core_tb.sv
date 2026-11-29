@@ -46,8 +46,8 @@ module dsip_core_tb;
     wire w_row_done;
     wire [8:0] w_exe_instruction;
     wire w_exe_valid;
-    wire [1:0] w_nl_instruction;
-    wire w_nl_valid;
+    wire [1:0] w_ms_instruction;
+    wire w_ms_valid;
     wire w_pc_load;
     wire [PC_W-1:0] w_pc_target;
     wire [9:0] w_ib_addr;
@@ -88,8 +88,8 @@ module dsip_core_tb;
         .i_imem_wdata(r_imem_wdata),
         .o_exe_instruction(w_exe_instruction),
         .o_exe_valid(w_exe_valid),
-        .o_nl_instruction(w_nl_instruction),
-        .o_nl_valid(w_nl_valid),
+        .o_ms_instruction(w_ms_instruction),
+        .o_ms_valid(w_ms_valid),
         .o_pc_load(w_pc_load),
         .o_pc_target(w_pc_target),
         .o_ib_addr(w_ib_addr),
@@ -188,9 +188,9 @@ module dsip_core_tb;
             $fdisplay(r_log,
                 "%0d | %0d | %b | %016h | %b:%03h | %b:%01h | %b:%0d | %0d,%0d,%0d,%0d,%0d | %016h:%0d | %0d",
                 r_cycle, w_pc, u_core.w_issue, u_core.w_decode_instruction,
-                w_exe_valid, w_exe_instruction, w_nl_valid, w_nl_instruction,
+                w_exe_valid, w_exe_instruction, w_ms_valid, w_ms_instruction,
                 w_pc_load, w_pc_target, w_ib_addr, w_ksp_addr, w_osp_addr, w_bsp_addr, w_ob_addr,
-                u_core.w_osp_we, u_core.w_nl_osp_addr, $signed(w_eoa_out[0]));
+                u_core.w_osp_we, u_core.w_ms_osp_addr, $signed(w_eoa_out[0]));
             r_cycle = r_cycle + 1;
         end
     end
@@ -238,7 +238,7 @@ module dsip_core_tb;
             $fatal(1, "Cannot open core_output.log");
         $fdisplay(r_log, "DSIP core trace; pre-edge samples, EOA lane 0 is signed Q14.10 (10 fractional bits).");
         $fdisplay(r_log, "IB/KSP loading is pending; data memories are not initialized. IB/KSP/OSP/BSP feed back internally; OB counts valid Store OB requests.");
-        $fdisplay(r_log, "CYCLE | PC | IF_VALID | IF_WORD | EXE_VALID:WORD | NL_VALID:WORD | PC_LOAD:TARGET | IB,KSP,OSP,BSP,OB_ADDR | OSP_WE:WRITE_ADDR | EOA0");
+        $fdisplay(r_log, "CYCLE | PC | IF_VALID | IF_WORD | EXE_VALID:WORD | MS_VALID:WORD | PC_LOAD:TARGET | IB,KSP,OSP,BSP,OB_ADDR | OSP_WE:WRITE_ADDR | EOA0");
 
         repeat (3) @(negedge r_clk);
         load_imem();

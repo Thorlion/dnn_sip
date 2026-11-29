@@ -157,7 +157,7 @@ module single_conv_tb # (
                 r_ob_words <= r_ob_words + 1;
             if (u_system.dut.w_ob_ren) begin
                 if (u_system.dut.u_slave.w_store_ob &&
-                    u_system.dut.u_slave.w_nl_ob_wbuf_sel == u_system.dut.w_ob_rbuf_sel)
+                    u_system.dut.u_slave.w_ms_ob_wbuf_sel == u_system.dut.w_ob_rbuf_sel)
                     $fatal(1, "DMA1 reads the active OB write bank");
                 if (r_bursts >= OUTPUT_BURSTS || r_ob_reads >= r_burst_start + w_burst_words ||
                     u_system.dut.w_ob_raddr != 10'(r_ob_reads) ||
