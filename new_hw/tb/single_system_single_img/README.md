@@ -11,8 +11,12 @@ recorded in [WEIGHT_PREFETCH.md](WEIGHT_PREFETCH.md).
 
 DMA0 loads the Caffe Q8.8 bias for each filter batch into BSP. While packing
 each pixel, the slave reads the matching BSP word for each OSP lane. The
-signed 16-bit OSP-plus-bias sum wraps before the LUT register applies ReLU.
-The single-image programs export unpooled ReLU results by default.
+multiplier discards six fractional bits from the full product, and the MAC
+and 64 × 512-word OSP use signed 24-bit Q14.10. The slave shifts the bias
+left by two bits and adds it to the OSP value using a 25-bit sum. The
+bias-added result shifts right by two bits and saturates to signed 16-bit
+Q8.8 before the LUT register applies ReLU. The single-image programs export
+unpooled ReLU results by default.
 
 The CONV2 and CONV3 preparation scripts apply LRN and then 3 × 3, stride-2
 max pooling. The CONV4 and CONV5 preparation scripts convert pixel-major
@@ -212,6 +216,47 @@ Pool the CONV5 dump to produce the `256 × 6 × 6` CHW input for FC6.
 ```powershell
 python new_sw/core_instruction/conv5_prepare_output.py --conv5-output path/to/conv5_feature_map.mem --output pool5_output.mem
 ```
+
+## FC6 and FC7
+
+Select `single_conv_tb` with `LAYER_ID=6` or `LAYER_ID=7` and `POOL_OUTPUT=0`.
+For the selected layer, stage its `fcN_master_imem.mem` and `fcN_slave_imem.mem`
+with `fcN_input.mem`, `fcN_weight.mem`, and `fcN_bias.mem` by basename in the
+simulator working directory. The checker compares all 4,096 output words and
+writes `fcN_feature_map.mem` in neuron order.
+
+| Layer | Input words | Output neurons | Weight words | 128-word chunks per batch |
+| --- | ---: | ---: | ---: | ---: |
+| FC6 | 9,216 | 4,096 | 37,748,736 | 72 |
+| FC7 | 4,096 | 4,096 | 16,777,216 | 32 |
+
+The master walks 64 batches of 64 neurons. In each batch, DMA0 stages 128
+input words in IB and 128 weights per lane in KSP. The slave computes one
+64-lane dot-product chunk at a time and keeps one Q14.10 partial sum per OSP
+lane between chunks. It then adds the batch's BSP biases and writes the 64
+ReLU results as Q8.8 words. DMA1 drains each batch into a contiguous range
+in OM. Reloads are serialized with the slave's `WAIT_DONE` sequence.
+
+| OM word range | FC6 | FC7 |
+| --- | --- | --- |
+| Input | `0x00010000..0x000123FF` | `0x00010000..0x00010FFF` |
+| Weights | `0x00020000..0x0241FFFF` | `0x00020000..0x0101FFFF` |
+| Biases | `0x02420000..0x02420FFF` | `0x01020000..0x01020FFF` |
+| Output | `0x02421000..0x02421FFF` | `0x01021000..0x01021FFF` |
+
+The staged input fixtures come from a Q14.10 software replay with OB
+saturation. For a hardware
+chain, replace the FC6 fixture with pooled CONV5 output and the FC7 fixture
+with the output of the FC6 run. Run these commands from `source`.
+
+```powershell
+python new_sw/core_instruction/fc_program.py --parameters new_sw/model/alexnet_q88
+python new_sw/core_instruction/fc_program.py --conv5-output path/to/conv5_feature_map.mem
+python new_sw/core_instruction/fc_program.py --fc6-output path/to/fc6_feature_map.mem
+```
+
+The weight `.mem` files are generated locally from the neuron-major Q8.8
+binaries. They occupy about 273 MB combined as hexadecimal text.
 
 ## File-driven testbench
 

@@ -16,7 +16,8 @@ module reg_ml_em #(
     parameter int unsigned DATA_W = 16,
     parameter int unsigned LANES = 64,
     parameter int unsigned INSTR_W = 9,
-    parameter int unsigned OSP_ADDR_W = 9
+    parameter int unsigned OSP_ADDR_W = 9,
+    parameter int unsigned OSP_DATA_W = DATA_W
 )(
     input  logic                         i_clk,
     input  logic                         i_rst_n,
@@ -33,13 +34,13 @@ module reg_ml_em #(
     input  logic [LANES-1:0]             i_mlo_en,
     input  logic [DATA_W-1:0]            i_ib_rdata,
     input  logic [DATA_W-1:0]            i_ksp_rdata [0:LANES-1],
-    input  logic [DATA_W-1:0]            i_osp_rdata [0:LANES-1],
-    input  logic [DATA_W-1:0]            i_mlom_data,
+    input  logic [OSP_DATA_W-1:0]        i_osp_rdata [0:LANES-1],
+    input  logic [OSP_DATA_W-1:0]        i_mlom_data,
     input  logic [DATA_W-1:0]            i_bsp_rdata,
     output logic signed [DATA_W-1:0]     o_mli_out [0:LANES-1],
     output logic signed [DATA_W-1:0]     o_mlk_out [0:LANES-1],
-    output logic signed [DATA_W-1:0]     o_mlo_out [0:LANES-1],
-    output logic signed [DATA_W-1:0]     o_mlom_out,
+    output logic signed [OSP_DATA_W-1:0] o_mlo_out [0:LANES-1],
+    output logic signed [OSP_DATA_W-1:0] o_mlom_out,
     output logic signed [DATA_W-1:0]     o_mlb_out
 );
     logic [INSTR_W-1:0] w_instruction;
@@ -82,7 +83,7 @@ module reg_ml_em #(
         .o_data(o_instruction_valid)
     );
 
-    register #(.DATA_W(DATA_W), .DEFAULT_VALUE('0)) u_mlom (
+    register #(.DATA_W(OSP_DATA_W), .DEFAULT_VALUE('0)) u_mlom (
         .i_clk(i_clk),
         .i_rst_n(i_rst_n),
         .i_en(i_instruction_valid),
@@ -116,7 +117,7 @@ module reg_ml_em #(
                 .o_data(o_mlk_out[w_lane])
             );
 
-            register #(.DATA_W(DATA_W), .DEFAULT_VALUE('0)) u_mlo (
+            register #(.DATA_W(OSP_DATA_W), .DEFAULT_VALUE('0)) u_mlo (
                 .i_clk(i_clk),
                 .i_rst_n(i_rst_n),
                 .i_en(i_mlo_en[w_lane]),

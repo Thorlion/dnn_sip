@@ -283,16 +283,16 @@ inputs are temporarily connected to all ones inside the core. The external
 for now. Decoded memory-load bits still determine when memory reads occur.
 
 The OSP mux selection is registered at IF-to-ML, so it selects from the OSP
-read outputs belonging to the same instruction. One 16-bit MLOM register
+read outputs belonging to the same instruction. One 24-bit MLOM register
 captures that selected word, and one 16-bit MLB register captures BSP data
 at ML-to-EM. Both capture on valid ML instructions and hold across bubbles.
 They use the memories' held read outputs when no new load occurs; they do
 not require an extra read cycle or change the 64 existing MLO registers.
 
-At EM, a signed 16-bit adder forms `MLB + MLOM`. Both inputs retain the
-existing eight fractional bits. The result wraps modulo 2^16; no rounding,
-rescaling or saturation is performed by the adder. LI in `reg_em_ea` holds
-the sum. The LUT register in `reg_ea_nl` captures `max(0, LI)` for Store OB.
+At EM, the datapath sign-extends MLB and shifts it left by two bits to align
+its Q8.8 bias with the Q14.10 OSP value in MLOM. LI in `reg_em_ea` holds
+their signed 25-bit sum. Before the LUT register applies ReLU for Store OB,
+the output path shifts LI right by two bits and saturates it to signed Q8.8.
 
 ## EM and EA decoding
 
@@ -308,7 +308,9 @@ Every lane captures its result on valid MAC and MAX instructions.
 
 ## EM to EA registers and EOA timing
 
-For each lane, `reg_em_ea` captures the scaled product in EOM and MLO in EOO.
+For each lane, `reg_em_ea` captures the Q14.10 product in EOM and MLO in EOO.
+The multiplier drops six fractional bits and retains 24 bits. The MAC wraps
+at 24 bits, and OSP holds the signed 24-bit lane results.
 The shared LI register holds the bias-added output for the OB path.
 The instruction, valid bit, OSP address, and OB
 buffer advance with these registers. Accumulation and MAX both run in EA.

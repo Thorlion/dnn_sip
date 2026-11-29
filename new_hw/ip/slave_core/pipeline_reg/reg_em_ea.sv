@@ -5,7 +5,8 @@ module reg_em_ea #(
     parameter int unsigned DATA_W = 16,
     parameter int unsigned LANES = 64,
     parameter int unsigned INSTR_W = 5,
-    parameter int unsigned OSP_ADDR_W = 9
+    parameter int unsigned OSP_ADDR_W = 9,
+    parameter int unsigned LI_W = DATA_W
 )(
     input  logic                         i_clk,
     input  logic                         i_rst_n,
@@ -19,10 +20,10 @@ module reg_em_ea #(
     output logic                         o_ob_wbuf_sel,
     input  logic signed [DATA_W-1:0]      i_product [0:LANES-1],
     input  logic signed [DATA_W-1:0]      i_mlo [0:LANES-1],
-    input  logic signed [DATA_W-1:0]      i_li,
+    input  logic signed [LI_W-1:0]        i_li,
     output logic signed [DATA_W-1:0]      o_eom [0:LANES-1],
     output logic signed [DATA_W-1:0]      o_eoo [0:LANES-1],
-    output logic signed [DATA_W-1:0]      o_li
+    output logic signed [LI_W-1:0]        o_li
 );
     logic [INSTR_W-1:0] w_instruction;
     logic [OSP_ADDR_W-1:0] w_osp_addr;
@@ -64,7 +65,7 @@ module reg_em_ea #(
         .o_data(o_instruction_valid)
     );
 
-    register #(.DATA_W(DATA_W), .DEFAULT_VALUE('0)) u_li (
+    register #(.DATA_W(LI_W), .DEFAULT_VALUE('0)) u_li (
         .i_clk(i_clk),
         .i_rst_n(i_rst_n),
         .i_en(i_instruction_valid),

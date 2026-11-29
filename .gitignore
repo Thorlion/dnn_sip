@@ -2,6 +2,9 @@
 /software/img_hex/
 /new_sw/test_img/raw_img/
 /new_sw/model/alexnet_q88/
+/new_hw/tb/single_system_single_img/om_mem/Fc6/fc6_weight.mem
+/new_hw/tb/single_system_single_img/om_mem/Fc7/fc7_weight.mem
+/new_hw/tb/single_system_single_img/om_mem/Fc8/fc8_weight.mem
 
 .venv/
 venv/

@@ -1,16 +1,15 @@
 // Structural connection of the PC, AGU, datapath and memories.
-// All memories contain 16-bit words:
-//   KSP: two buffers x 64 banks x 128 words (32 KiB total).
-//   OSP: 64 banks x 512 words (1 KiB per bank).
-//   IB:  two buffers x 1024 words (4 KiB total).
-//   BSP: one bank x 64 words (128 bytes).
-//   OB:  two buffers x 1024 words (4 KiB total).
+//   KSP: two buffers x 64 banks x 128 Q8.8 words (32 KiB total).
+//   OSP: 64 banks x 512 Q14.10 words (96 KiB total).
+//   IB:  two buffers x 1024 Q8.8 words (4 KiB total).
+//   BSP: one bank x 64 Q8.8 words (128 bytes).
+//   OB:  two buffers x 1024 Q8.8 words (4 KiB total).
 //
 // The caller supplies programming controls and bank/buffer masks.
 // IMEM -> dec_if supplies flow control, address offsets and memory-load fields.
 // AGU outputs drive read addresses; OSP stores use the pipelined IF address.
 // AGU owns the IB/KSP/OSP/BSP feedback registers and the OB store-address counter.
-// A selected OSP word and BSP feed MLOM/MLB, a wrapping adder and ReLU.
+// MLOM and the aligned BSP bias add with a guard bit, then saturate to Q8.8.
 // Instruction switch bits toggle the IB/KSP read and OB write buffers on issue.
 // The same instruction uses the new buffer; OB's resolved ID follows its store.
 // Address-counter widths: IB 10, KSP 7, OSP 9, BSP 6 bits.
@@ -72,7 +71,7 @@ module dsip_slave #(
     input  logic [63:0]          i_osp_en,
     // Per-lane store mask, qualified by the decoded Store OSP instruction.
     input  logic [63:0]          i_osp_we,
-    output logic [15:0]          o_osp_rdata [0:63],
+    output logic [23:0]          o_osp_rdata [0:63],
 
     // One-cycle synchronous OB reads; the instruction switches the write buffer.
     // Different buffers can read/write together. Same-buffer writes win.
@@ -95,10 +94,10 @@ module dsip_slave #(
     input  logic [63:0]          i_mlo_en,
     output logic signed [15:0]   o_mli_out [0:63],
     output logic signed [15:0]   o_mlk_out [0:63],
-    output logic signed [15:0]   o_mlo_out [0:63],
+    output logic signed [23:0]   o_mlo_out [0:63],
 
     input  logic [63:0]          i_eoa_en,
-    output logic signed [15:0]   o_eoa_out [0:63],
+    output logic signed [23:0]   o_eoa_out [0:63],
 
     input  logic                 i_bsp_en,
     input  logic                 i_bsp_we,
@@ -107,6 +106,13 @@ module dsip_slave #(
     output logic [15:0]          o_bsp_rdata
 );
     localparam int DATA_W = 16;
+    localparam int DATA_FRAC_W = 8;
+    localparam int OSP_DATA_W = 24;
+    localparam int OSP_FRAC_W = 10;
+    localparam int BIAS_SUM_W = OSP_DATA_W + 1;
+    localparam int OB_SHIFT = OSP_FRAC_W - DATA_FRAC_W;
+    localparam logic signed [DATA_W-1:0] OB_MIN = {1'b1, {(DATA_W-1){1'b0}}};
+    localparam logic signed [DATA_W-1:0] OB_MAX = {1'b0, {(DATA_W-1){1'b1}}};
     localparam int LANES = 64;
     localparam int IB_ADDR_W = 10;
     localparam int KSP_ADDR_W = 7;
@@ -114,18 +120,20 @@ module dsip_slave #(
     localparam int BSP_ADDR_W = 6;
     localparam int OB_ADDR_W = 10;
 
-    logic signed [DATA_W-1:0] w_product [0:LANES-1];
-    logic signed [DATA_W-1:0] w_max_result [0:LANES-1];
-    logic signed [DATA_W-1:0] w_eom [0:LANES-1];
-    logic signed [DATA_W-1:0] w_eoo [0:LANES-1];
-    logic signed [DATA_W-1:0] w_acc_result [0:LANES-1];
-    logic signed [DATA_W-1:0] w_dalu_result [0:LANES-1];
-    logic signed [DATA_W-1:0] w_seoa [0:LANES-1];
-    logic [DATA_W-1:0] w_osp_mux_data;
-    logic signed [DATA_W-1:0] w_mlom_out;
+    logic signed [OSP_DATA_W-1:0] w_product [0:LANES-1];
+    logic signed [OSP_DATA_W-1:0] w_max_result [0:LANES-1];
+    logic signed [OSP_DATA_W-1:0] w_eom [0:LANES-1];
+    logic signed [OSP_DATA_W-1:0] w_eoo [0:LANES-1];
+    logic signed [OSP_DATA_W-1:0] w_acc_result [0:LANES-1];
+    logic signed [OSP_DATA_W-1:0] w_dalu_result [0:LANES-1];
+    logic signed [OSP_DATA_W-1:0] w_seoa [0:LANES-1];
+    logic [OSP_DATA_W-1:0] w_osp_mux_data;
+    logic signed [OSP_DATA_W-1:0] w_mlom_out;
     logic signed [DATA_W-1:0] w_mlb_out;
-    logic signed [DATA_W-1:0] w_bias_sum;
-    logic signed [DATA_W-1:0] w_li;
+    logic signed [BIAS_SUM_W-1:0] w_bias_sum;
+    logic signed [BIAS_SUM_W-1:0] w_li;
+    logic signed [BIAS_SUM_W-1:0] w_ob_scaled;
+    logic signed [DATA_W-1:0] w_ob_saturated;
     logic signed [DATA_W-1:0] w_lut_out;
     logic [5:0] w_osp_mux_sel;
     logic [5:0] w_ml_osp_mux_sel;
@@ -432,7 +440,7 @@ module dsip_slave #(
                                        w_ksp_buffer_rdata[1][w_lane] :
                                        w_ksp_buffer_rdata[0][w_lane];
 
-            mem #(.DATA_W(DATA_W), .ADDR_W(OSP_ADDR_W), .DEPTH(512)) u_osp (
+            mem #(.DATA_W(OSP_DATA_W), .ADDR_W(OSP_ADDR_W), .DEPTH(512)) u_osp (
                 .i_clk(i_clk),
                 .i_en(i_osp_en[w_lane] && (w_osp_we[w_lane] || w_load_osp)),
                 .i_we(w_osp_we[w_lane]),
@@ -526,14 +534,18 @@ module dsip_slave #(
     // The IF-to-ML select belongs to the same instruction as the synchronous
     // OSP outputs. Select one of the 64 words before the MLOM register.
     assign w_osp_mux_data = o_osp_rdata[w_ml_osp_mux_sel];
-    // Signed fixed-point operands share their binary point. Addition wraps
-    // to DATA_W bits, matching the DALU; no rescaling or saturation is added.
-    assign w_bias_sum = w_mlb_out + w_mlom_out;
+    // Sign-extend both operands before adding the aligned Q8.8 bias.
+    assign w_bias_sum = BIAS_SUM_W'(w_mlom_out) + (BIAS_SUM_W'(w_mlb_out) <<< OB_SHIFT);
+    // Restore eight fractional bits, then clamp before narrowing and ReLU.
+    assign w_ob_scaled = w_li >>> OB_SHIFT;
+    assign w_ob_saturated = (w_ob_scaled > OB_MAX) ? OB_MAX :
+                            (w_ob_scaled < OB_MIN) ? OB_MIN : w_ob_scaled[DATA_W-1:0];
 
     // ML -> EM operands and matching instruction. Temporarily capture all
     // DALU operand lanes every edge. MLOM/MLB capture on valid ML instructions.
     reg_ml_em #(
-        .DATA_W(DATA_W), .LANES(LANES), .INSTR_W(9), .OSP_ADDR_W(OSP_ADDR_W)
+        .DATA_W(DATA_W), .LANES(LANES), .INSTR_W(9),
+        .OSP_ADDR_W(OSP_ADDR_W), .OSP_DATA_W(OSP_DATA_W)
     ) u_reg_ml_em (
         .i_clk(i_clk),
         .i_rst_n(i_rst_n),
@@ -568,7 +580,8 @@ module dsip_slave #(
     );
 
     reg_em_ea #(
-        .DATA_W(DATA_W), .LANES(LANES), .INSTR_W(5), .OSP_ADDR_W(OSP_ADDR_W)
+        .DATA_W(OSP_DATA_W), .LANES(LANES), .INSTR_W(5),
+        .OSP_ADDR_W(OSP_ADDR_W), .LI_W(BIAS_SUM_W)
     ) u_reg_em_ea (
         .i_clk(i_clk),
         .i_rst_n(i_rst_n),
@@ -607,7 +620,10 @@ module dsip_slave #(
 
             assign w_dalu_result[w_lane] = w_ea_max_or_mac ? w_max_result[w_lane] : w_acc_result[w_lane];
 
-            multiplier #(.DATA_W(DATA_W), .DECIMAL_BIT(8)) u_multiplier (
+            multiplier #(
+                .DATA_W(DATA_W), .DECIMAL_BIT(DATA_FRAC_W),
+                .PRODUCT_W(OSP_DATA_W), .PRODUCT_FRAC_W(OSP_FRAC_W)
+            ) u_multiplier (
                 .i_mult_sel_1(w_mult_sel_1),
                 .i_mult_sel_2(w_mult_sel_2),
                 .i_mli(o_mli_out[w_lane]),
@@ -615,7 +631,7 @@ module dsip_slave #(
                 .o_product(w_product[w_lane])
             );
 
-            max #(.DATA_W(DATA_W)) u_max (
+            max #(.DATA_W(OSP_DATA_W)) u_max (
                 .i_max_sel_1(w_ea_max_sel_1),
                 .i_max_sel_2(w_ea_max_sel_2),
                 .i_eoa(o_eoa_out[w_lane]),
@@ -623,7 +639,7 @@ module dsip_slave #(
                 .o_max_result(w_max_result[w_lane])
             );
 
-            accumulator #(.DATA_W(DATA_W)) u_accumulator (
+            accumulator #(.DATA_W(OSP_DATA_W)) u_accumulator (
                 .i_acc_sel(w_ea_acc_sel),
                 .i_eom(w_eom[w_lane]),
                 .i_eoo(w_eoo[w_lane]),
@@ -636,7 +652,8 @@ module dsip_slave #(
 
     // EOA captures the selected result and feeds the next MAX or accumulation.
     reg_ea_nl #(
-        .DATA_W(DATA_W), .LANES(LANES), .INSTR_W(2), .OSP_ADDR_W(OSP_ADDR_W)
+        .DATA_W(DATA_W), .LANES(LANES), .INSTR_W(2),
+        .OSP_ADDR_W(OSP_ADDR_W), .ACC_W(OSP_DATA_W)
     ) u_reg_ea_nl (
         .i_clk(i_clk),
         .i_rst_n(i_rst_n),
@@ -650,7 +667,7 @@ module dsip_slave #(
         .o_ob_wbuf_sel(w_nl_ob_wbuf_sel),
         .i_eoa_en({LANES{w_ea_valid}}),
         .i_dalu_result(w_dalu_result),
-        .i_lut_data(w_li),
+        .i_lut_data(w_ob_saturated),
         .o_eoa_out(o_eoa_out),
         .o_lut_out(w_lut_out)
     );

@@ -27,6 +27,9 @@ module single_conv_double_img_tb # (
     localparam int    WEIGHT_BASE        = 'h35000;
     localparam int    OUTPUT_A           = 'h110000;
     localparam int    OUTPUT_B           = 'h120000;
+    localparam int    ACC_W              = 24;
+    localparam int    PRODUCT_SHIFT      = 6;
+    localparam int    OB_SHIFT           = 2;
 
     int unsigned r_cycles         = 0;
     int unsigned r_slave_issues   = 0;
@@ -75,7 +78,7 @@ module single_conv_double_img_tb # (
 
     function automatic logic [15:0] expected_word(input int i_input_base, input int i_index);
         int filter, first_channel, oy, ox, y, x, image_addr, weight_addr;
-        int signed pixel, weight, total;
+        int signed pixel, weight, total, scaled;
         filter = i_index % FILTERS;
         first_channel = (filter / FILTERS_PER_GROUP) * CHANNELS_PER_GROUP;
         ox = i_index / FILTERS % SIDE;
@@ -91,12 +94,18 @@ module single_conv_double_img_tb # (
                         weight_addr = WEIGHT_BASE + ((filter*CHANNELS_PER_GROUP + channel)*3 + ky)*3 + kx;
                         pixel = int'($signed(u_system.r_om[image_addr]));
                         weight = int'($signed(u_system.r_om[weight_addr]));
-                        total += (pixel * weight) >>> 8;
+                        total += (pixel * weight) >>> PRODUCT_SHIFT;
                     end
                 end
             end
         end
-        return total[15] ? 16'd0 : total[15:0];
+        // Bias is zero in this fixture. Match OSP wrap before OB saturation.
+        scaled = $signed(total[ACC_W-1:0]) >>> OB_SHIFT;
+        if (scaled < 0)
+            return 16'd0;
+        if (scaled > 32767)
+            return 16'h7FFF;
+        return scaled[15:0];
     endfunction
 
     always @(posedge u_system.r_clk) begin : CheckTransfers

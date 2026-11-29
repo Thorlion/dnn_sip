@@ -6,6 +6,7 @@ module dsip_core_tb;
     localparam int unsigned PC_W = 9;
     localparam int unsigned INSTR_W = 64;
     localparam int unsigned DATA_W = 16;
+    localparam int unsigned OSP_DATA_W = 24;
     localparam int unsigned LANES = 64;
     localparam int unsigned IMEM_DEPTH = 2 ** PC_W;
     localparam time CLK_PERIOD = 10;
@@ -55,14 +56,14 @@ module dsip_core_tb;
     wire [5:0] w_bsp_addr;
     wire [9:0] w_ob_addr;
     wire [DATA_W-1:0] w_ksp_rdata [0:LANES-1];
-    wire [DATA_W-1:0] w_osp_rdata [0:LANES-1];
+    wire [OSP_DATA_W-1:0] w_osp_rdata [0:LANES-1];
     wire [DATA_W-1:0] w_ib_rdata;
     wire [DATA_W-1:0] w_bsp_rdata;
     wire [DATA_W-1:0] w_ob_rdata;
     wire signed [DATA_W-1:0] w_mli_out [0:LANES-1];
     wire signed [DATA_W-1:0] w_mlk_out [0:LANES-1];
-    wire signed [DATA_W-1:0] w_mlo_out [0:LANES-1];
-    wire signed [DATA_W-1:0] w_eoa_out [0:LANES-1];
+    wire signed [OSP_DATA_W-1:0] w_mlo_out [0:LANES-1];
+    wire signed [OSP_DATA_W-1:0] w_eoa_out [0:LANES-1];
 
     string r_imem_path;
     integer r_run_cycles;
@@ -235,7 +236,7 @@ module dsip_core_tb;
         r_log = $fopen("core_output.log", "w");
         if (!r_log)
             $fatal(1, "Cannot open core_output.log");
-        $fdisplay(r_log, "DSIP core trace; pre-edge samples, EOA lane 0 is signed fixed point (8 fractional bits).");
+        $fdisplay(r_log, "DSIP core trace; pre-edge samples, EOA lane 0 is signed Q14.10 (10 fractional bits).");
         $fdisplay(r_log, "IB/KSP loading is pending; data memories are not initialized. IB/KSP/OSP/BSP feed back internally; OB counts valid Store OB requests.");
         $fdisplay(r_log, "CYCLE | PC | IF_VALID | IF_WORD | EXE_VALID:WORD | NL_VALID:WORD | PC_LOAD:TARGET | IB,KSP,OSP,BSP,OB_ADDR | OSP_WE:WRITE_ADDR | EOA0");
 

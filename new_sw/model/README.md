@@ -17,3 +17,44 @@ order and 96 bias words. Each single-image CONV program loads its filters'
 biases into BSP in filter batches. The OM ranges and input layout are
 documented in [the single-system README](../../new_hw/tb/single_system_single_img/README.md).
 
+## PyTorch inference
+
+`script/alexnet_pytorch.py` loads the Q8.8 weight and bias words for all eight
+BVLC AlexNet layers. It decodes each signed word as `word / 256` and exports
+a standard PyTorch `state_dict`. These values are exact in FP32. The model
+uses the Caffe 227 × 227 BGR input, grouped convolutions, LRN, and 1,000 FC8
+logits. The forward pass uses floating-point arithmetic with Q8.8 parameters.
+
+From `source`, with PyTorch, NumPy, and Pillow installed, run
+
+```powershell
+python new_sw/model/script/alexnet_pytorch.py export
+python new_sw/model/script/alexnet_pytorch.py predict new_sw/test_img/script/photo.jpg
+```
+
+The default checkpoint is `new_sw/model/alexnet_q88/alexnet_pytorch_q88.pt`.
+Use `export --params DIR --output FILE` for another parameter directory or
+checkpoint path. Import `load_model` and `load_image` from `alexnet_pytorch`
+to run inference in Python. The model returns logits and the CLI applies
+softmax to print confidence scores in Caffe class order.
+
+## AlexNet accuracy benchmark
+
+Run `script/benchmark_alexnet.py` on the Stable ImageNet-1K ZIP or a subset
+with the original three-digit class prefixes in its parent folder names.
+The evaluator reads directly from the ZIP, uses the same Caffe BGR crop
+for all three models, and writes exact top-1 and top-5 hit counts to JSON.
+It needs the original `.caffemodel`, the Q8.8 parameter binaries, PyTorch,
+NumPy, Pillow, protobuf, and a C++20 compiler such as `g++`.
+
+```powershell
+python new_sw/model/script/benchmark_alexnet.py path/to/stable-imagenet1k-v1.zip --report path/to/results.json
+```
+
+The DSIP model truncates each product by six bits, wraps the MAC and OSP
+at 24 bits, aligns the bias in a 25-bit sum, and truncates and saturates at
+the Q8.8 output. The Q8.8 software model accumulates full products and
+rounds once per output. The FP32 model uses the original Caffe parameters.
+All three use the Caffe normalization and pooling order. The benchmark
+models the dense arithmetic through FC8 in software with signed logits.
+
