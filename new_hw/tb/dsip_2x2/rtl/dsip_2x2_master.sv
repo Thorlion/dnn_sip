@@ -1,6 +1,6 @@
 // The shared CPU sees the same instruction encodings as a single DSIP.
-// Chain programs use VSYNC/HSYNC as local DMA waits and store 1 to the
-// completion register after both DMAs drain.
+// Chain programs use VSYNC/HSYNC as local DMA waits and EBREAK to signal
+// layer completion after both DMAs drain.
 module dsip_2x2_master #(
     parameter IMEM_FILE = ""
 ) (
@@ -20,8 +20,7 @@ module dsip_2x2_master #(
     output logic        o_layer_done
 );
     logic [31:0] w_imem_addr, w_instruction;
-    logic [31:0] w_dmem_addr, w_dmem_data;
-    logic w_dmem_we;
+    logic w_program_done;
     logic [31:0] r_rom [0:3*8192-1];
 
     initial $readmemh(IMEM_FILE, r_rom);
@@ -32,7 +31,7 @@ module dsip_2x2_master #(
     always_ff @(posedge i_clk or negedge i_rst_n) begin
         if (!i_rst_n)
             o_layer_done <= 1'b0;
-        else if (w_dmem_we && w_dmem_addr == 0 && w_dmem_data[0])
+        else if (w_program_done)
             o_layer_done <= 1'b1;
     end
 
@@ -44,18 +43,13 @@ module dsip_2x2_master #(
         .imem_addr(w_imem_addr),
         .imem_data(w_instruction),
         .imem_en(),
-        .dmem_addr(w_dmem_addr),
-        .dmem_rdata(32'b0),
-        .dmem_wdata(w_dmem_data),
-        .dmem_we(w_dmem_we),
-        .dmem_be(),
-        .dmem_funct3(),
         .o_dma_csr_offset(o_csr_offset),
         .o_dma_csr_data(o_csr_data),
         .o_wen_dma0(o_wen_dma0),
         .o_wen_dma1(o_wen_dma1),
         .o_slave_start(o_slave_start),
         .o_slave_pc(o_slave_pc),
+        .o_program_done(w_program_done),
         .i_vsync(!i_dma0_busy),
         .i_hsync(!i_dma1_busy),
         .o_vsync(),

@@ -13,20 +13,17 @@ import riscv_pkg::*;
  * @param imm                Immediate value
  * @param rs1_data           Data from Register File (rs1)
  * @param rs2_data           Data from Register File (rs2)
- * @param forward_a          Forwarding Select A (00=Reg, 01=WB, 10=MEM)
- * @param forward_b          Forwarding Select B (00=Reg, 01=WB, 10=MEM)
- * @param ex_mem_alu_result  Forwarded ALU result from MEM stage
+ * @param forward_a          Forward rs1 from EX/WB when asserted
+ * @param forward_b          Forward rs2 from EX/WB when asserted
  * @param wb_write_data      Forwarded write data from WB stage
  * @param alu_control        ALU Operation Control
  * @param op_a_sel           ALU Source A Select (0=Reg, 1=PC, 2=Zero)
- * @param op_b_sel           ALU Source B Select (0=Reg, 1=Imm)
+ * @param op_b_sel           ALU Source B Select (00=rs2, 01=immediate, 10=4)
  * @param branch_en          Branch Enable
  * @param funct3             Branch Type (BEQ, BNE, etc.)
  * @param alu_result         ALU Calculation Result
- * @param alu_zero           Zero Flag (Result == 0)
  * @param branch_taken       Branch Taken Flag
  * @param branch_target      Calculated Branch Target Address
- * @param rs2_data_forwarded Forwarded rs2 data (for Store operations)
  * @param o_dma_csr_data     Forwarded rs1 data for a DMA CSR write
  * @param o_slave_pc         Forwarded rs1 value for an SCR slave PC
  */
@@ -35,20 +32,18 @@ module EX_Stage (
     input  logic [XLEN-1:0] imm,
     input  logic [XLEN-1:0] rs1_data,
     input  logic [XLEN-1:0] rs2_data,
-    input  logic [1:0]      forward_a,
-    input  logic [1:0]      forward_b,
-    input  logic [XLEN-1:0] ex_mem_alu_result,
+    input  logic            forward_a,
+    input  logic            forward_b,
     input  logic [XLEN-1:0] wb_write_data,
     input  alu_op_t         alu_control,
     input  logic [1:0]      op_a_sel,
-    input  logic            op_b_sel,
+    input  logic [1:0]      op_b_sel,
     input  logic            branch_en,
+    input  logic            jalr,
     input  logic [2:0]      funct3,
     output logic [XLEN-1:0] alu_result,
-    output logic            alu_zero,
     output logic            branch_taken,
     output logic [XLEN-1:0] branch_target,
-    output logic [XLEN-1:0] rs2_data_forwarded,
     output logic [XLEN-1:0] o_dma_csr_data,
     output logic [XLEN-1:0] o_slave_pc
 );
@@ -57,27 +52,15 @@ module EX_Stage (
     logic [XLEN-1:0] ex_alu_in_a;
     logic [XLEN-1:0] ex_alu_in_b;
 
-    always_comb begin : ForwardA_MUX
-        case (forward_a)
-            2'b00:   ex_alu_in_a_fwd = rs1_data;            // Forward rs1 from Register File
-            2'b01:   ex_alu_in_a_fwd = wb_write_data;       // Forward write data from WB
-            2'b10:   ex_alu_in_a_fwd = ex_mem_alu_result;   // Forward ALU result from MEM
-            default: ex_alu_in_a_fwd = rs1_data;            // Fallback: rs1 from Register File
-        endcase
-    end
+    logic [XLEN-1:0] rs2_data_forwarded;
+    logic alu_zero;
 
-    // DMA writes and SCR use rs1 after forwarding, before ALU source selection.
+    assign ex_alu_in_a_fwd = forward_a ? wb_write_data : rs1_data;
+    assign rs2_data_forwarded = forward_b ? wb_write_data : rs2_data;
+
+    // DMA_CONFIG and SCR consume forwarded rs1 before ALU source selection.
     assign o_dma_csr_data = ex_alu_in_a_fwd;
     assign o_slave_pc = ex_alu_in_a_fwd;
-
-    always_comb begin : ForwardB_MUX
-        case (forward_b)
-            2'b00:   rs2_data_forwarded = rs2_data;          // Forward rs2 from Register File
-            2'b01:   rs2_data_forwarded = wb_write_data;     // Forward write data from WB
-            2'b10:   rs2_data_forwarded = ex_mem_alu_result; // Forward ALU result from MEM
-            default: rs2_data_forwarded = rs2_data;          // Fallback: rs2 from Register File
-        endcase
-    end
 
     always_comb begin : ALUInputA_MUX
         case (op_a_sel)
@@ -88,7 +71,13 @@ module EX_Stage (
         endcase
     end
 
-    assign ex_alu_in_b = op_b_sel ? imm : rs2_data_forwarded;
+    always_comb begin : ALUInputB_MUX
+        case (op_b_sel)
+            2'b01:   ex_alu_in_b = imm;
+            2'b10:   ex_alu_in_b = XLEN'(4);
+            default: ex_alu_in_b = rs2_data_forwarded;
+        endcase
+    end
 
     // -- Branch Resolution ---
     ALU alu_inst (
@@ -115,6 +104,6 @@ module EX_Stage (
         end
     end
     
-    assign branch_target = pc + imm;
+    assign branch_target = (jalr ? ex_alu_in_a_fwd : pc) + imm;
 
 endmodule

@@ -1,4 +1,4 @@
-"""Generate partitioned CONV1–5 program banks for the four chain members."""
+"""Generate partitioned CONV1â€“5 program banks for the four chain members."""
 
 from dataclasses import replace
 from pathlib import Path
@@ -18,7 +18,7 @@ from conv_schedule import output_tile_rows
 
 WAIT_DMA0 = 0x0000202B
 WAIT_DMA1 = 0x0000302B
-REPORT_DONE = 0x00802023  # sw x8, 0(x0). x8 holds 1 for DMA START.
+REPORT_DONE = 0x00100073  # EBREAK
 MASTER_BANK_WORDS = 8192
 SLAVE_BANK_WORDS = 512
 POOLED_LAYERS = (2, 5)  # CONV1 is generated separately.

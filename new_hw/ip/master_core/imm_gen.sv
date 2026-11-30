@@ -3,7 +3,7 @@ import riscv_pkg::*;
 /**
  * @brief Immediate Generator
  * @details Extracts and sign-extends immediate values from instructions.
- *          Supports all RV32I immediate formats (I, S, B, J, U).
+ *          Supports the master instruction formats (I, B, J, U).
  * 
  * @param instruction   32-bit Instruction
  * @param opcode        Decoded Opcode
@@ -21,15 +21,6 @@ module ImmGen (
      */
     function automatic logic [XLEN-1:0] extract_imm_i(logic [31:0] inst);
         return {{(XLEN-12){inst[31]}}, inst[31:20]};
-    endfunction
-
-    /**
-     * @brief Extract and sign-extend S-Type immediate
-     * @param inst       32-bit instruction
-     * @return           XLEN-bit sign-extended immediate
-     */
-    function automatic logic [XLEN-1:0] extract_imm_s(logic [31:0] inst);
-        return {{(XLEN-12){inst[31]}}, inst[31:25], inst[11:7]};
     endfunction
 
     /**
@@ -62,10 +53,8 @@ module ImmGen (
     always_comb begin : ImmSelection
         case (opcode)
             OP_I_TYPE, 
-            OP_LOAD, 
             OP_JALR,
             OP_DMA_CONFIG: imm_out = extract_imm_i(instruction);
-            OP_STORE:  imm_out = extract_imm_s(instruction);
             OP_BRANCH: imm_out = extract_imm_b(instruction);
             OP_JAL:    imm_out = extract_imm_j(instruction);
             OP_LUI, 

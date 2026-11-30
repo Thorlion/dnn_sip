@@ -10,7 +10,10 @@ start and completion interface. Set the program bank and address offsets
 while the pair is stopped. Keep that configuration through completion,
 when both masters have finished and their DMA transfers have drained.
 The chain program images reuse the existing VSYNC and HSYNC instructions
-as local DMA completion waits. The testbench drives the master and
+as local DMA completion waits. The four-stage master uses `EBREAK` to
+signal layer completion after both waits. Regenerate older master images
+with `build_programs.py` to update their completion instruction.
+The testbench drives the master and
 slave/DMA clocks at 250 MHz. Commands and completion still use the
 existing handshakes between the two clock inputs.
 
@@ -43,6 +46,8 @@ physical DDR latency and FPGA timing to board-level evaluation.
 
 ## Four-frame run with 250 MHz masters
 
+This benchmark used the previous five-stage master.
+
 | Vertical set or metric | Simulated latency |
 | --- | ---: |
 | CONV1–2 | 49.208 ms |
@@ -56,6 +61,8 @@ no-LRN Q14.10 reference with saturated Q8.8 outputs. Vivado XSim compiled
 and elaborated the 250 MHz testbench.
 
 ## Previous four-frame run with 100 MHz masters
+
+This benchmark used the previous five-stage master.
 
 | Vertical set or metric | Simulated latency |
 | --- | ---: |
