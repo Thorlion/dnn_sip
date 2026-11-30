@@ -121,6 +121,19 @@ The following activities apply only when verification is authorized:
 - Distinguish between functional errors, timing errors, and testbench issues.
 - Report unverified behavior explicitly.
 
+### Benchmark Reporting
+
+- Include the conditions that materially affect every reported latency, throughput,
+  correctness, or accuracy result. Identify the workload, clock rates, numerical
+  precision, and the run or model that produced each metric.
+- State where each relevant operation ran, in what order, and whether its time
+  was included. Explicitly identify steps executed on the accelerator, handled by
+  the host or testbench, modeled at zero time, or omitted. This includes LRN,
+  pooling, activation, and DMA transfers when applicable.
+- Flag differences in workload or configuration beside the comparison. Identify
+  results as hardware measurements, RTL simulations, software model results, or
+  projections. State whether validation covered individual layers or the full network.
+
 ## 8. Synthesis and Optimization
 
 ### Priority 1: ASIC

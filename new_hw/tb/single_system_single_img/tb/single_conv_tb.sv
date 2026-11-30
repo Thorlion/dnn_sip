@@ -232,7 +232,3 @@ module single_conv_tb # (
                LAYER, r_om_words, u_system.dut.u_master.cpu_inst.if_pc, u_system.dut.w_slave_pc);
     end
 endmodule
-
-a & b
-
-!a | !b
